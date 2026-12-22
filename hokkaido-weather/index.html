@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>北海道五城 冬季气温与积雪实时看板</title>
-<meta name="description" content="札幌、函馆、稚内、旭川、登别过去一个月与未来一个月实时气温与积雪/降雪量对比（自动拉取 Open-Meteo 最新数据，对比过去5年、过去10年与历史24个厄尔尼诺冬）。" />
+<meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
 <style>
   :root {
     --bg: #f1f5f9;
@@ -18,12 +18,16 @@
     --primary-fg: #ffffff;
     --ok: #10b981;
     --warn: #f59e0b;
+    --danger: #ef4444;
     --c1: #2563eb;
     --c2: #10b981;
     --c3: #8b5cf6;
     --c4: #f59e0b;
     --c5: #ef4444;
     --fc-bg: rgba(37, 99, 235, 0.055);
+    --ext-bg: rgba(148, 163, 184, 0.11);
+    --badge-bg: rgba(245, 158, 11, 0.14);
+    --badge-fg: #b45309;
     --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   @media (prefers-color-scheme: dark) {
@@ -39,12 +43,16 @@
       --primary-fg: #ffffff;
       --ok: #34d399;
       --warn: #fbbf24;
+      --danger: #f87171;
       --c1: #60a5fa;
       --c2: #34d399;
       --c3: #a78bfa;
       --c4: #fbbf24;
       --c5: #f87171;
       --fc-bg: rgba(96, 165, 250, 0.08);
+      --ext-bg: rgba(148, 163, 184, 0.12);
+      --badge-bg: rgba(251, 191, 36, 0.16);
+      --badge-fg: #fcd34d;
       --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
   }
@@ -60,188 +68,86 @@
     --primary-fg: #ffffff;
     --ok: #34d399;
     --warn: #fbbf24;
+    --danger: #f87171;
     --c1: #60a5fa;
     --c2: #34d399;
     --c3: #a78bfa;
     --c4: #fbbf24;
     --c5: #f87171;
     --fc-bg: rgba(96, 165, 250, 0.08);
+    --ext-bg: rgba(148, 163, 184, 0.12);
+    --badge-bg: rgba(251, 191, 36, 0.16);
+    --badge-fg: #fcd34d;
     --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   }
   *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-    background: var(--bg);
-    color: var(--fg);
+    margin: 0; padding: 0; overflow-x: hidden;
+    background: var(--bg); color: var(--fg);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+    font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
   }
-  .page {
-    max-width: 1020px;
-    margin: 0 auto;
-    padding: 20px 16px calc(40px + env(safe-area-inset-bottom));
-  }
-  .header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-  }
-  .title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .subtitle {
-    margin: 4px 0 0;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
+  .page { max-width: 1020px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 34px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 12px;
-    color: var(--muted);
-    box-shadow: var(--shadow);
-    white-space: nowrap;
-    max-width: 100%;
-    overflow: hidden;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+    font-size: 12px; color: var(--muted); box-shadow: var(--shadow);
+    white-space: nowrap; max-width: 100%; overflow: hidden;
   }
-  #status-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--muted);
-    flex-shrink: 0;
-  }
+  #status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
   .status-pill.live .status-dot { background: var(--ok); }
   .status-pill.loading .status-dot { background: var(--warn); animation: pulse 1s infinite ease-in-out; }
   .status-pill.offline { cursor: pointer; }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.85); }
-  }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
   .btn {
-    border: 1px solid var(--border-strong);
-    background: var(--card);
-    color: var(--fg);
-    border-radius: 8px;
-    min-height: 34px;
-    padding: 5px 11px;
-    font-size: 12px;
-    cursor: pointer;
-    box-shadow: var(--shadow);
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: background .15s;
+    border: 1px solid var(--border-strong); background: var(--card); color: var(--fg);
+    border-radius: 8px; min-height: 34px; padding: 5px 11px; font-size: 12px;
+    cursor: pointer; box-shadow: var(--shadow); white-space: nowrap; flex-shrink: 0; transition: background .15s;
   }
   .btn:hover:not(:disabled) { background: var(--card-sub); }
   .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn-toggle { border-radius: 999px; padding: 3px 10px; min-height: 28px; font-size: 11.5px; box-shadow: none; }
+  .btn-toggle.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .alt-badge {
+    display: inline-flex; align-items: center; padding: 1px 6px; margin-left: 5px;
+    border-radius: 999px; background: var(--badge-bg); color: var(--badge-fg);
+    font-size: 11px; font-weight: 500; vertical-align: middle;
+  }
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
   }
-  .card-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 10px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-head-left { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .card-title { margin: 0; font-size: 16px; font-weight: 600; }
   .card-sub { font-size: 12px; color: var(--muted); }
   .controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
   }
-  .tabs {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-  }
+  .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .tab-btn {
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    min-height: 32px;
-    padding: 5px 10px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background .15s, color .15s;
-    text-align: center;
+    border: 0; background: transparent; color: var(--muted); min-height: 32px; padding: 5px 10px;
+    border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: background .15s, color .15s; text-align: center;
   }
   .tab-btn:hover { background: var(--card-sub); color: var(--fg); }
   .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
   .seg {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 2px;
-    border-radius: 8px;
-    background: var(--card-sub);
-    border: 1px solid var(--border);
-    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+    border-radius: 8px; background: var(--card-sub); border: 1px solid var(--border); flex-shrink: 0;
   }
   .seg .tab-btn { min-height: 28px; padding: 4px 9px; border-radius: 6px; }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin: 10px 0 6px;
-    font-size: 12px;
-  }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px; font-size: 12px; }
   .leg-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-height: 28px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--card-sub);
-    color: var(--fg);
-    font-size: 12px;
-    cursor: pointer;
-    transition: opacity .15s;
+    display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 8px;
+    border-radius: 6px; border: 1px solid var(--border); background: var(--card-sub);
+    color: var(--fg); font-size: 12px; cursor: pointer; transition: opacity .15s;
   }
   .leg-btn.off { opacity: 0.35; border-color: transparent; }
   .swatch { display: inline-block; width: 13px; height: 2px; border-radius: 2px; flex-shrink: 0; }
@@ -249,262 +155,119 @@
   .swatch-box { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: var(--c1); opacity: 0.22; flex-shrink: 0; }
   .leg-note { margin-left: auto; color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
 
-  /* Dedicated mobile readout strip (hidden on desktop) */
   .mob-readout {
-    display: none;
-    background: var(--card-sub);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 7px 10px;
-    margin: 6px 0 8px;
-    font-size: 12px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
+    display: none; background: var(--card-sub); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 10px; margin: 6px 0 8px; font-size: 12px;
+    color: var(--muted); font-variant-numeric: tabular-nums;
   }
   .mob-readout.active { color: var(--fg); }
-  .mr-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 4px;
-    font-weight: 600;
-  }
+  .mr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-weight: 600; }
   .mr-phase { font-weight: 400; color: var(--muted); margin-left: 6px; }
-  .mr-close {
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1;
-    padding: 0 4px;
-    cursor: pointer;
-  }
-  .mr-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-  }
-  .mr-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-  }
+  .mr-close { border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 4px; cursor: pointer; }
+  .mr-grid { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .mr-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .mr-val { font-weight: 600; }
   .mr-sub { color: var(--muted); font-size: 11.5px; }
 
-  .chart-wrap {
-    position: relative;
-    width: 100%;
-    height: 290px;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .chart-svg {
-    width: 100%;
-    height: 290px;
-    display: block;
-    overflow: hidden;
-  }
-  .hit-area {
-    cursor: crosshair;
-    touch-action: pan-y;
-  }
+  .chart-wrap { position: relative; width: 100%; height: 290px; user-select: none; -webkit-user-select: none; }
+  .chart-svg { width: 100%; height: 290px; display: block; overflow: hidden; }
+  .hit-area { cursor: crosshair; touch-action: pan-y; }
   .tooltip {
-    position: absolute;
-    z-index: 20;
-    pointer-events: none;
-    background: var(--card);
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 12px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
-    min-width: 185px;
-    max-width: 255px;
-    display: none;
+    position: absolute; z-index: 20; pointer-events: none; background: var(--card);
+    border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px;
+    font-size: 12px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    min-width: 195px; max-width: 270px; display: none;
   }
   .tooltip.show { display: block; }
-  .tt-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
-    margin-bottom: 5px;
-    border-bottom: 1px solid var(--border);
-    font-weight: 600;
-  }
+  .tt-head { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid var(--border); font-weight: 600; }
   .tt-phase { color: var(--muted); font-weight: 400; }
-  .tt-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 2px 0;
-    font-variant-numeric: tabular-nums;
-  }
+  .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 0; font-variant-numeric: tabular-nums; }
   .tt-left { display: inline-flex; align-items: center; gap: 6px; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
   .tt-val { font-weight: 600; white-space: nowrap; }
   .tt-diff { color: var(--muted); font-weight: 400; margin-left: 4px; }
-  .tt-foot {
-    margin-top: 5px;
-    padding-top: 5px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
+  .tt-foot { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); color: var(--muted); font-variant-numeric: tabular-nums; }
   .summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 14px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
-    font-size: 12px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
   }
-  .summary-left { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .summary-left { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
   .summary strong { color: var(--fg); }
+
+  /* JMA 1-Month Outlook + NOAA ONI Grid */
+  .outlook-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+  .outlook-box {
+    background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .outlook-box-title { font-size: 13px; font-weight: 600; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .prob-row { margin-bottom: 11px; }
+  .prob-row:last-child { margin-bottom: 0; }
+  .prob-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .prob-label-sub { color: var(--muted); font-size: 11.5px; }
+  .prob-bar {
+    display: flex; height: 22px; border-radius: 6px; overflow: hidden;
+    background: var(--border); font-size: 11px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums;
+  }
+  .prob-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+  .prob-low { background: #3b82f6; }
+  .prob-mid { background: #64748b; }
+  .prob-high { background: #f59e0b; }
+  .prob-high.snow { background: #0ea5e9; }
+  .prob-low.snow { background: #f59e0b; }
+  .oni-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .oni-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .oni-tag.warm { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+  .oni-tag.cold { background: rgba(59, 130, 246, 0.14); color: var(--primary); }
+  .oni-tag.neutral { background: rgba(100, 116, 139, 0.16); color: var(--muted); }
+  .oni-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
 
   /* Desktop tables */
   .desktop-tables { display: grid; grid-template-columns: 1fr; gap: 14px; }
   .tbl-wrap { width: 100%; overflow-x: auto; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    min-width: 600px;
-  }
-  th, td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
-    text-align: center;
-    white-space: nowrap;
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 620px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; font-weight: 600; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--card-sub); }
   tr:last-child td { border-bottom: 0; }
 
-  /* Mobile stacked city cards (hidden on desktop) */
   .mobile-city-cards { display: none; flex-direction: column; gap: 10px; }
-  .m-card {
-    background: var(--card-sub);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 12px;
-  }
-  .m-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 7px;
-    margin-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-  .m-city-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .m-city-today {
-    font-size: 12px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .m-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
-  }
+  .m-card { background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+  .m-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .m-city-name { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+  .m-city-today { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
   .m-stat-label { font-size: 11.5px; color: var(--muted); }
   .m-stat-val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
   .m-stat-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 3px; }
 
-  .note {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.65;
-    margin: 12px 0 0;
-  }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 12px 0 0; }
   .note ul { margin: 6px 0 0; padding-left: 18px; }
   .note li { margin-bottom: 4px; }
-  .loading-box {
-    text-align: center;
-    padding: 90px 16px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .footer {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 10px;
-  }
+  .loading-box { text-align: center; padding: 90px 16px; color: var(--muted); font-size: 13px; }
+  .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
 
-  /* ==================== MOBILE LAYOUT (< 640px) ==================== */
+  @media (max-width: 720px) {
+    .outlook-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 639px) {
     .page { padding: 12px 10px calc(28px + env(safe-area-inset-bottom)); }
     .header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
     .title { font-size: 19px; line-height: 1.3; }
     .subtitle { font-size: 12px; margin-top: 3px; }
-    .header-actions {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-    }
-    .status-pill {
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: 36px;
-      padding: 5px 9px;
-      font-size: 11.5px;
-    }
-    .btn {
-      min-height: 36px;
-      padding: 5px 10px;
-      font-size: 12px;
-    }
+    .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; }
+    .status-pill { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 5px 9px; font-size: 11.5px; }
+    .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+    .btn-toggle { min-height: 28px; padding: 3px 9px; font-size: 11px; }
     .card { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
-    .card-head { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 10px; }
+    .card-head { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
     .card-title { font-size: 15px; }
     .card-sub { font-size: 11.5px; }
     .controls { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 10px; }
-    /* 3x2 grid so all 6 city tabs are visible immediately without scrolling */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      width: 100%;
-    }
-    .tabs .tab-btn {
-      min-height: 34px;
-      padding: 5px 4px;
-      font-size: 12.5px;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-    }
-    .tabs .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-fg);
-    }
-    .seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      width: 100%;
-      gap: 2px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+    .tabs .tab-btn { min-height: 34px; padding: 5px 4px; font-size: 12.5px; background: var(--card-sub); border: 1px solid var(--border); }
+    .tabs .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 2px; }
     .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .seg .tab-btn { min-height: 34px; padding: 4px 6px; font-size: 12px; width: 100%; }
     .legend { gap: 5px; margin: 8px 0 4px; }
@@ -527,10 +290,10 @@
   <header class="header">
     <div>
       <h1 class="title">北海道五城 冬季气温与积雪实时看板</h1>
-      <p id="subtitle" class="subtitle">札幌 · 函馆 · 稚内 · 旭川 · 登别 · 加载中…</p>
+      <p id="subtitle" class="subtitle">札幌 · 函馆 · 稚内 · 旭川 · 登别(197m) · 加载中…</p>
     </div>
     <div class="header-actions">
-      <span id="status-pill" class="status-pill loading" title="点击可重新拉取最新数据">
+      <span id="status-pill" class="status-pill loading" title="点击重新加载聚合数据">
         <span class="status-dot"></span>
         <span id="status-text">初始化…</span>
       </span>
@@ -541,8 +304,11 @@
 
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">一、气温趋势（°C）</h2>
-      <span class="card-sub">近一月实况 + 未来一月预报 · 含 0°C 冰点线</span>
+      <div class="card-head-left">
+        <h2 class="card-title">一、气温趋势（°C）</h2>
+        <span class="card-sub">JMA 地面站实况 + ECMWF 9km 15天预报 · 含 0°C 冰点线</span>
+      </div>
+      <button id="t-ext-toggle" class="btn btn-toggle" type="button">含 16–35 天粗网格推演</button>
     </div>
     <div class="controls">
       <div id="t-city-tabs" class="tabs"></div>
@@ -557,14 +323,17 @@
     </div>
     <div class="summary">
       <div id="t-summary" class="summary-left"></div>
-      <span>Open-Meteo Forecast / GEFS</span>
+      <span>JMA AMeDAS/ETRN · ECMWF IFS 9km / 51成员</span>
     </div>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">二、积雪深度与降雪量对比（cm）</h2>
-      <span class="card-sub">动态对比全雪季（10/15–04/30）历史基准</span>
+      <div class="card-head-left">
+        <h2 class="card-title">二、积雪深度与降雪量对比（cm）</h2>
+        <span class="card-sub">JMA 官方地面实测 + ECMWF Delta 锚定拼接 · 对比历史基准</span>
+      </div>
+      <button id="s-ext-toggle" class="btn btn-toggle" type="button">含 16–35 天粗网格推演</button>
     </div>
     <div class="controls">
       <div id="s-city-tabs" class="tabs"></div>
@@ -579,51 +348,76 @@
     </div>
     <div class="summary">
       <div id="s-summary" class="summary-left"></div>
-      <span id="oni-label">Open-Meteo ERA5 / GEFS · NOAA ONI</span>
+      <span id="snow-src-label">JMA ETRN/AMeDAS · ECMWF IFS (Delta 锚定)</span>
     </div>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">三、五城核心数据速览与说明</h2>
+      <div class="card-head-left">
+        <h2 class="card-title">三、中长期趋势：JMA 官方「1か月予報」与 NOAA ONI</h2>
+        <span id="p1m-date" class="card-sub">超过 15 天以官方概率展望替代单日厘米数</span>
+      </div>
+    </div>
+    <div class="outlook-grid">
+      <div class="outlook-box" id="p1m-box">
+        <div class="outlook-box-title">
+          <span>北海道 未来 1 个月官方概率展望</span>
+          <span id="p1m-meta" class="card-sub">—</span>
+        </div>
+        <div id="p1m-bars"></div>
+      </div>
+      <div class="outlook-box" id="oni-box">
+        <div class="outlook-box-title">
+          <span>NOAA ONI 厄尔尼诺指数</span>
+          <span id="oni-season" class="card-sub">—</span>
+        </div>
+        <div id="oni-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">四、五城核心数据速览与数据源说明</h2>
+      </div>
       <span id="table-date" class="card-sub">更新基准日：—</span>
     </div>
 
-    <!-- Desktop tables -->
     <div class="desktop-tables">
       <div>
-        <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--fg);">气温汇总（°C）</div>
+        <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--fg);">气温汇总（°C · 近 30 日实况 / 未来 15 日 ECMWF 预报）</div>
         <div class="tbl-wrap"><table id="temp-table"></table></div>
       </div>
       <div>
-        <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--fg);">积雪深度与 62 日累计降雪量对比（cm）</div>
+        <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--fg);">积雪深度与 45 日累计降雪对比（cm · JMA 实测 + ECMWF 15 日 Delta 锚定）</div>
         <div class="tbl-wrap"><table id="snow-table"></table></div>
       </div>
     </div>
 
-    <!-- Mobile stacked city cards -->
     <div id="mobile-city-cards" class="mobile-city-cards"></div>
 
     <div class="note">
       <ul>
-        <li><strong>实时自动更新</strong>：打开页面自动向 Open-Meteo 直连拉取最新 30 天实况 + 16 天预报 + 31 成员 GEFS 延伸期预报（Asia/Tokyo），本地缓存 30 分钟；点右上角「↻ 刷新」可强制更新。</li>
-        <li><strong>历史基准（10/15–04/30）</strong>：过去 5 年（2021/22–2025/26）、过去 10 年（2016/17–2025/26）及历史 24 个厄尔尼诺冬均取自 Open-Meteo ERA5 再分析资料，按当前 62 天窗口自动对齐并累加降雪量。</li>
-        <li><strong>厄尔尼诺年份（NOAA ONI，24 冬）</strong>：1951/52、1953/54、1957/58、1963/64、1965/66、1968/69、1972/73、1976/77、1977/78、1982/83、1986/87、1987/88、1991/92、1994/95、1997/98、2002/03、2004/05、2006/07、2009/10、2014/15、2015/16、2018/19、2019/20、2023/24。参考 ONI（SON 2026）：<strong>+2.73°C</strong>。</li>
-        <li><strong>海岸网格说明</strong>：函馆与稚内在 GEFS 0.5° 网格上受海洋掩码影响缺失延伸期雪深，这两城后 16 天雪深变化量采用最近陆地邻格并按降雪比值缩放；ERA5 历史与短期预报均为精确站址坐标。</li>
+        <li><strong>四层静态聚合架构</strong>：由 GitHub Actions 每 4 小时运行后端脚本完成多源拉取、单位对齐与 Delta 锚定拼接，输出静态 <code>data/latest.json</code>；浏览器打开零计算直出，无 CORS 跨域与上游限流问题。</li>
+        <li><strong>实况与历史基准（JMA 官方地面站）</strong>：札幌（47412 / 14163）、旭川（47407 / 12442）、函馆（47430 / 23232）、稚内（47401 / 11016）、登别（AMeDAS 21312）。历史 5 年、10 年及厄尔尼诺均值固化自 JMA ETRN，与当季 AMeDAS 实况同口径，避免全球粗网格把山区厚雪平均进市区。</li>
+        <li><strong>登别站海拔提示</strong>：AMeDAS 登别站位于<strong>海拔 197 米的温泉一侧</strong>，积雪深度通常显著高于沿海 JR 登别站一带，页面已作专门标注。</li>
+        <li><strong>短期预报与 Delta 锚定拼接</strong>：1–15 天主力采用 Open-Meteo ECMWF IFS HRES (9 km) + 51 成员集合置信带（避开 Open-Meteo JMA 接口无原生雪深、按气温硬乘 0.7 估算的误差）。雪深以今日 JMA 实测为锚点叠加模型日变化量：<code>Ŝ(t) = max(0, S_obs(t₀) + [S_model(t) − S_model(t₀)])</code>，消除跨模型断崖；16–35 天 GEFS 仅作可选粗网格趋势推演。</li>
       </ul>
     </div>
   </section>
 
-  <footer class="footer">零外部 CDN 依赖 · 自动实时更新 · 已适配手机、微信与电脑端</footer>
+  <footer class="footer">GitHub Actions 静态聚合 · 零外部 CDN 依赖 · 已适配手机、微信与电脑端</footer>
 </div>
 
 <script>
 const CITIES = [
-  { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, land: null },
-  { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, land: [42.0000, 140.7500] },
-  { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, land: [45.0000, 142.0000] },
-  { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, land: null },
-  { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, land: null }
+  { id: "sapporo", name: "札幌", en: "Sapporo", alt_m: 17, alt_note: "" },
+  { id: "hakodate", name: "函馆", en: "Hakodate", alt_m: 35, alt_note: "" },
+  { id: "wakkanai", name: "稚内", en: "Wakkanai", alt_m: 3, alt_note: "" },
+  { id: "asahikawa", name: "旭川", en: "Asahikawa", alt_m: 120, alt_note: "" },
+  { id: "noboribetsu", name: "登别", en: "Noboribetsu", alt_m: 197, alt_note: "197m 温泉侧" }
 ];
 const ORDER = CITIES.map(c => c.id);
 const CITY_MAP = Object.fromEntries(CITIES.map(c => [c.id, c]));
@@ -634,13 +428,6 @@ const COLORS = {
   asahikawa: "var(--c4)",
   noboribetsu: "var(--c5)"
 };
-const LATS = CITIES.map(c => c.lat.toFixed(4)).join(",");
-const LONS = CITIES.map(c => c.lon.toFixed(4)).join(",");
-const LAND_CITIES = CITIES.filter(c => c.land);
-const LAND_LATS = LAND_CITIES.map(c => c.land[0].toFixed(4)).join(",");
-const LAND_LONS = LAND_CITIES.map(c => c.land[1].toFixed(4)).join(",");
-const CACHE_KEY = "hokkaido_weather_live_v1";
-const CACHE_TTL_MS = 30 * 60 * 1000;
 
 let BASELINES = null;
 let CAL_IDX = {};
@@ -652,15 +439,8 @@ function getMargins(W) {
     ? { top: 24, right: 10, bottom: 26, left: 34 }
     : { top: 22, right: 16, bottom: 28, left: 46 };
 }
-
-function avg(a) { return a.reduce((x, y) => x + y, 0) / a.length; }
+function avg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
 function r1(v) { return Math.round(v * 10) / 10; }
-function pct(vals, p) {
-  const s = vals.slice().sort((a, b) => a - b);
-  const k = (s.length - 1) * (p / 100);
-  const f = Math.floor(k), c = Math.ceil(k);
-  return f === c ? s[f] : s[f] + (s[c] - s[f]) * (k - f);
-}
 function fmtPct(cur, ref) {
   if (ref == null || ref === 0) return cur > 0 ? "+∞" : "0%";
   const p = ((cur - ref) / ref) * 100;
@@ -690,38 +470,19 @@ function pathBand(lo, hi, s, e, xFn, yFn) {
   }
   return up && down ? up + down + "Z" : "";
 }
-function addDays(isoDate, delta) {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + delta));
-  return dt.toISOString().slice(0, 10);
-}
-function jstNowStr() {
-  const dt = new Date(Date.now() + 9 * 3600 * 1000);
-  return dt.toISOString().slice(0, 16).replace("T", " ") + " JST";
-}
 function jstShortStr(fullStr) {
-  const m = String(fullStr).match(/\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/);
-  return m ? `${m[1]}/${m[2]} ${m[3]}` : fullStr;
-}
-function jstDateStr() {
-  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-}
-function dailyMaxDepthCm(hourlyTimes, hourlyDepths) {
-  const byDay = {};
-  for (let i = 0; i < hourlyTimes.length; i++) {
-    const v = hourlyDepths[i];
-    if (v == null) continue;
-    const d = hourlyTimes[i].slice(0, 10);
-    const cm = v * 100;
-    if (byDay[d] === undefined || cm > byDay[d]) byDay[d] = cm;
-  }
-  return byDay;
+  const m = String(fullStr || "").match(/\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/);
+  return m ? `${m[1]}/${m[2]} ${m[3]}` : String(fullStr || "");
 }
 function cumSum(arr) {
   const out = [];
   let sum = 0;
   for (const v of arr) { sum += v; out.push(r1(sum)); }
   return out;
+}
+function cityBadgeHtml(id) {
+  const note = CITY_MAP[id].alt_note;
+  return note ? `<span class="alt-badge">${note}</span>` : "";
 }
 function alignBaselinesForDates(cid, dates) {
   const res = {};
@@ -740,16 +501,32 @@ function alignBaselinesForDates(cid, dates) {
   return res;
 }
 
-function buildFallbackModel() {
-  const fb = BASELINES.fallback;
-  const dates = fb.dates;
+async function fetchJson(url, ms = 12000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function buildModelFromLatest(latest) {
+  const dates = latest.dates;
   const labels = dates.map(d => d.slice(5).replace("-", "/"));
+  const todayIdx = latest.today_idx;
+  const ecmwfEndIdx = latest.ecmwf_end_idx ?? Math.min(dates.length - 1, todayIdx + 14);
   const cities = {};
   for (const cid of ORDER) {
-    const fc = fb.cities[cid];
+    const fc = latest.cities[cid];
     const bases = alignBaselinesForDates(cid, dates);
     cities[cid] = {
       name: CITY_MAP[cid].name,
+      alt_note: fc.alt_note || CITY_MAP[cid].alt_note,
+      delta_offset_cm: fc.delta_offset_cm,
+      obs_days_jma: fc.obs_days_jma,
       snow: {
         current: {
           snow_depth: fc.sd,
@@ -772,235 +549,42 @@ function buildFallbackModel() {
     };
   }
   return {
-    source: "fallback",
-    updatedLabel: fb.generated_at + " 离线快照",
+    source: latest.schema >= 2 ? "pipeline_v2" : "legacy_fallback",
+    updatedLabel: latest.generated_at || "静态快照",
     dates,
     labels,
-    today_idx: fb.today_idx,
-    fc_splice_idx: fb.fc_splice_idx,
+    today_idx: todayIdx,
+    ecmwf_end_idx: ecmwfEndIdx,
+    has_gefs_extended: latest.has_gefs_extended !== false && dates.length - 1 > ecmwfEndIdx,
+    jma_p1m: latest.jma_p1m || null,
+    oni_latest: latest.oni_latest || (BASELINES && BASELINES.oni && BASELINES.oni.latest) || null,
     cities
   };
 }
 
-async function fetchJsonTimeout(url, ms = 12000) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), ms);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function buildLiveModel(fcArr, ensArr, landArr, updatedLabel) {
-  const norm = x => Array.isArray(x) ? x : [x];
-  const fcList = norm(fcArr);
-  const ensList = norm(ensArr);
-  const landList = norm(landArr);
-  const landMap = {};
-  LAND_CITIES.forEach((c, i) => { landMap[c.id] = landList[i]; });
-
-  const sampleTimes = fcList[0].daily.time;
-  const todayIso = sampleTimes[sampleTimes.length - 16];
-  const dates = [];
-  for (let i = -30; i <= 31; i++) dates.push(addDays(todayIso, i));
-  const labels = dates.map(d => d.slice(5).replace("-", "/"));
-  const todayIdx = 30;
-  const spliceIdx = 45;
-  const gefsStartIdx = 46;
-  const spliceDate = dates[spliceIdx];
-
-  const cities = {};
-  CITIES.forEach((c, ci) => {
-    const fc = fcList[ci];
-    const ens = ensList[ci];
-    const useLand = c.land != null;
-    const ensDepth = useLand ? landMap[c.id] : ens;
-
-    const fcMap = { tmax: {}, tmin: {}, tmean: {}, sf: {} };
-    for (let i = 0; i < fc.daily.time.length; i++) {
-      const d = fc.daily.time[i];
-      fcMap.tmax[d] = fc.daily.temperature_2m_max[i];
-      fcMap.tmin[d] = fc.daily.temperature_2m_min[i];
-      fcMap.tmean[d] = fc.daily.temperature_2m_mean[i];
-      fcMap.sf[d] = fc.daily.snowfall_sum[i] ?? 0;
-    }
-    const fcSd = dailyMaxDepthCm(fc.hourly.time, fc.hourly.snow_depth);
-
-    const ensDailyIdx = {};
-    ens.daily.time.forEach((d, i) => { ensDailyIdx[d] = i; });
-    const landDailyIdx = {};
-    ensDepth.daily.time.forEach((d, i) => { landDailyIdx[d] = i; });
-
-    // 1) Temperature bias-corrected smooth splice
-    const tempSeries = {};
-    let gTmeanMap = {}, gTmeanP25 = {}, gTmeanP75 = {};
-    for (const [short, apiVar] of [["tmax", "temperature_2m_max"], ["tmin", "temperature_2m_min"], ["tmean", "temperature_2m_mean"]]) {
-      const mkeys = Object.keys(ens.daily).filter(k => k.startsWith(apiVar));
-      const gMean = {};
-      for (let i = todayIdx; i < dates.length; i++) {
-        const d = dates[i], di = ensDailyIdx[d];
-        if (di === undefined) continue;
-        const vals = [];
-        for (const k of mkeys) if (ens.daily[k][di] != null) vals.push(ens.daily[k][di]);
-        if (vals.length) {
-          gMean[d] = avg(vals);
-          if (short === "tmean") {
-            gTmeanMap[d] = gMean[d];
-            gTmeanP25[d] = pct(vals, 25);
-            gTmeanP75[d] = pct(vals, 75);
-          }
-        }
-      }
-      let biasSum = 0, biasCnt = 0;
-      for (let i = todayIdx; i <= spliceIdx; i++) {
-        const d = dates[i];
-        if (fcMap[short][d] != null && gMean[d] != null) { biasSum += fcMap[short][d] - gMean[d]; biasCnt++; }
-      }
-      const bias = biasCnt ? biasSum / biasCnt : 0;
-      const res = (fcMap[short][spliceDate] != null && gMean[spliceDate] != null)
-        ? fcMap[short][spliceDate] - (gMean[spliceDate] + bias) : 0;
-      const arr = [];
-      for (let i = 0; i < dates.length; i++) {
-        const d = dates[i];
-        if (i <= spliceIdx) arr.push(r1(fcMap[short][d] ?? (i > 0 ? arr[i - 1] : 0)));
-        else {
-          const k = i - spliceIdx;
-          const baseG = gMean[d] != null ? gMean[d] : arr[i - 1] - bias;
-          arr.push(r1(baseG + bias + res * Math.exp(-k / 2.5)));
-        }
-      }
-      tempSeries[short] = arr;
-    }
-    for (let i = 0; i < dates.length; i++) {
-      const lo = Math.min(tempSeries.tmin[i], tempSeries.tmean[i], tempSeries.tmax[i]);
-      const hi = Math.max(tempSeries.tmin[i], tempSeries.tmean[i], tempSeries.tmax[i]);
-      tempSeries.tmin[i] = r1(lo);
-      tempSeries.tmax[i] = r1(hi);
-      tempSeries.tmean[i] = r1(Math.min(hi, Math.max(lo, tempSeries.tmean[i])));
-    }
-    const tmeanP25 = [], tmeanP75 = [];
-    for (let i = 0; i < dates.length; i++) {
-      const d = dates[i];
-      if (i < todayIdx) { tmeanP25.push(null); tmeanP75.push(null); }
-      else if (i === todayIdx) { tmeanP25.push(tempSeries.tmean[i]); tmeanP75.push(tempSeries.tmean[i]); }
-      else if (gTmeanMap[d] != null) {
-        tmeanP25.push(r1(tempSeries.tmean[i] + (gTmeanP25[d] - gTmeanMap[d])));
-        tmeanP75.push(r1(tempSeries.tmean[i] + (gTmeanP75[d] - gTmeanMap[d])));
-      } else { tmeanP25.push(tempSeries.tmean[i]); tmeanP75.push(tempSeries.tmean[i]); }
-    }
-
-    // 2) Snowfall & Snow depth splice
-    const sfKeys = Object.keys(ens.daily).filter(k => k.startsWith("snowfall_sum"));
-    const landSfKeys = Object.keys(ensDepth.daily).filter(k => k.startsWith("snowfall_sum"));
-    const sdKeys = Object.keys(ensDepth.hourly).filter(k => k.startsWith("snow_depth"));
-    const memSd = sdKeys.map(k => dailyMaxDepthCm(ensDepth.hourly.time, ensDepth.hourly[k]));
-    const gSfMean = {}, gLandSfMean = {}, gSdMean = {}, gSdP25 = {}, gSdP75 = {};
-
-    for (let i = todayIdx; i < dates.length; i++) {
-      const d = dates[i], di = ensDailyIdx[d];
-      if (di !== undefined) {
-        const sv = [];
-        for (const k of sfKeys) if (ens.daily[k][di] != null) sv.push(ens.daily[k][di]);
-        if (sv.length) gSfMean[d] = avg(sv);
-      }
-      const ldi = landDailyIdx[d];
-      if (ldi !== undefined) {
-        const lsv = [];
-        for (const k of landSfKeys) if (ensDepth.daily[k][ldi] != null) lsv.push(ensDepth.daily[k][ldi]);
-        if (lsv.length) gLandSfMean[d] = avg(lsv);
-      }
-      const dv = [];
-      for (const m of memSd) if (m[d] !== undefined) dv.push(m[d]);
-      if (dv.length) { gSdMean[d] = avg(dv); gSdP25[d] = pct(dv, 25); gSdP75[d] = pct(dv, 75); }
-    }
-
-    let scale = 1.0;
-    if (useLand) {
-      let stSum = 0, ldSum = 0;
-      for (let i = gefsStartIdx; i < dates.length; i++) {
-        stSum += gSfMean[dates[i]] ?? 0;
-        ldSum += gLandSfMean[dates[i]] ?? 0;
-      }
-      if (ldSum > 0) scale = Math.min(1.0, Math.max(0.35, stSum / ldSum));
-    }
-
-    const snowDepth = [], dailySf = [], depthP25 = [], depthP75 = [];
-    const anchorFcSd = fcSd[spliceDate] ?? 0, anchorGSd = gSdMean[spliceDate] ?? 0;
-    for (let i = 0; i < dates.length; i++) {
-      const d = dates[i];
-      let sdV, sfV;
-      if (i <= spliceIdx) { sdV = fcSd[d] ?? 0; sfV = fcMap.sf[d] ?? 0; }
-      else { sdV = Math.max(0, anchorFcSd + scale * ((gSdMean[d] ?? anchorGSd) - anchorGSd)); sfV = Math.max(0, gSfMean[d] ?? 0); }
-      snowDepth.push(r1(sdV)); dailySf.push(r1(sfV));
-      if (i < todayIdx) { depthP25.push(null); depthP75.push(null); }
-      else if (i === todayIdx) { depthP25.push(r1(sdV)); depthP75.push(r1(sdV)); }
-      else if (gSdMean[d] != null) {
-        depthP25.push(r1(Math.max(0, sdV + scale * (gSdP25[d] - gSdMean[d]))));
-        depthP75.push(r1(Math.max(0, sdV + scale * (gSdP75[d] - gSdMean[d]))));
-      } else { depthP25.push(r1(sdV)); depthP75.push(r1(sdV)); }
-    }
-
-    const cumSf = cumSum(dailySf);
-    const cumP25 = [], cumP75 = [];
-    const baseCum = cumSf[todayIdx];
-    for (let i = 0; i < dates.length; i++) {
-      if (i < todayIdx) { cumP25.push(null); cumP75.push(null); }
-      else if (i === todayIdx) { cumP25.push(baseCum); cumP75.push(baseCum); }
-      else {
-        const memCums = [];
-        for (const k of sfKeys) {
-          let s = 0, ok = true;
-          for (let j = todayIdx + 1; j <= i; j++) {
-            const dj = ensDailyIdx[dates[j]];
-            if (dj === undefined || ens.daily[k][dj] == null) { ok = false; break; }
-            s += ens.daily[k][dj];
-          }
-          if (ok) memCums.push(s);
-        }
-        if (memCums.length) {
-          const mm = avg(memCums);
-          cumP25.push(r1(Math.max(baseCum, cumSf[i] + (pct(memCums, 25) - mm))));
-          cumP75.push(r1(Math.max(baseCum, cumSf[i] + (pct(memCums, 75) - mm))));
-        } else { cumP25.push(cumSf[i]); cumP75.push(cumSf[i]); }
-      }
-    }
-
-    cities[c.id] = {
-      name: c.name,
-      snow: {
-        current: { snow_depth: snowDepth, daily_snowfall: dailySf, cum_snowfall: cumSf, depth_p25: depthP25, depth_p75: depthP75, cum_p25: cumP25, cum_p75: cumP75 },
-        ...alignBaselinesForDates(c.id, dates)
-      },
-      temp: { tmax: tempSeries.tmax, tmin: tempSeries.tmin, tmean: tempSeries.tmean, tmean_p25: tmeanP25, tmean_p75: tmeanP75 }
-    };
-  });
-
-  return { source: "live", updatedLabel, dates, labels, today_idx: todayIdx, fc_splice_idx: spliceIdx, cities };
-}
-
 // State & configs
-const tState = { city: "all", metric: "tmean", bandMode: "diurnal", visCities: new Set(ORDER), visSeries: new Set(["tmax", "tmean", "tmin"]), hover: null };
-const sState = { city: "sapporo", metric: "snow_depth", visSeries: new Set(["current", "past5", "past10", "elnino"]), visCities: new Set(ORDER), hover: null };
+const tState = { city: "all", metric: "tmean", bandMode: "diurnal", showExt: false, visCities: new Set(ORDER), visSeries: new Set(["tmax", "tmean", "tmin"]), hover: null };
+const sState = { city: "sapporo", metric: "snow_depth", showExt: false, visSeries: new Set(["current", "past5", "past10", "elnino"]), visCities: new Set(ORDER), hover: null };
 const T_METRICS = [{ key: "tmean", label: "日均温" }, { key: "tmax", label: "最高温" }, { key: "tmin", label: "最低温" }];
-const T_BANDS = [{ key: "diurnal", label: "昼夜温差带" }, { key: "gefs", label: "GEFS预报区间" }];
+const T_BANDS = [{ key: "diurnal", label: "昼夜温差带" }, { key: "ens", label: "ECMWF 51成员区间" }];
 const T_SERIES = [{ key: "tmax", label: "最高温", color: "var(--c5)", width: 1.9 }, { key: "tmean", label: "日均温", color: "var(--c1)", width: 2.3 }, { key: "tmin", label: "最低温", color: "var(--c3)", width: 1.9 }];
 const S_METRICS = [{ key: "snow_depth", label: "积雪深度", short: "积雪深度" }, { key: "cum_snowfall", label: "累计降雪量", short: "累计降雪" }, { key: "daily_snowfall", label: "日降雪量", short: "日降雪" }];
 const S_SERIES = [
-  { key: "current", label: "当前实况+预报", short: "实况+预报", color: "var(--c1)", width: 2.4, dash: "" },
+  { key: "current", label: "实况 + Delta锚定预报", short: "实况+预报", color: "var(--c1)", width: 2.4, dash: "" },
   { key: "past5", label: "过去5年均值", short: "5年均值", color: "var(--c2)", width: 1.8, dash: "" },
   { key: "past10", label: "过去10年均值", short: "10年均值", color: "var(--c3)", width: 1.8, dash: "5,3" },
-  { key: "elnino", label: "厄尔尼诺均值 (24冬)", short: "厄尔尼诺", color: "var(--c4)", width: 2.0, dash: "2,2" }
+  { key: "elnino", label: "厄尔尼诺均值", short: "厄尔尼诺", color: "var(--c4)", width: 2.0, dash: "2,2" }
 ];
 
 let lastStatus = { cls: "loading", desktop: "正在初始化…", mobile: "初始化…" };
 function setStatus(cls, desktop, mobile) {
   lastStatus = { cls, desktop, mobile: mobile || desktop };
-  const pill = document.getElementById("status-pill");
-  pill.className = "status-pill " + cls;
+  document.getElementById("status-pill").className = "status-pill " + cls;
   document.getElementById("status-text").textContent = isMobile() ? lastStatus.mobile : lastStatus.desktop;
+}
+
+function getWindowLen(showExt) {
+  return (showExt && P.has_gefs_extended) ? P.dates.length : (P.ecmwf_end_idx + 1);
 }
 
 function renderAll() {
@@ -1008,24 +592,82 @@ function renderAll() {
   document.getElementById("t-loading").style.display = "none";
   document.getElementById("s-loading").style.display = "none";
   const todayLabel = P.labels[P.today_idx];
+  const end15 = P.dates[P.ecmwf_end_idx];
   document.getElementById("subtitle").textContent = isMobile()
-    ? `${P.dates[0].slice(5)} 至 ${P.dates[P.dates.length - 1].slice(5)} · 含今日 ${todayLabel} 与未来一月预报`
-    : `札幌 · 函馆 · 稚内 · 旭川 · 登别  |  ${P.dates[0]} 至 ${P.dates[P.dates.length - 1]}（含今日 ${todayLabel} 实况与未来一月预报）`;
+    ? `${P.dates[0].slice(5)} 至 ${end15.slice(5)} · JMA实况(${todayLabel}) + ECMWF 15天`
+    : `札幌 · 函馆 · 稚内 · 旭川 · 登别(197m)  |  ${P.dates[0]} 至 ${end15}（JMA 地面站实况 + ECMWF 9km 15天预报）`;
   document.getElementById("table-date").textContent = `基准日：${P.dates[P.today_idx]}（${isMobile() ? jstShortStr(P.updatedLabel) : P.updatedLabel}）`;
-  if (BASELINES && BASELINES.oni && BASELINES.oni.latest) {
-    const l = BASELINES.oni.latest;
-    document.getElementById("oni-label").textContent = isMobile()
-      ? `NOAA ONI (${l.season} ${l.year}: ${l.anom >= 0 ? "+" : ""}${l.anom.toFixed(2)}°C)`
-      : `Open-Meteo ERA5 / GEFS · NOAA ONI (${l.season} ${l.year}: ${l.anom >= 0 ? "+" : ""}${l.anom.toFixed(2)}°C)`;
-  }
+
+  const tExtBtn = document.getElementById("t-ext-toggle");
+  const sExtBtn = document.getElementById("s-ext-toggle");
+  tExtBtn.style.display = P.has_gefs_extended ? "" : "none";
+  sExtBtn.style.display = P.has_gefs_extended ? "" : "none";
+  tExtBtn.classList.toggle("active", tState.showExt);
+  sExtBtn.classList.toggle("active", sState.showExt);
+
+  renderOutlook();
   renderTables();
   renderTemp();
   renderSnow();
 }
 
+function renderProbBar(label, sub, probs, isSnow) {
+  if (!probs || probs.length !== 3) {
+    return `<div class="prob-row"><div class="prob-label"><span>${label}</span><span class="prob-label-sub">待 GitHub Actions 同步</span></div><div class="prob-bar"><div class="prob-seg prob-mid" style="width:100%">暂未拉取到官方概率数据</div></div></div>`;
+  }
+  const [lo, mid, hi] = probs;
+  const loLbl = isSnow ? `偏少 ${lo}%` : `偏低 ${lo}%`;
+  const midLbl = `平年 ${mid}%`;
+  const hiLbl = isSnow ? `偏多 ${hi}%` : `偏高 ${hi}%`;
+  return `<div class="prob-row">
+    <div class="prob-label"><span><strong>${label}</strong></span><span class="prob-label-sub">${sub}</span></div>
+    <div class="prob-bar">
+      <div class="prob-seg prob-low ${isSnow ? "snow" : ""}" style="width:${lo}%">${lo >= 15 ? loLbl : ""}</div>
+      <div class="prob-seg prob-mid" style="width:${mid}%">${mid >= 15 ? midLbl : ""}</div>
+      <div class="prob-seg prob-high ${isSnow ? "snow" : ""}" style="width:${hi}%">${hi >= 15 ? hiLbl : ""}</div>
+    </div>
+  </div>`;
+}
+
+function renderOutlook() {
+  const p1m = P.jma_p1m;
+  const barsEl = document.getElementById("p1m-bars");
+  const metaEl = document.getElementById("p1m-meta");
+  if (p1m) {
+    metaEl.textContent = p1m.published_at ? `发布：${p1m.published_at}` : "JMA 010000.json";
+    barsEl.innerHTML =
+      renderProbBar("平均气温", "北海道全境", p1m.temperature, false) +
+      renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", p1m.snow_sea_japan, true) +
+      renderProbBar("降雪量（太平洋侧）", "函馆 · 登别", p1m.snow_pacific, true);
+  } else {
+    metaEl.textContent = "等待定时聚合";
+    barsEl.innerHTML =
+      renderProbBar("平均气温", "北海道全境", null, false) +
+      renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", null, true);
+  }
+
+  const oni = P.oni_latest;
+  const oniSeason = document.getElementById("oni-season");
+  const oniContent = document.getElementById("oni-content");
+  if (oni) {
+    oniSeason.textContent = `${oni.season} ${oni.year}`;
+    const v = Number(oni.anom);
+    const cls = v >= 0.5 ? "warm" : v <= -0.5 ? "cold" : "neutral";
+    const status = v >= 1.5 ? "强厄尔尼诺背景" : v >= 0.5 ? "偏暖 / 厄尔尼诺" : v <= -0.5 ? "偏冷 / 拉尼娜" : "ENSO 中性";
+    oniContent.innerHTML = `
+      <div class="oni-val">${v >= 0 ? "+" : ""}${v.toFixed(2)}°C</div>
+      <span class="oni-tag ${cls}">${status}</span>
+      <div class="oni-desc">NOAA CPC 三个月滑动海温距平。厄尔尼诺冬季北海道整体偏暖概率略升，但强寒潮与日本海效应局地暴雪仍需结合短期 ECMWF 集合预报判断。</div>
+    `;
+  } else {
+    oniSeason.textContent = "—";
+    oniContent.innerHTML = `<div class="oni-desc">暂未获取到 NOAA ONI 指数，运行聚合脚本后自动更新。</div>`;
+  }
+}
+
 function renderTemp() {
   if (!P) return;
-  const N = P.dates.length, TODAY = P.today_idx, mob = isMobile();
+  const TODAY = P.today_idx, E15 = P.ecmwf_end_idx, mob = isMobile();
   const tCityTabs = document.getElementById("t-city-tabs");
   const tModeTabs = document.getElementById("t-mode-tabs");
   const tLegend = document.getElementById("t-legend");
@@ -1046,14 +688,14 @@ function renderTemp() {
 
   if (tState.city === "all") {
     tLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${tState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${COLORS[id]}"></span>${P.cities[id].name}</button>`).join("")
-      + `<span class="leg-note">实线: 实况 · 虚线: 预报</span>`;
+      + `<span class="leg-note">实线: JMA实况 · 虚线: ECMWF 15天</span>`;
     tLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
       if (tState.visCities.has(id) && tState.visCities.size > 1) tState.visCities.delete(id); else tState.visCities.add(id);
       renderTemp();
     });
   } else {
-    const bn = tState.bandMode === "diurnal" ? "最高–最低温差" : "GEFS P25–P75";
+    const bn = tState.bandMode === "diurnal" ? "最高–最低温差" : "ECMWF P25–P75";
     tLegend.innerHTML = T_SERIES.map(s => `<button class="leg-btn ${tState.visSeries.has(s.key) ? "" : "off"}" data-s="${s.key}"><span class="swatch" style="background:${s.color}"></span>${s.label}</button>`).join("")
       + `<span class="leg-note"><span class="swatch-box"></span>${bn}</span>`;
     tLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -1066,20 +708,20 @@ function renderTemp() {
   drawTemp();
 
   if (tState.city === "all") {
-    const ranked = ORDER.map(id => ({ name: P.cities[id].name, futMean: avg(P.cities[id].temp.tmean.slice(TODAY + 1)), futMin: Math.min(...P.cities[id].temp.tmin.slice(TODAY + 1)) }));
+    const ranked = ORDER.map(id => ({ name: P.cities[id].name, futMean: avg(P.cities[id].temp.tmean.slice(TODAY + 1, E15 + 1)), futMin: Math.min(...P.cities[id].temp.tmin.slice(TODAY + 1, E15 + 1)) }));
     const warm = [...ranked].sort((a, b) => b.futMean - a.futMean)[0];
     const cold = [...ranked].sort((a, b) => a.futMin - b.futMin)[0];
-    tSummary.innerHTML = `<span>${mob ? "最暖均温" : "未来一月最暖均温"}: <strong>${warm.name} ${warm.futMean.toFixed(1)}°C</strong></span><span>最低极值: <strong>${cold.name} ${cold.futMin.toFixed(1)}°C</strong></span>`;
+    tSummary.innerHTML = `<span>${mob ? "未来15日最暖" : "未来15日最暖均温"}: <strong>${warm.name} ${warm.futMean.toFixed(1)}°C</strong></span><span>最低极值: <strong>${cold.name} ${cold.futMin.toFixed(1)}°C</strong></span>`;
   } else {
     const c = P.cities[tState.city];
-    tSummary.innerHTML = `<span>${c.name} 过去均温: <strong>${avg(c.temp.tmean.slice(0, TODAY + 1)).toFixed(1)}°C</strong></span><span>未来均温: <strong>${avg(c.temp.tmean.slice(TODAY + 1)).toFixed(1)}°C</strong></span><span>最低: <strong>${Math.min(...c.temp.tmin.slice(TODAY + 1)).toFixed(1)}°C</strong></span>`;
+    tSummary.innerHTML = `<span>${c.name}${cityBadgeHtml(tState.city)} 近30日均温: <strong>${avg(c.temp.tmean.slice(0, TODAY + 1)).toFixed(1)}°C</strong></span><span>未来15日均温: <strong>${avg(c.temp.tmean.slice(TODAY + 1, E15 + 1)).toFixed(1)}°C</strong></span><span>最低: <strong>${Math.min(...c.temp.tmin.slice(TODAY + 1, E15 + 1)).toFixed(1)}°C</strong></span>`;
   }
 }
 
 function drawTemp() {
   if (!P) return;
   const wrap = document.getElementById("t-wrap"), svg = document.getElementById("t-svg");
-  const N = P.dates.length, TODAY = P.today_idx, SPLICE = P.fc_splice_idx;
+  const N = getWindowLen(tState.showExt), TODAY = P.today_idx, E15 = P.ecmwf_end_idx;
   const rect = wrap.getBoundingClientRect();
   const W = Math.max(260, Math.floor(rect.width)), H = Math.floor(rect.height) || (isMobile() ? 235 : 290);
   const M = getMargins(W);
@@ -1093,7 +735,7 @@ function drawTemp() {
     : T_SERIES.filter(s => tState.visSeries.has(s.key)).map(s => ({ label: s.label, color: s.color, width: W < 480 ? 1.85 : s.width, vals: P.cities[tState.city].temp[s.key] }));
 
   let minV = Infinity, maxV = -Infinity;
-  for (const ln of lines) for (const v of ln.vals) { if (v < minV) minV = v; if (v > maxV) maxV = v; }
+  for (const ln of lines) for (let i = 0; i < N; i++) { const v = ln.vals[i]; if (v < minV) minV = v; if (v > maxV) maxV = v; }
   let bLo = null, bHi = null, bStart = 0;
   if (tState.city !== "all") {
     const tc = P.cities[tState.city].temp;
@@ -1107,29 +749,32 @@ function drawTemp() {
   const yMin = Math.floor((minV - 1.5) / 5) * 5, yMax = Math.ceil((maxV + 1.5) / 5) * 5;
   const xFn = i => M.left + (i / (N - 1)) * iW;
   const yFn = v => M.top + iH - ((v - yMin) / (yMax - yMin)) * iH;
-  const xT = xFn(TODAY), xS = xFn(SPLICE);
+  const xT = xFn(TODAY), xE = xFn(Math.min(E15, N - 1));
   const fSize = W < 480 ? 11 : 12;
 
-  let out = el("rect", `x="${xT.toFixed(1)}" y="${M.top}" width="${(M.left + iW - xT).toFixed(1)}" height="${iH}" fill="var(--fc-bg)"`);
+  let out = el("rect", `x="${xT.toFixed(1)}" y="${M.top}" width="${(xE - xT).toFixed(1)}" height="${iH}" fill="var(--fc-bg)"`);
+  if (N - 1 > E15) {
+    out += el("rect", `x="${xE.toFixed(1)}" y="${M.top}" width="${(M.left + iW - xE).toFixed(1)}" height="${iH}" fill="var(--ext-bg)"`);
+  }
   const step = (yMax - yMin) > 35 ? 10 : 5;
   for (let v = yMin; v <= yMax; v += step) {
     const y = yFn(v), z = v === 0;
     out += el("line", `x1="${M.left}" y1="${y.toFixed(1)}" x2="${M.left + iW}" y2="${y.toFixed(1)}" stroke="${z ? "var(--fg)" : "var(--border)"}" stroke-width="${z ? 1.3 : 1}" stroke-opacity="${z ? 0.45 : 1}" stroke-dasharray="${z ? "4,3" : "2,3"}"`);
     out += el("text", `x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${z ? "var(--fg)" : "var(--muted)"}" font-size="${fSize}" font-weight="${z ? 600 : 400}"`, `${v}°`);
   }
-  if (yMin < 0 && yMax > 0 && (0 - yMin) % step !== 0) {
-    const y0 = yFn(0);
-    out += el("line", `x1="${M.left}" y1="${y0.toFixed(1)}" x2="${M.left + iW}" y2="${y0.toFixed(1)}" stroke="var(--fg)" stroke-width="1.3" stroke-opacity="0.45" stroke-dasharray="4,3"`);
-  }
   out += el("text", `x="${M.left}" y="14" fill="var(--muted)" font-size="${fSize}"`, "°C");
   out += el("line", `x1="${xT.toFixed(1)}" y1="${M.top}" x2="${xT.toFixed(1)}" y2="${M.top + iH}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.7"`);
   out += el("text", `x="${xT.toFixed(1)}" y="14" text-anchor="middle" fill="var(--fg)" font-size="${fSize}" font-weight="500"`, `今日 ${P.labels[TODAY]}`);
-  out += el("line", `x1="${xS.toFixed(1)}" y1="${M.top}" x2="${xS.toFixed(1)}" y2="${M.top + iH}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2,4"`);
-  if (W >= 480) out += el("text", `x="${(xS + 4).toFixed(1)}" y="${M.top + 14}" fill="var(--muted)" font-size="12"`, "GEFS延伸");
+  if (N - 1 > E15) {
+    out += el("line", `x1="${xE.toFixed(1)}" y1="${M.top}" x2="${xE.toFixed(1)}" y2="${M.top + iH}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2,4"`);
+    if (W >= 480) out += el("text", `x="${(xE + 4).toFixed(1)}" y="${M.top + 14}" fill="var(--muted)" font-size="11"`, "15天后为粗网格趋势推演");
+  }
 
-  const ticks = W < 480 ? [0, 15, 30, 45, 61] : [0, 10, 20, 30, 40, 50, 61];
+  const ticks = N > E15 + 1
+    ? (W < 480 ? [0, 15, TODAY, E15, N - 1] : [0, 10, 20, TODAY, E15, N - 1])
+    : (W < 480 ? [0, 15, TODAY, N - 1] : [0, 10, 20, TODAY, Math.round((TODAY + N - 1) / 2), N - 1]);
   for (const i of ticks) {
-    out += el("text", `x="${xFn(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 61 ? "end" : "middle"}" fill="var(--muted)" font-size="${fSize}"`, P.labels[i]);
+    out += el("text", `x="${xFn(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === N - 1 ? "end" : "middle"}" fill="var(--muted)" font-size="${fSize}"`, P.labels[i]);
   }
   if (bLo && bHi) {
     const bp = pathBand(bLo, bHi, bStart, N - 1, xFn, yFn);
@@ -1137,12 +782,16 @@ function drawTemp() {
   }
   for (const ln of lines) {
     out += el("path", `d="${pathLine(ln.vals, 0, TODAY, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-linecap="round" stroke-linejoin="round"`);
-    out += el("path", `d="${pathLine(ln.vals, TODAY, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+    out += el("path", `d="${pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+    if (N - 1 > E15) {
+      out += el("path", `d="${pathLine(ln.vals, E15, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${Math.max(1.2, ln.width - 0.5)}" stroke-dasharray="2,4" stroke-opacity="0.65" stroke-linecap="round"`);
+    }
     out += el("circle", `cx="${xT.toFixed(1)}" cy="${yFn(ln.vals[TODAY]).toFixed(1)}" r="3.2" fill="${ln.color}" stroke="var(--card)" stroke-width="1.3"`);
   }
   out += `<g id="t-hover" style="pointer-events:none"></g><rect id="t-hit" class="hit-area" x="${M.left}" y="${M.top}" width="${iW}" height="${iH}" fill="transparent" />`;
   svg.innerHTML = out;
-  svg._m = { W, H, M, iW, iH, xFn, yFn, lines };
+  svg._m = { W, H, M, iW, iH, N, xFn, yFn, lines };
+  if (tState.hover != null && tState.hover >= N) tState.hover = null;
   const hit = svg.querySelector("#t-hit");
   const move = e => {
     const pt = e.touches ? e.touches[0] : e;
@@ -1162,10 +811,8 @@ function hoverTemp() {
   const m = svg._m, layer = svg.querySelector("#t-hover");
   if (!m || !layer || !P) return;
   const idx = tState.hover;
-  if (idx == null) {
-    layer.innerHTML = "";
-    tip.classList.remove("show");
-    mobBox.classList.remove("active");
+  if (idx == null || idx >= m.N) {
+    layer.innerHTML = ""; tip.classList.remove("show"); mobBox.classList.remove("active");
     mobBox.innerHTML = "轻触或左右滑动图表查看当日气温数值";
     return;
   }
@@ -1174,8 +821,7 @@ function hoverTemp() {
   for (const ln of m.lines) g += `<circle cx="${x.toFixed(1)}" cy="${m.yFn(ln.vals[idx]).toFixed(1)}" r="3.8" fill="${ln.color}" stroke="var(--card)" stroke-width="1.5" />`;
   layer.innerHTML = g;
 
-  const phase = idx <= P.today_idx ? "实况" : idx <= P.fc_splice_idx ? "短期预报" : "GEFS延伸";
-
+  const phase = idx <= P.today_idx ? "JMA 实况" : idx <= P.ecmwf_end_idx ? "ECMWF 9km" : "GEFS 粗网格推演";
   if (isMobile()) {
     tip.classList.remove("show");
     let itemsHtml = "";
@@ -1193,7 +839,6 @@ function hoverTemp() {
     if (cb) cb.onclick = () => { tState.hover = null; hoverTemp(); };
     return;
   }
-
   let h = `<div class="tt-head"><span>${P.dates[idx]}</span><span class="tt-phase">${phase}</span></div>`;
   if (tState.city === "all") {
     h += [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${ln.color}"></span>${ln.label}</span><span class="tt-val">${ln.vals[idx].toFixed(1)}°C</span></div>`).join("");
@@ -1201,10 +846,10 @@ function hoverTemp() {
     const tc = P.cities[tState.city].temp;
     h += T_SERIES.map(s => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${s.color}"></span>${s.label}</span><span class="tt-val">${tc[s.key][idx].toFixed(1)}°C</span></div>`).join("");
     h += `<div class="tt-foot">昼夜温差: ${(tc.tmax[idx] - tc.tmin[idx]).toFixed(1)}°C</div>`;
-    if (idx > P.today_idx && tc.tmean_p25[idx] != null) h += `<div style="color:var(--muted);font-variant-numeric:tabular-nums;">GEFS P25–P75: ${tc.tmean_p25[idx].toFixed(1)}–${tc.tmean_p75[idx].toFixed(1)}°C</div>`;
+    if (idx > P.today_idx && tc.tmean_p25[idx] != null) h += `<div style="color:var(--muted);font-variant-numeric:tabular-nums;">集合 P25–P75: ${tc.tmean_p25[idx].toFixed(1)}–${tc.tmean_p75[idx].toFixed(1)}°C</div>`;
   }
   tip.innerHTML = h; tip.classList.add("show");
-  const tw = tip.offsetWidth || 190, th = tip.offsetHeight || 120;
+  const tw = tip.offsetWidth || 195, th = tip.offsetHeight || 120;
   let left = x + 12; if (left + tw > m.W - 4) left = x - tw - 12; if (left < 4) left = 4;
   let top = m.M.top + 8; if (top + th > m.H - 4) top = m.H - th - 4;
   tip.style.left = left + "px"; tip.style.top = top + "px";
@@ -1212,7 +857,7 @@ function hoverTemp() {
 
 function renderSnow() {
   if (!P) return;
-  const N = P.dates.length, TODAY = P.today_idx, mob = isMobile();
+  const TODAY = P.today_idx, E15 = P.ecmwf_end_idx, mob = isMobile();
   const sCityTabs = document.getElementById("s-city-tabs");
   const sModeTabs = document.getElementById("s-mode-tabs");
   const sLegend = document.getElementById("s-legend");
@@ -1228,7 +873,7 @@ function renderSnow() {
 
   if (sState.city === "all") {
     sLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${COLORS[id]}"></span>${P.cities[id].name}</button>`).join("")
-      + `<span class="leg-note">实线: 实况 · 虚线: 预报</span>`;
+      + `<span class="leg-note">实线: JMA实测 · 虚线: ECMWF Delta锚定</span>`;
     sLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
       if (sState.visCities.has(id) && sState.visCities.size > 1) sState.visCities.delete(id); else sState.visCities.add(id);
@@ -1239,7 +884,7 @@ function renderSnow() {
     sLegend.innerHTML = S_SERIES.map(s => {
       const sw = s.dash ? `<span class="swatch-dash" style="border-color:${s.color}"></span>` : `<span class="swatch" style="background:${s.color}"></span>`;
       return `<button class="leg-btn ${sState.visSeries.has(s.key) ? "" : "off"}" data-s="${s.key}">${sw}${mob ? s.short : s.label}</button>`;
-    }).join("") + (showBand ? `<span class="leg-note"><span class="swatch-box"></span>GEFS P25–P75</span>` : "");
+    }).join("") + (showBand ? `<span class="leg-note"><span class="swatch-box"></span>ECMWF 51成员 P25–P75</span>` : "");
     sLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const k = b.dataset.s;
       if (sState.visSeries.has(k) && sState.visSeries.size > 1) sState.visSeries.delete(k); else sState.visSeries.add(k);
@@ -1251,16 +896,16 @@ function renderSnow() {
 
   const m = sState.metric, ml = S_METRICS.find(x => x.key === m).short;
   if (sState.city === "all") {
-    const ranked = ORDER.map(id => ({ name: P.cities[id].name, v: P.cities[id].snow.current[m][N - 1] })).sort((a, b) => b.v - a.v);
-    sSummary.innerHTML = `<span>${P.labels[N - 1]}${ml}最高: <strong>${ranked[0].name} ${ranked[0].v.toFixed(1)}cm</strong></span><span>最低: <strong>${ranked[ranked.length - 1].name} ${ranked[ranked.length - 1].v.toFixed(1)}cm</strong></span>`;
+    const ranked = ORDER.map(id => ({ name: P.cities[id].name, v: P.cities[id].snow.current[m][E15] })).sort((a, b) => b.v - a.v);
+    sSummary.innerHTML = `<span>${P.labels[E15]}(+15日)${ml}最高: <strong>${ranked[0].name} ${ranked[0].v.toFixed(1)}cm</strong></span><span>最低: <strong>${ranked[ranked.length - 1].name} ${ranked[ranked.length - 1].v.toFixed(1)}cm</strong></span>`;
   } else {
     const c = P.cities[sState.city];
-    const nowV = c.snow.current[m][TODAY], endV = c.snow.current[m][N - 1];
+    const nowV = c.snow.current[m][TODAY], end15V = c.snow.current[m][E15];
     if (m === "daily_snowfall") {
-      const totC = c.snow.current.cum_snowfall[N - 1], totE = c.snow.elnino.cum_snowfall[N - 1];
-      sSummary.innerHTML = `<span>${c.name} ${P.labels[TODAY]}: <strong>${nowV.toFixed(1)}cm</strong></span><span>62日累计: <strong>${totC.toFixed(1)}cm</strong></span><span>较厄尔尼诺: <strong>${fmtPct(totC, totE)}</strong></span>`;
+      const totC = c.snow.current.cum_snowfall[E15], totE = c.snow.elnino.cum_snowfall[E15];
+      sSummary.innerHTML = `<span>${c.name}${cityBadgeHtml(sState.city)} ${P.labels[TODAY]}: <strong>${nowV.toFixed(1)}cm</strong></span><span>45日累计: <strong>${totC.toFixed(1)}cm</strong></span><span>较厄尔尼诺: <strong>${fmtPct(totC, totE)}</strong></span>`;
     } else {
-      sSummary.innerHTML = `<span>${c.name} ${P.labels[TODAY]}: <strong>${nowV.toFixed(1)}cm</strong></span><span>${P.labels[N - 1]}预计: <strong>${endV.toFixed(1)}cm</strong></span><span>较10年: <strong>${fmtPct(endV, c.snow.past10[m][N - 1])}</strong></span><span>较厄尔尼诺: <strong>${fmtPct(endV, c.snow.elnino[m][N - 1])}</strong></span>`;
+      sSummary.innerHTML = `<span>${c.name}${cityBadgeHtml(sState.city)} ${P.labels[TODAY]}实测: <strong>${nowV.toFixed(1)}cm</strong></span><span>${P.labels[E15]}(+15日)锚定预计: <strong>${end15V.toFixed(1)}cm</strong></span><span>较10年: <strong>${fmtPct(end15V, c.snow.past10[m][E15])}</strong></span><span>较厄尔尼诺: <strong>${fmtPct(end15V, c.snow.elnino[m][E15])}</strong></span>`;
     }
   }
 }
@@ -1268,7 +913,7 @@ function renderSnow() {
 function drawSnow() {
   if (!P) return;
   const wrap = document.getElementById("s-wrap"), svg = document.getElementById("s-svg");
-  const N = P.dates.length, TODAY = P.today_idx, SPLICE = P.fc_splice_idx;
+  const N = getWindowLen(sState.showExt), TODAY = P.today_idx, E15 = P.ecmwf_end_idx;
   const rect = wrap.getBoundingClientRect();
   const W = Math.max(260, Math.floor(rect.width)), H = Math.floor(rect.height) || (isMobile() ? 235 : 290);
   const M = getMargins(W);
@@ -1283,22 +928,25 @@ function drawSnow() {
     : S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => ({ label: s.label, short: s.short, color: s.color, width: W < 480 ? Math.min(2.1, s.width) : s.width, dash: s.dash, split: s.key === "current", vals: P.cities[sState.city].snow[s.key][m] }));
 
   let maxV = 0;
-  for (const ln of lines) for (const v of ln.vals) if (v > maxV) maxV = v;
+  for (const ln of lines) for (let i = 0; i < N; i++) if (ln.vals[i] > maxV) maxV = ln.vals[i];
   let bLo = null, bHi = null;
   if (sState.city !== "all" && sState.visSeries.has("current")) {
     const cur = P.cities[sState.city].snow.current;
     if (m === "snow_depth") { bLo = cur.depth_p25; bHi = cur.depth_p75; }
     else if (m === "cum_snowfall") { bLo = cur.cum_p25; bHi = cur.cum_p75; }
-    if (bHi) for (const v of bHi) if (v != null && v > maxV) maxV = v;
+    if (bHi) for (let i = 0; i < N; i++) if (bHi[i] != null && bHi[i] > maxV) maxV = bHi[i];
   }
 
   const yMax = niceMax(maxV * 1.06);
   const xFn = i => M.left + (i / (N - 1)) * iW;
   const yFn = v => M.top + iH - (v / yMax) * iH;
-  const xT = xFn(TODAY), xS = xFn(SPLICE);
+  const xT = xFn(TODAY), xE = xFn(Math.min(E15, N - 1));
   const fSize = W < 480 ? 11 : 12;
 
-  let out = el("rect", `x="${xT.toFixed(1)}" y="${M.top}" width="${(M.left + iW - xT).toFixed(1)}" height="${iH}" fill="var(--fc-bg)"`);
+  let out = el("rect", `x="${xT.toFixed(1)}" y="${M.top}" width="${(xE - xT).toFixed(1)}" height="${iH}" fill="var(--fc-bg)"`);
+  if (N - 1 > E15) {
+    out += el("rect", `x="${xE.toFixed(1)}" y="${M.top}" width="${(M.left + iW - xE).toFixed(1)}" height="${iH}" fill="var(--ext-bg)"`);
+  }
   for (let t = 0; t <= 4; t++) {
     const v = (yMax / 4) * t, y = yFn(v);
     out += el("line", `x1="${M.left}" y1="${y.toFixed(1)}" x2="${M.left + iW}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${t === 0 ? "" : "2,3"}"`);
@@ -1307,12 +955,16 @@ function drawSnow() {
   out += el("text", `x="${M.left}" y="14" fill="var(--muted)" font-size="${fSize}"`, "cm");
   out += el("line", `x1="${xT.toFixed(1)}" y1="${M.top}" x2="${xT.toFixed(1)}" y2="${M.top + iH}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.7"`);
   out += el("text", `x="${xT.toFixed(1)}" y="14" text-anchor="middle" fill="var(--fg)" font-size="${fSize}" font-weight="500"`, `今日 ${P.labels[TODAY]}`);
-  out += el("line", `x1="${xS.toFixed(1)}" y1="${M.top}" x2="${xS.toFixed(1)}" y2="${M.top + iH}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2,4"`);
-  if (W >= 480) out += el("text", `x="${(xS + 4).toFixed(1)}" y="${M.top + 14}" fill="var(--muted)" font-size="12"`, "GEFS延伸");
+  if (N - 1 > E15) {
+    out += el("line", `x1="${xE.toFixed(1)}" y1="${M.top}" x2="${xE.toFixed(1)}" y2="${M.top + iH}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2,4"`);
+    if (W >= 480) out += el("text", `x="${(xE + 4).toFixed(1)}" y="${M.top + 14}" fill="var(--muted)" font-size="11"`, "15天后为粗网格趋势推演");
+  }
 
-  const ticks = W < 480 ? [0, 15, 30, 45, 61] : [0, 10, 20, 30, 40, 50, 61];
+  const ticks = N > E15 + 1
+    ? (W < 480 ? [0, 15, TODAY, E15, N - 1] : [0, 10, 20, TODAY, E15, N - 1])
+    : (W < 480 ? [0, 15, TODAY, N - 1] : [0, 10, 20, TODAY, Math.round((TODAY + N - 1) / 2), N - 1]);
   for (const i of ticks) {
-    out += el("text", `x="${xFn(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 61 ? "end" : "middle"}" fill="var(--muted)" font-size="${fSize}"`, P.labels[i]);
+    out += el("text", `x="${xFn(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === N - 1 ? "end" : "middle"}" fill="var(--muted)" font-size="${fSize}"`, P.labels[i]);
   }
   if (bLo && bHi) {
     const bp = pathBand(bLo, bHi, TODAY, N - 1, xFn, yFn);
@@ -1321,7 +973,10 @@ function drawSnow() {
   for (const ln of lines) {
     if (ln.split) {
       out += el("path", `d="${pathLine(ln.vals, 0, TODAY, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-linecap="round" stroke-linejoin="round"`);
-      out += el("path", `d="${pathLine(ln.vals, TODAY, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+      out += el("path", `d="${pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+      if (N - 1 > E15) {
+        out += el("path", `d="${pathLine(ln.vals, E15, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${Math.max(1.2, ln.width - 0.6)}" stroke-dasharray="2,4" stroke-opacity="0.65" stroke-linecap="round"`);
+      }
       out += el("circle", `cx="${xT.toFixed(1)}" cy="${yFn(ln.vals[TODAY]).toFixed(1)}" r="3.2" fill="${ln.color}" stroke="var(--card)" stroke-width="1.3"`);
     } else {
       out += el("path", `d="${pathLine(ln.vals, 0, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" ${ln.dash ? `stroke-dasharray="${ln.dash}"` : ""} stroke-linecap="round" stroke-linejoin="round" opacity="0.92"`);
@@ -1329,7 +984,8 @@ function drawSnow() {
   }
   out += `<g id="s-hover" style="pointer-events:none"></g><rect id="s-hit" class="hit-area" x="${M.left}" y="${M.top}" width="${iW}" height="${iH}" fill="transparent" />`;
   svg.innerHTML = out;
-  svg._m = { W, H, M, iW, iH, xFn, yFn, lines, bLo, bHi };
+  svg._m = { W, H, M, iW, iH, N, xFn, yFn, lines, bLo, bHi };
+  if (sState.hover != null && sState.hover >= N) sState.hover = null;
   const hit = svg.querySelector("#s-hit");
   const move = e => {
     const pt = e.touches ? e.touches[0] : e;
@@ -1349,10 +1005,8 @@ function hoverSnow() {
   const m = svg._m, layer = svg.querySelector("#s-hover");
   if (!m || !layer || !P) return;
   const idx = sState.hover;
-  if (idx == null) {
-    layer.innerHTML = "";
-    tip.classList.remove("show");
-    mobBox.classList.remove("active");
+  if (idx == null || idx >= m.N) {
+    layer.innerHTML = ""; tip.classList.remove("show"); mobBox.classList.remove("active");
     mobBox.innerHTML = "轻触或左右滑动图表查看当日积雪/降雪对比";
     return;
   }
@@ -1361,8 +1015,7 @@ function hoverSnow() {
   for (const ln of m.lines) g += `<circle cx="${x.toFixed(1)}" cy="${m.yFn(ln.vals[idx]).toFixed(1)}" r="3.8" fill="${ln.color}" stroke="var(--card)" stroke-width="1.5" />`;
   layer.innerHTML = g;
 
-  const phase = idx <= P.today_idx ? "实况" : idx <= P.fc_splice_idx ? "短期预报" : "GEFS延伸";
-
+  const phase = idx <= P.today_idx ? "JMA 实测" : idx <= P.ecmwf_end_idx ? "ECMWF Delta锚定" : "GEFS 粗网格推演";
   if (isMobile()) {
     tip.classList.remove("show");
     let itemsHtml = "";
@@ -1392,129 +1045,142 @@ function hoverSnow() {
     h += S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => {
       const v = sc[s.key][mk][idx];
       const df = s.key !== "current" && mk !== "daily_snowfall" ? `<span class="tt-diff">${fmtPct(cv, v)}</span>` : "";
-      return `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${s.color}"></span>${s.label.replace(" (24冬)", "")}</span><span class="tt-val">${v.toFixed(1)} cm${df}</span></div>`;
+      return `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${s.color}"></span>${s.label}</span><span class="tt-val">${v.toFixed(1)} cm${df}</span></div>`;
     }).join("");
-    if (m.bLo && m.bHi && m.bLo[idx] != null && idx > P.today_idx) h += `<div class="tt-foot">GEFS P25–P75: ${m.bLo[idx].toFixed(1)}–${m.bHi[idx].toFixed(1)} cm</div>`;
+    if (m.bLo && m.bHi && m.bLo[idx] != null && idx > P.today_idx) {
+      const bandTitle = idx <= P.ecmwf_end_idx ? "ECMWF 51成员 P25–P75" : "GEFS 粗网格 P25–P75";
+      h += `<div class="tt-foot">${bandTitle}: ${m.bLo[idx].toFixed(1)}–${m.bHi[idx].toFixed(1)} cm</div>`;
+    }
   }
   tip.innerHTML = h; tip.classList.add("show");
-  const tw = tip.offsetWidth || 195, th = tip.offsetHeight || 125;
+  const tw = tip.offsetWidth || 205, th = tip.offsetHeight || 125;
   let left = x + 12; if (left + tw > m.W - 4) left = x - tw - 12; if (left < 4) left = 4;
   let top = m.M.top + 8; if (top + th > m.H - 4) top = m.H - th - 4;
   tip.style.left = left + "px"; tip.style.top = top + "px";
 }
 
 function renderTables() {
-  const N = P.dates.length, TODAY = P.today_idx;
-  // Desktop tables
+  const TODAY = P.today_idx, E15 = P.ecmwf_end_idx;
   document.getElementById("temp-table").innerHTML =
-    `<thead><tr><th>城市</th><th>过去一月均温</th><th>过去最低 / 最高</th><th>今日 ${P.labels[TODAY]}</th><th>未来一月均温</th><th>未来最低 / 最高</th></tr></thead><tbody>`
+    `<thead><tr><th>城市</th><th>近30日均温</th><th>近30日最低 / 最高</th><th>今日 ${P.labels[TODAY]}</th><th>未来15日均温</th><th>未来15日最低 / 最高</th></tr></thead><tbody>`
     + ORDER.map(id => {
       const c = P.cities[id], t = c.temp;
-      return `<tr><td>${c.name}</td><td>${avg(t.tmean.slice(0, TODAY + 1)).toFixed(1)}</td><td>${Math.min(...t.tmin.slice(0, TODAY + 1)).toFixed(1)} / ${Math.max(...t.tmax.slice(0, TODAY + 1)).toFixed(1)}</td><td>${t.tmin[TODAY].toFixed(1)} ~ ${t.tmax[TODAY].toFixed(1)}</td><td><strong>${avg(t.tmean.slice(TODAY + 1)).toFixed(1)}</strong></td><td>${Math.min(...t.tmin.slice(TODAY + 1)).toFixed(1)} / ${Math.max(...t.tmax.slice(TODAY + 1)).toFixed(1)}</td></tr>`;
+      return `<tr><td>${c.name}${cityBadgeHtml(id)}</td><td>${avg(t.tmean.slice(0, TODAY + 1)).toFixed(1)}</td><td>${Math.min(...t.tmin.slice(0, TODAY + 1)).toFixed(1)} / ${Math.max(...t.tmax.slice(0, TODAY + 1)).toFixed(1)}</td><td>${t.tmin[TODAY].toFixed(1)} ~ ${t.tmax[TODAY].toFixed(1)}</td><td><strong>${avg(t.tmean.slice(TODAY + 1, E15 + 1)).toFixed(1)}</strong></td><td>${Math.min(...t.tmin.slice(TODAY + 1, E15 + 1)).toFixed(1)} / ${Math.max(...t.tmax.slice(TODAY + 1, E15 + 1)).toFixed(1)}</td></tr>`;
     }).join("") + `</tbody>`;
 
   document.getElementById("snow-table").innerHTML =
-    `<thead><tr><th>城市</th><th>${P.labels[TODAY]} 积雪</th><th>${P.labels[N - 1]} 预计</th><th>过去5年</th><th>过去10年</th><th>厄尔尼诺</th><th>62日降雪</th><th>厄尔尼诺降雪</th></tr></thead><tbody>`
+    `<thead><tr><th>城市</th><th>${P.labels[TODAY]} 实测</th><th>${P.labels[E15]} (+15日)</th><th>过去5年</th><th>过去10年</th><th>厄尔尼诺</th><th>45日降雪</th><th>厄尔尼诺降雪</th></tr></thead><tbody>`
     + ORDER.map(id => {
       const c = P.cities[id], s = c.snow;
-      return `<tr><td>${c.name}</td><td>${s.current.snow_depth[TODAY].toFixed(1)}</td><td><strong>${s.current.snow_depth[N - 1].toFixed(1)}</strong></td><td>${s.past5.snow_depth[N - 1].toFixed(1)}</td><td>${s.past10.snow_depth[N - 1].toFixed(1)}</td><td>${s.elnino.snow_depth[N - 1].toFixed(1)}</td><td><strong>${s.current.cum_snowfall[N - 1].toFixed(1)}</strong></td><td>${s.elnino.cum_snowfall[N - 1].toFixed(1)}</td></tr>`;
+      return `<tr><td>${c.name}${cityBadgeHtml(id)}</td><td>${s.current.snow_depth[TODAY].toFixed(1)}</td><td><strong>${s.current.snow_depth[E15].toFixed(1)}</strong></td><td>${s.past5.snow_depth[E15].toFixed(1)}</td><td>${s.past10.snow_depth[E15].toFixed(1)}</td><td>${s.elnino.snow_depth[E15].toFixed(1)}</td><td><strong>${s.current.cum_snowfall[E15].toFixed(1)}</strong></td><td>${s.elnino.cum_snowfall[E15].toFixed(1)}</td></tr>`;
     }).join("") + `</tbody>`;
 
-  // Mobile stacked city cards (zero horizontal scroll)
   document.getElementById("mobile-city-cards").innerHTML = ORDER.map(id => {
     const c = P.cities[id], t = c.temp, s = c.snow;
-    const futMean = avg(t.tmean.slice(TODAY + 1)).toFixed(1);
-    const futMin = Math.min(...t.tmin.slice(TODAY + 1)).toFixed(1);
+    const futMean = avg(t.tmean.slice(TODAY + 1, E15 + 1)).toFixed(1);
+    const futMin = Math.min(...t.tmin.slice(TODAY + 1, E15 + 1)).toFixed(1);
     const sdNow = s.current.snow_depth[TODAY].toFixed(1);
-    const sdEnd = s.current.snow_depth[N - 1];
-    const sdEn = s.elnino.snow_depth[N - 1];
-    const sfEnd = s.current.cum_snowfall[N - 1];
-    const sfEn = s.elnino.cum_snowfall[N - 1];
+    const sd15 = s.current.snow_depth[E15];
+    const sdEn = s.elnino.snow_depth[E15];
+    const sf15 = s.current.cum_snowfall[E15];
+    const sfEn = s.elnino.cum_snowfall[E15];
     return `<div class="m-card">
       <div class="m-card-head">
-        <span class="m-city-name"><span class="dot" style="background:${COLORS[id]}"></span>${c.name}</span>
+        <span class="m-city-name"><span class="dot" style="background:${COLORS[id]}"></span>${c.name}${cityBadgeHtml(id)}</span>
         <span class="m-city-today">今日 ${t.tmin[TODAY].toFixed(1)} ~ ${t.tmax[TODAY].toFixed(1)}°C</span>
       </div>
       <div class="m-grid">
         <div>
-          <div class="m-stat-label">未来一月均温</div>
+          <div class="m-stat-label">未来15日均温</div>
           <div class="m-stat-val">${futMean}°C<span class="m-stat-sub">最低 ${futMin}°</span></div>
         </div>
         <div>
-          <div class="m-stat-label">过去一月均温</div>
+          <div class="m-stat-label">近30日均温</div>
           <div class="m-stat-val">${avg(t.tmean.slice(0, TODAY + 1)).toFixed(1)}°C</div>
         </div>
         <div>
-          <div class="m-stat-label">积雪 (${P.labels[TODAY]} → ${P.labels[N - 1]})</div>
-          <div class="m-stat-val">${sdNow} → ${sdEnd.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sdEnd, sdEn)}</span></div>
+          <div class="m-stat-label">积雪 (${P.labels[TODAY]} → ${P.labels[E15]})</div>
+          <div class="m-stat-val">${sdNow} → ${sd15.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sd15, sdEn)}</span></div>
         </div>
         <div>
-          <div class="m-stat-label">62日降雪 (较厄尔尼诺)</div>
-          <div class="m-stat-val">${sfEnd.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sfEnd, sfEn)}</span></div>
+          <div class="m-stat-label">45日降雪 (较厄尔尼诺)</div>
+          <div class="m-stat-val">${sf15.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sf15, sfEn)}</span></div>
         </div>
       </div>
     </div>`;
   }).join("");
 }
 
-async function fetchLiveWeather(force = false) {
-  if (!BASELINES) return;
+async function loadData(bustCache = false) {
   const btn = document.getElementById("refresh-btn");
   btn.disabled = true;
+  setStatus("loading", "正在加载静态聚合数据…", "加载中…");
+  const q = bustCache ? `?t=${Date.now()}` : "";
 
-  if (!force) {
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const cached = JSON.parse(raw);
-        if (cached && cached.jstDay === jstDateStr() && (Date.now() - cached.ts) < CACHE_TTL_MS && cached.model) {
-          P = cached.model;
-          renderAll();
-          setStatus("live", `实时数据 · ${P.updatedLabel}（缓存）`, `实时 · ${jstShortStr(P.updatedLabel)}`);
-          btn.disabled = false;
-          return;
-        }
-      }
-    } catch (_) {}
-  }
-
-  setStatus("loading", "正在同步最新气象数据…", "同步中…");
   try {
-    const fcUrl = `https://api.open-meteo.com/v1/forecast?latitude=${LATS}&longitude=${LONS}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum&hourly=snow_depth&past_days=31&forecast_days=16&timezone=Asia/Tokyo`;
-    const ensUrl = `https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${LATS}&longitude=${LONS}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum&hourly=snow_depth&models=gfs05&forecast_days=35&timezone=Asia/Tokyo`;
-    const landUrl = `https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${LAND_LATS}&longitude=${LAND_LONS}&daily=snowfall_sum&hourly=snow_depth&models=gfs05&forecast_days=35&timezone=Asia/Tokyo`;
-
-    const [fc, ens, land] = await Promise.all([
-      fetchJsonTimeout(fcUrl, 12000),
-      fetchJsonTimeout(ensUrl, 15000),
-      fetchJsonTimeout(landUrl, 15000)
-    ]);
-    const label = jstNowStr();
-    P = buildLiveModel(fc, ens, land, label);
-    renderAll();
-    setStatus("live", `实时数据 · ${label}`, `实时 · ${jstShortStr(label)}`);
+    // 1) Load historical baselines: prefer new data/baseline.json, fallback to legacy baselines.json
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ jstDay: jstDateStr(), ts: Date.now(), model: P }));
-    } catch (_) {}
+      BASELINES = await fetchJson(`./data/baseline.json${q}`, 10000);
+    } catch (_) {
+      BASELINES = await fetchJson(`./baselines.json${q}`, 10000);
+    }
+    CAL_IDX = {};
+    BASELINES.cal_keys.forEach((k, i) => { CAL_IDX[k] = i; });
+
+    // 2) Load latest aggregated data from GitHub Actions pipeline
+    let latest = null;
+    try {
+      latest = await fetchJson(`./data/latest.json${q}`, 10000);
+    } catch (_) {
+      if (BASELINES && BASELINES.fallback) {
+        latest = {
+          schema: 1,
+          generated_at: BASELINES.fallback.generated_at + "（旧版快照，请运行 Actions）",
+          dates: BASELINES.fallback.dates,
+          today_idx: BASELINES.fallback.today_idx,
+          ecmwf_end_idx: Math.min(BASELINES.fallback.dates.length - 1, BASELINES.fallback.today_idx + 14),
+          has_gefs_extended: true,
+          cities: BASELINES.fallback.cities
+        };
+      }
+    }
+
+    if (!latest) throw new Error("No data/latest.json or fallback found");
+    P = buildModelFromLatest(latest);
+    renderAll();
+    if (P.source === "pipeline_v2") {
+      setStatus("live", `已同步 · ${P.updatedLabel}`, `已同步 · ${jstShortStr(P.updatedLabel)}`);
+    } else {
+      setStatus("offline", `兼容模式 · ${P.updatedLabel}`, `兼容快照`);
+    }
   } catch (err) {
-    console.warn("Live fetch failed, using fallback:", err);
-    if (!P) { P = buildFallbackModel(); renderAll(); }
-    setStatus("offline", `离线快照（${BASELINES.fallback.generated_at}）· 点刷新重试`, `离线快照 · 点重试`);
+    console.error("Failed to load weather data:", err);
+    setStatus("offline", "数据加载失败，请点击刷新", "加载失败 · 点重试");
+    document.getElementById("t-loading").textContent = "无法加载 data/latest.json 或 baseline.json，请确认已完成首次构建。";
+    document.getElementById("s-loading").textContent = "无法加载 data/latest.json 或 baseline.json，请确认已完成首次构建。";
   } finally {
     btn.disabled = false;
   }
 }
 
 let lastMob = isMobile();
-async function init() {
+function init() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.setAttribute("data-theme", cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark"));
   });
-  document.getElementById("refresh-btn").addEventListener("click", () => fetchLiveWeather(true));
-  document.getElementById("status-pill").addEventListener("click", () => {
-    if (document.getElementById("status-pill").classList.contains("offline")) fetchLiveWeather(true);
+  document.getElementById("refresh-btn").addEventListener("click", () => loadData(true));
+  document.getElementById("status-pill").addEventListener("click", () => loadData(true));
+  document.getElementById("t-ext-toggle").addEventListener("click", () => {
+    tState.showExt = !tState.showExt;
+    document.getElementById("t-ext-toggle").classList.toggle("active", tState.showExt);
+    drawTemp();
+  });
+  document.getElementById("s-ext-toggle").addEventListener("click", () => {
+    sState.showExt = !sState.showExt;
+    document.getElementById("s-ext-toggle").classList.toggle("active", sState.showExt);
+    drawSnow();
   });
 
   window.addEventListener("resize", () => {
@@ -1528,18 +1194,7 @@ async function init() {
   new ResizeObserver(() => { drawTemp(); }).observe(document.getElementById("t-wrap"));
   new ResizeObserver(() => { drawSnow(); }).observe(document.getElementById("s-wrap"));
 
-  try {
-    BASELINES = await fetchJsonTimeout("./baselines.json", 10000);
-    BASELINES.cal_keys.forEach((k, i) => { CAL_IDX[k] = i; });
-    P = buildFallbackModel();
-    renderAll();
-    await fetchLiveWeather(false);
-  } catch (err) {
-    console.error("Failed to load baselines.json:", err);
-    setStatus("offline", "基准数据加载失败，请刷新页面", "加载失败 · 请刷新");
-    document.getElementById("t-loading").textContent = "无法加载 baselines.json，请稍后刷新页面。";
-    document.getElementById("s-loading").textContent = "无法加载 baselines.json，请稍后刷新页面。";
-  }
+  loadData(false);
 }
 
 init();
