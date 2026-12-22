@@ -4,8 +4,10 @@ Scheduled aggregator for hokkaido-weather/data/latest.json (GitHub Actions).
 
 4-tier data architecture:
   1) Ground Obs (Past 30d + Today): JMA ETRN (daily) + JMA AMeDAS JSON (live today)
-  2) Short-Range Forecast (Days 1-15): Open-Meteo ECMWF IFS HRES 9km + ECMWF IFS 0.25° 51-member Ensemble
-     (Optional: JMA MSM 1-3d temperature reference only; NEVER uses JMA MSM for snow!)
+  2) Short-Range Forecast (Days 1-15):
+     - Days 1-3 Temperature: Open-Meteo JMA Seamless / MSM 5km (with automatic fallback to ECMWF)
+     - Days 4-15 Temperature & Days 1-15 Snow: Open-Meteo ECMWF IFS HRES 9km + ECMWF IFS 0.25° 51-member Ensemble
+       (JMA MSM does not provide native snow_depth; Open-Meteo JMA snowfall is only a 0.7 cm/mm approx.)
   3) Delta Splicing:
      - Anchors ECMWF snow depth onto today's JMA AMeDAS ground observation S_obs(t0):
          S_hat(t) = max(0, S_obs(t0) + [S_ecmwf(t) - S_ecmwf(t0)])
@@ -141,7 +143,7 @@ def fetch_past_ground_obs(station: dict, dates_past: list, today_jst: date):
 
 
 # ---------------------------------------------------------------------------
-# Layer 2 & 3: Open-Meteo ECMWF IFS HRES (9km) + ECMWF Ensemble (51m) + GEFS
+# Layer 2 & 3: Open-Meteo JMA MSM (1-3d Temp) + ECMWF IFS HRES (9km) + Ensemble + GEFS
 # ---------------------------------------------------------------------------
 
 def daily_max_depth_cm(hourly_times, hourly_depths):
@@ -160,7 +162,21 @@ def fetch_open_meteo_layers():
     lats = ",".join(f"{s['lat']:.4f}" for s in STATIONS)
     lons = ",".join(f"{s['lon']:.4f}" for s in STATIONS)
 
-    # 1) ECMWF IFS HRES 9km (up to 15 days + past 5 days for smooth overlap/fallback)
+    # 0) Optional JMA Seamless / MSM 5km (Days 1-3 temperature only; JMA has no native snow_depth)
+    jma_list = None
+    try:
+        jma_url = (
+            f"https://api.open-meteo.com/v1/jma"
+            f"?latitude={lats}&longitude={lons}"
+            f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean"
+            f"&forecast_days=4&timezone=Asia/Tokyo"
+        )
+        jma_raw = http_get_json(jma_url, timeout=20)
+        jma_list = jma_raw if isinstance(jma_raw, list) else [jma_raw]
+    except Exception as exc:
+        print(f"[warn] JMA 1-3d temp fetch skipped (falling back to ECMWF): {exc}", file=sys.stderr)
+
+    # 1) ECMWF IFS HRES 9km (up to 15 days + past 31 days for smooth overlap/fallback)
     ecmwf_url = (
         f"https://api.open-meteo.com/v1/ecmwf"
         f"?latitude={lats}&longitude={lons}"
@@ -211,7 +227,7 @@ def fetch_open_meteo_layers():
     except Exception as exc:
         print(f"[warn] GEFS extended fetch skipped: {exc}", file=sys.stderr)
 
-    return ecmwf_list, ecmwf_ens_list, gefs_list, land_map
+    return ecmwf_list, ecmwf_ens_list, gefs_list, land_map, jma_list
 
 
 # ---------------------------------------------------------------------------
@@ -323,9 +339,24 @@ def delta_splice_snow(s_obs_t0: float, s_model_t0: float, s_model_t: float) -> f
 
 
 def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
-                  ground_obs: dict, ecmwf: dict, ecmwf_ens: dict, gefs, gefs_land):
+                  ground_obs: dict, ecmwf: dict, ecmwf_ens: dict, gefs, gefs_land,
+                  jma=None, jma_temp_days: int = 3):
     today_iso = dates[today_idx]
     splice_iso = dates[ecmwf_end_idx]
+
+    # Parse optional JMA MSM/Seamless daily temperature (Days 1-3)
+    jma_daily = {}
+    if jma and isinstance(jma.get("daily"), dict):
+        j_times = jma["daily"].get("time") or []
+        j_tmax = jma["daily"].get("temperature_2m_max") or []
+        j_tmin = jma["daily"].get("temperature_2m_min") or []
+        j_tmean = jma["daily"].get("temperature_2m_mean") or []
+        for i, d in enumerate(j_times):
+            jma_daily[d] = {
+                "tmax": j_tmax[i] if i < len(j_tmax) else None,
+                "tmin": j_tmin[i] if i < len(j_tmin) else None,
+                "tmean": j_tmean[i] if i < len(j_tmean) else None,
+            }
 
     # Parse ECMWF HRES daily & hourly snow depth
     ec_daily = {}
@@ -433,7 +464,10 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
             v_min = obs.get("tmin") if obs.get("tmin") is not None else ec.get("tmin")
         elif i <= ecmwf_end_idx:
             ec = ec_daily.get(d, {})
-            v_mean, v_max, v_min = ec.get("tmean"), ec.get("tmax"), ec.get("tmin")
+            jm = jma_daily.get(d, {}) if i <= today_idx + jma_temp_days else {}
+            v_mean = jm.get("tmean") if jm.get("tmean") is not None else ec.get("tmean")
+            v_max = jm.get("tmax") if jm.get("tmax") is not None else ec.get("tmax")
+            v_min = jm.get("tmin") if jm.get("tmin") is not None else ec.get("tmin")
         else:
             k = i - ecmwf_end_idx
             def ext_temp(key, g_map, prev_arr):
@@ -613,13 +647,14 @@ def main():
     past_dates = dates[: today_idx + 1]
 
     print(f"Updating Hokkaido weather for JST date {today_jst.isoformat()}...")
-    ecmwf_list, ecmwf_ens_list, gefs_list, land_map = fetch_open_meteo_layers()
+    ecmwf_list, ecmwf_ens_list, gefs_list, land_map, jma_list = fetch_open_meteo_layers()
 
     cities_out = {}
     for idx, st in enumerate(STATIONS):
         print(f"  [{st['id']}] Fetching JMA ETRN + AMeDAS ({st['amedas_id']})...", flush=True)
         ground_obs = fetch_past_ground_obs(st, past_dates, today_jst)
         gefs_city = gefs_list[idx] if gefs_list else None
+        jma_city = jma_list[idx] if jma_list else None
         cities_out[st["id"]] = assemble_city(
             st=st,
             dates=dates,
@@ -630,16 +665,25 @@ def main():
             ecmwf_ens=ecmwf_ens_list[idx],
             gefs=gefs_city,
             gefs_land=land_map.get(st["id"]),
+            jma=jma_city,
+            jma_temp_days=3,
         )
 
     p1m = fetch_jma_p1m()
     oni = fetch_noaa_oni()
 
+    pipeline_desc = (
+        "JMA AMeDAS/ETRN + JMA MSM 5km (1-3d Temp) + ECMWF IFS 9km/51m (Delta Spliced) + JMA P1M + NOAA ONI"
+        if jma_list
+        else "JMA AMeDAS/ETRN + ECMWF IFS 9km/51m (Delta Spliced) + JMA P1M + NOAA ONI"
+    )
+
     payload = {
         "schema": 2,
         "generated_at": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "generated_date": today_jst.isoformat(),
-        "pipeline": "JMA AMeDAS/ETRN + ECMWF IFS 9km/51m (Delta Spliced) + JMA P1M + NOAA ONI",
+        "pipeline": pipeline_desc,
+        "jma_short_temp_days": 3 if jma_list else 0,
         "dates": dates,
         "today_idx": today_idx,
         "ecmwf_end_idx": ecmwf_end_idx,
