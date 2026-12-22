@@ -1,0 +1,41 @@
+name: Update Hokkaido Weather Data
+
+on:
+  schedule:
+    # Run every 4 hours (01:15, 05:15, 09:15, 13:15, 17:15, 21:15 JST)
+    - cron: "15 0,4,8,12,16,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hokkaido-weather-update
+  cancel-in-progress: true
+
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch and aggregate 4-tier weather data
+        run: python3 hokkaido-weather/scripts/update_weather.py
+
+      - name: Commit updated latest.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hokkaido-weather/data/latest.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(hokkaido-weather): update latest weather data"
+            git push
+          fi
