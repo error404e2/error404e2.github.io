@@ -170,7 +170,7 @@
     .mr-sub { color: var(--muted); font-size: 11.5px; }
 
     .chart-wrap { position: relative; width: 100%; height: 290px; user-select: none; -webkit-user-select: none; }
-    .chart-svg { width: 100%; height: 290px; display: block; overflow: hidden; }
+    .chart-svg { width: 100%; height: 290px; display: block; overflow: visible; }
     .hit-area { cursor: crosshair; touch-action: pan-y; }
     .tooltip {
       position: absolute; z-index: 20; pointer-events: none; background: var(--card);
@@ -410,6 +410,7 @@
 </div>
 
 <script>
+const SVG_NS = "http://www.w3.org/2000/svg";
 const CITIES = [
   { id: "sapporo", name: "札幌", en: "Sapporo", alt_m: 17, alt_note: "" },
   { id: "hakodate", name: "函馆", en: "Hakodate", alt_m: 35, alt_note: "" },
@@ -419,13 +420,6 @@ const CITIES = [
 ];
 const ORDER = CITIES.map(c => c.id);
 const CITY_MAP = Object.fromEntries(CITIES.map(c => [c.id, c]));
-const COLORS = {
-  sapporo: "#60a5fa",
-  hakodate: "#34d399",
-  wakkanai: "#a78bfa",
-  asahikawa: "#fbbf24",
-  noboribetsu: "#f87171"
-};
 const FALLBACK_COLORS = {
   sapporo: "var(--c1)",
   hakodate: "var(--c2)",
@@ -433,17 +427,32 @@ const FALLBACK_COLORS = {
   asahikawa: "var(--c4)",
   noboribetsu: "var(--c5)"
 };
+function isDarkTheme() {
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "dark") return true;
+  if (attr === "light") return false;
+  return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
 function getCssColor(varOrHex) {
   if (!varOrHex || !varOrHex.startsWith("var(--")) return varOrHex;
   const name = varOrHex.slice(4, -1);
   const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   if (val) return val;
-  const dark = document.documentElement.getAttribute("data-theme") === "dark"
-    || (!document.documentElement.getAttribute("data-theme") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const map = dark
+  const map = isDarkTheme()
     ? { "--c1": "#60a5fa", "--c2": "#34d399", "--c3": "#a78bfa", "--c4": "#fbbf24", "--c5": "#f87171", "--fg": "#f1f5f9", "--muted": "#94a3b8", "--border": "#1f2937", "--border-strong": "#334155", "--card": "#111827", "--ok": "#34d399" }
     : { "--c1": "#2563eb", "--c2": "#10b981", "--c3": "#8b5cf6", "--c4": "#f59e0b", "--c5": "#ef4444", "--fg": "#0f172a", "--muted": "#64748b", "--border": "#e2e8f0", "--border-strong": "#cbd5e1", "--card": "#ffffff", "--ok": "#10b981" };
   return map[name] || "#60a5fa";
+}
+
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    }
+  }
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
 }
 
 let BASELINES = null;
@@ -468,10 +477,6 @@ function niceMax(v) {
   const p = Math.pow(10, Math.floor(Math.log10(v)));
   const n = v / p;
   return (n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 5 ? 5 : n <= 7.5 ? 7.5 : 10) * p;
-}
-function el(tag, attrs, text) {
-  const a = Object.entries(attrs || {}).map(([k, v]) => `${k}="${v}"`).join(" ");
-  return text !== undefined ? `<${tag} ${a}>${text}</${tag}>` : `<${tag} ${a} />`;
 }
 function pathLine(vals, s, e, xFn, yFn) {
   let d = "";
@@ -722,7 +727,7 @@ function renderTemp() {
 
   if (tState.city === "all") {
     const shortTag = P.jma_short_temp_days > 0 ? `1–${P.jma_short_temp_days}d JMA MSM · ` : "";
-    tLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${tState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${FALLBACK_COLORS[id]}"></span>${P.cities[id].name}</button>`).join("")
+    tLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${tState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${P.cities[id].name}</button>`).join("")
       + `<span class="leg-note">实线: JMA实况 · 虚线: ${shortTag}ECMWF 15天</span>`;
     tLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
@@ -731,7 +736,7 @@ function renderTemp() {
     });
   } else {
     const bn = tState.bandMode === "diurnal" ? "最高–最低温差" : "ECMWF P25–P75";
-    tLegend.innerHTML = T_SERIES.map(s => `<button class="leg-btn ${tState.visSeries.has(s.key) ? "" : "off"}" data-s="${s.key}"><span class="swatch" style="background:${s.color}"></span>${s.label}</button>`).join("")
+    tLegend.innerHTML = T_SERIES.map(s => `<button class="leg-btn ${tState.visSeries.has(s.key) ? "" : "off"}" data-s="${s.key}"><span class="swatch" style="background:${getCssColor(s.color)}"></span>${s.label}</button>`).join("")
       + `<span class="leg-note"><span class="swatch-box"></span>${bn}</span>`;
     tLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const k = b.dataset.s;
@@ -789,58 +794,61 @@ function drawTemp() {
   const xT = xFn(TODAY), xE = xFn(Math.min(E15, N - 1));
   const fSize = W < 480 ? 11 : 12;
 
-  let out = el("rect", `x="${xT.toFixed(1)}" y="${M.top}" width="${(xE - xT).toFixed(1)}" height="${iH}" fill="rgba(96,165,250,0.08)"`);
+  const frag = document.createDocumentFragment();
+  frag.appendChild(svgEl("rect", { x: xT.toFixed(1), y: M.top, width: (xE - xT).toFixed(1), height: iH, fill: isDarkTheme() ? "rgba(96,165,250,0.08)" : "rgba(37,99,235,0.055)" }));
   if (N - 1 > E15) {
-    out += el("rect", `x="${xE.toFixed(1)}" y="${M.top}" width="${(M.left + iW - xE).toFixed(1)}" height="${iH}" fill="rgba(148,163,184,0.12)"`);
+    frag.appendChild(svgEl("rect", { x: xE.toFixed(1), y: M.top, width: (M.left + iW - xE).toFixed(1), height: iH, fill: "rgba(148,163,184,0.12)" }));
   }
   const step = (yMax - yMin) > 35 ? 10 : 5;
   for (let v = yMin; v <= yMax; v += step) {
     const y = yFn(v), z = v === 0;
-    out += el("line", `x1="${M.left}" y1="${y.toFixed(1)}" x2="${M.left + iW}" y2="${y.toFixed(1)}" stroke="${z ? cFg : cBorder}" stroke-width="${z ? 1.3 : 1}" stroke-opacity="${z ? 0.45 : 1}" stroke-dasharray="${z ? "4,3" : "2,3"}"`);
-    out += el("text", `x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${z ? cFg : cMuted}" font-size="${fSize}" font-weight="${z ? 600 : 400}"`, `${v}°`);
+    frag.appendChild(svgEl("line", { x1: M.left, y1: y.toFixed(1), x2: M.left + iW, y2: y.toFixed(1), stroke: z ? cFg : cBorder, "stroke-width": z ? 1.3 : 1, "stroke-opacity": z ? 0.45 : 1, "stroke-dasharray": z ? "4,3" : "2,3" }));
+    frag.appendChild(svgEl("text", { x: M.left - 5, y: (y + 4).toFixed(1), "text-anchor": "end", fill: z ? cFg : cMuted, "font-size": fSize, "font-weight": z ? 600 : 400 }, `${v}°`));
   }
-  out += el("text", `x="${M.left}" y="14" fill="${cMuted}" font-size="${fSize}"`, "°C");
-  out += el("line", `x1="${xT.toFixed(1)}" y1="${M.top}" x2="${xT.toFixed(1)}" y2="${M.top + iH}" stroke="${cMuted}" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.7"`);
-  out += el("text", `x="${xT.toFixed(1)}" y="14" text-anchor="middle" fill="${cFg}" font-size="${fSize}" font-weight="500"`, `今日 ${P.labels[TODAY]}`);
+  frag.appendChild(svgEl("text", { x: M.left, y: 14, fill: cMuted, "font-size": fSize }, "°C"));
+  frag.appendChild(svgEl("line", { x1: xT.toFixed(1), y1: M.top, x2: xT.toFixed(1), y2: M.top + iH, stroke: cMuted, "stroke-width": 1.2, "stroke-dasharray": "3,3", "stroke-opacity": 0.7 }));
+  frag.appendChild(svgEl("text", { x: xT.toFixed(1), y: 14, "text-anchor": "middle", fill: cFg, "font-size": fSize, "font-weight": 500 }, `今日 ${P.labels[TODAY]}`));
   if (P.jma_short_temp_days > 0) {
     const xJ = xFn(Math.min(TODAY + P.jma_short_temp_days, N - 1));
-    out += el("line", `x1="${xJ.toFixed(1)}" y1="${M.top}" x2="${xJ.toFixed(1)}" y2="${M.top + iH}" stroke="${cOk}" stroke-width="1" stroke-dasharray="2,3" stroke-opacity="0.75"`);
-    if (W >= 480) out += el("text", `x="${(xJ + 4).toFixed(1)}" y="${M.top + 26}" fill="${cOk}" font-size="10.5"`, "JMA MSM 3d");
+    frag.appendChild(svgEl("line", { x1: xJ.toFixed(1), y1: M.top, x2: xJ.toFixed(1), y2: M.top + iH, stroke: cOk, "stroke-width": 1, "stroke-dasharray": "2,3", "stroke-opacity": 0.75 }));
+    if (W >= 480) frag.appendChild(svgEl("text", { x: (xJ + 4).toFixed(1), y: M.top + 26, fill: cOk, "font-size": 10.5 }, "JMA MSM 3d"));
   }
   if (N - 1 > E15) {
-    out += el("line", `x1="${xE.toFixed(1)}" y1="${M.top}" x2="${xE.toFixed(1)}" y2="${M.top + iH}" stroke="${cBorderStrong}" stroke-width="1" stroke-dasharray="2,4"`);
-    if (W >= 480) out += el("text", `x="${(xE + 4).toFixed(1)}" y="${M.top + 14}" fill="${cMuted}" font-size="11"`, "15天后为粗网格趋势推演");
+    frag.appendChild(svgEl("line", { x1: xE.toFixed(1), y1: M.top, x2: xE.toFixed(1), y2: M.top + iH, stroke: cBorderStrong, "stroke-width": 1, "stroke-dasharray": "2,4" }));
+    if (W >= 480) frag.appendChild(svgEl("text", { x: (xE + 4).toFixed(1), y: M.top + 14, fill: cMuted, "font-size": 11 }, "15天后为粗网格趋势推演"));
   }
 
   const ticks = N > E15 + 1
     ? (W < 480 ? [0, 15, TODAY, E15, N - 1] : [0, 10, 20, TODAY, E15, N - 1])
     : (W < 480 ? [0, 15, TODAY, N - 1] : [0, 10, 20, TODAY, Math.round((TODAY + N - 1) / 2), N - 1]);
   for (const i of ticks) {
-    out += el("text", `x="${xFn(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === N - 1 ? "end" : "middle"}" fill="${cMuted}" font-size="${fSize}"`, P.labels[i]);
+    frag.appendChild(svgEl("text", { x: xFn(i).toFixed(1), y: H - 6, "text-anchor": i === 0 ? "start" : i === N - 1 ? "end" : "middle", fill: cMuted, "font-size": fSize }, P.labels[i]));
   }
   if (bLo && bHi) {
     const bp = pathBand(bLo, bHi, bStart, N - 1, xFn, yFn);
-    if (bp) out += el("path", `d="${bp}" fill="${cBand}" fill-opacity="${tState.bandMode === "diurnal" ? 0.11 : 0.18}"`);
+    if (bp) frag.appendChild(svgEl("path", { d: bp, fill: cBand, "fill-opacity": tState.bandMode === "diurnal" ? 0.11 : 0.18 }));
   }
   for (const ln of lines) {
-    out += el("path", `d="${pathLine(ln.vals, 0, TODAY, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-linecap="round" stroke-linejoin="round"`);
+    frag.appendChild(svgEl("path", { d: pathLine(ln.vals, 0, TODAY, xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width, "stroke-linecap": "round", "stroke-linejoin": "round" }));
     const jmaEnd = Math.min(TODAY + P.jma_short_temp_days, E15, N - 1);
     if (P.jma_short_temp_days > 0 && jmaEnd > TODAY) {
-      out += el("path", `d="${pathLine(ln.vals, TODAY, jmaEnd, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width + 0.35}" stroke-dasharray="6,2" stroke-linecap="round" stroke-linejoin="round"`);
-      out += el("path", `d="${pathLine(ln.vals, jmaEnd, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="3,3" stroke-linecap="round" stroke-linejoin="round"`);
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, TODAY, jmaEnd, xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width + 0.35, "stroke-dasharray": "6,2", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, jmaEnd, Math.min(E15, N - 1), xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width, "stroke-dasharray": "3,3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
     } else {
-      out += el("path", `d="${pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width, "stroke-dasharray": "5,3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
     }
     if (N - 1 > E15) {
-      out += el("path", `d="${pathLine(ln.vals, E15, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${Math.max(1.2, ln.width - 0.5)}" stroke-dasharray="2,4" stroke-opacity="0.65" stroke-linecap="round"`);
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, E15, N - 1, xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": Math.max(1.2, ln.width - 0.5), "stroke-dasharray": "2,4", "stroke-opacity": 0.65, "stroke-linecap": "round" }));
     }
-    out += el("circle", `cx="${xT.toFixed(1)}" cy="${yFn(ln.vals[TODAY]).toFixed(1)}" r="3.2" fill="${ln.color}" stroke="${cCard}" stroke-width="1.3"`);
+    frag.appendChild(svgEl("circle", { cx: xT.toFixed(1), cy: yFn(ln.vals[TODAY]).toFixed(1), r: 3.2, fill: ln.color, stroke: cCard, "stroke-width": 1.3 }));
   }
-  out += `<g id="t-hover" style="pointer-events:none"></g><rect id="t-hit" class="hit-area" x="${M.left}" y="${M.top}" width="${iW}" height="${iH}" fill="transparent" />`;
-  svg.innerHTML = out;
+  const hoverLayer = svgEl("g", { id: "t-hover", style: "pointer-events:none" });
+  const hit = svgEl("rect", { id: "t-hit", class: "hit-area", x: M.left, y: M.top, width: iW, height: iH, fill: "transparent" });
+  frag.appendChild(hoverLayer);
+  frag.appendChild(hit);
+  svg.replaceChildren(frag);
   svg._m = { W, H, M, iW, iH, N, xFn, yFn, lines, cFg, cCard };
   if (tState.hover != null && tState.hover >= N) tState.hover = null;
-  const hit = svg.querySelector("#t-hit");
   const move = e => {
     const pt = e.touches ? e.touches[0] : e;
     const r = svg.getBoundingClientRect();
@@ -861,14 +869,15 @@ function hoverTemp() {
   if (!m || !layer || !P) return;
   const idx = tState.hover;
   if (idx == null || idx >= m.N) {
-    layer.innerHTML = ""; tip.classList.remove("show"); mobBox.classList.remove("active");
+    layer.replaceChildren(); tip.classList.remove("show"); mobBox.classList.remove("active");
     mobBox.innerHTML = "轻触或左右滑动图表查看当日气温数值";
     return;
   }
   const x = m.xFn(idx);
-  let g = `<line x1="${x.toFixed(1)}" y1="${m.M.top}" x2="${x.toFixed(1)}" y2="${m.M.top + m.iH}" stroke="${m.cFg}" stroke-width="1" stroke-opacity="0.35" />`;
-  for (const ln of m.lines) g += `<circle cx="${x.toFixed(1)}" cy="${m.yFn(ln.vals[idx]).toFixed(1)}" r="3.8" fill="${ln.color}" stroke="${m.cCard}" stroke-width="1.5" />`;
-  layer.innerHTML = g;
+  const gFrag = document.createDocumentFragment();
+  gFrag.appendChild(svgEl("line", { x1: x.toFixed(1), y1: m.M.top, x2: x.toFixed(1), y2: m.M.top + m.iH, stroke: m.cFg, "stroke-width": 1, "stroke-opacity": 0.35 }));
+  for (const ln of m.lines) gFrag.appendChild(svgEl("circle", { cx: x.toFixed(1), cy: m.yFn(ln.vals[idx]).toFixed(1), r: 3.8, fill: ln.color, stroke: m.cCard, "stroke-width": 1.5 }));
+  layer.replaceChildren(gFrag);
 
   const phase = getTempPhaseLabel(idx);
   if (isMobile()) {
@@ -880,7 +889,7 @@ function hoverTemp() {
       ).join("");
     } else {
       const tc = P.cities[tState.city].temp;
-      itemsHtml = T_SERIES.map(s => `<span class="mr-item"><span class="dot" style="background:${s.color}"></span>${s.label} <span class="mr-val">${tc[s.key][idx].toFixed(1)}°</span></span>`).join("")
+      itemsHtml = T_SERIES.map(s => `<span class="mr-item"><span class="dot" style="background:${getCssColor(s.color)}"></span>${s.label} <span class="mr-val">${tc[s.key][idx].toFixed(1)}°</span></span>`).join("")
         + `<span class="mr-sub">差${(tc.tmax[idx] - tc.tmin[idx]).toFixed(1)}°</span>`;
     }
     mobBox.classList.add("active");
@@ -894,7 +903,7 @@ function hoverTemp() {
     h += [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${ln.color}"></span>${ln.label}</span><span class="tt-val">${ln.vals[idx].toFixed(1)}°C</span></div>`).join("");
   } else {
     const tc = P.cities[tState.city].temp;
-    h += T_SERIES.map(s => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${s.color}"></span>${s.label}</span><span class="tt-val">${tc[s.key][idx].toFixed(1)}°C</span></div>`).join("");
+    h += T_SERIES.map(s => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${getCssColor(s.color)}"></span>${s.label}</span><span class="tt-val">${tc[s.key][idx].toFixed(1)}°C</span></div>`).join("");
     h += `<div class="tt-foot">昼夜温差: ${(tc.tmax[idx] - tc.tmin[idx]).toFixed(1)}°C</div>`;
     if (idx > P.today_idx && tc.tmean_p25[idx] != null) h += `<div style="color:var(--muted);font-variant-numeric:tabular-nums;">集合 P25–P75: ${tc.tmean_p25[idx].toFixed(1)}–${tc.tmean_p75[idx].toFixed(1)}°C</div>`;
   }
@@ -922,7 +931,7 @@ function renderSnow() {
 
   const showBand = sState.city !== "all" && sState.metric !== "daily_snowfall";
   if (sState.city === "all") {
-    sLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${FALLBACK_COLORS[id]}"></span>${P.cities[id].name}</button>`).join("")
+    sLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${P.cities[id].name}</button>`).join("")
       + `<span class="leg-note">实线: JMA实测 · 虚线: ECMWF Delta锚定</span>`;
     sLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
@@ -931,7 +940,7 @@ function renderSnow() {
     });
   } else {
     sLegend.innerHTML = S_SERIES.map(s => {
-      const sw = s.dash ? `<span class="swatch-dash" style="border-color:${s.color}"></span>` : `<span class="swatch" style="background:${s.color}"></span>`;
+      const sw = s.dash ? `<span class="swatch-dash" style="border-color:${getCssColor(s.color)}"></span>` : `<span class="swatch" style="background:${getCssColor(s.color)}"></span>`;
       return `<button class="leg-btn ${sState.visSeries.has(s.key) ? "" : "off"}" data-s="${s.key}">${sw}${mob ? s.short : s.label}</button>`;
     }).join("") + (showBand ? `<span class="leg-note"><span class="swatch-box"></span>ECMWF 51成员 P25–P75</span>` : "");
     sLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -993,50 +1002,53 @@ function drawSnow() {
   const xT = xFn(TODAY), xE = xFn(Math.min(E15, N - 1));
   const fSize = W < 480 ? 11 : 12;
 
-  let out = el("rect", `x="${xT.toFixed(1)}" y="${M.top}" width="${(xE - xT).toFixed(1)}" height="${iH}" fill="rgba(96,165,250,0.08)"`);
+  const frag = document.createDocumentFragment();
+  frag.appendChild(svgEl("rect", { x: xT.toFixed(1), y: M.top, width: (xE - xT).toFixed(1), height: iH, fill: isDarkTheme() ? "rgba(96,165,250,0.08)" : "rgba(37,99,235,0.055)" }));
   if (N - 1 > E15) {
-    out += el("rect", `x="${xE.toFixed(1)}" y="${M.top}" width="${(M.left + iW - xE).toFixed(1)}" height="${iH}" fill="rgba(148,163,184,0.12)"`);
+    frag.appendChild(svgEl("rect", { x: xE.toFixed(1), y: M.top, width: (M.left + iW - xE).toFixed(1), height: iH, fill: "rgba(148,163,184,0.12)" }));
   }
   for (let t = 0; t <= 4; t++) {
     const v = (yMax / 4) * t, y = yFn(v);
-    out += el("line", `x1="${M.left}" y1="${y.toFixed(1)}" x2="${M.left + iW}" y2="${y.toFixed(1)}" stroke="${cBorder}" stroke-width="1" stroke-dasharray="${t === 0 ? "" : "2,3"}"`);
-    out += el("text", `x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${cMuted}" font-size="${fSize}"`, `${Math.round(v)}`);
+    frag.appendChild(svgEl("line", { x1: M.left, y1: y.toFixed(1), x2: M.left + iW, y2: y.toFixed(1), stroke: cBorder, "stroke-width": 1, "stroke-dasharray": t === 0 ? "" : "2,3" }));
+    frag.appendChild(svgEl("text", { x: M.left - 5, y: (y + 4).toFixed(1), "text-anchor": "end", fill: cMuted, "font-size": fSize }, `${Math.round(v)}`));
   }
-  out += el("text", `x="${M.left}" y="14" fill="${cMuted}" font-size="${fSize}"`, "cm");
-  out += el("line", `x1="${xT.toFixed(1)}" y1="${M.top}" x2="${xT.toFixed(1)}" y2="${M.top + iH}" stroke="${cMuted}" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.7"`);
-  out += el("text", `x="${xT.toFixed(1)}" y="14" text-anchor="middle" fill="${cFg}" font-size="${fSize}" font-weight="500"`, `今日 ${P.labels[TODAY]}`);
+  frag.appendChild(svgEl("text", { x: M.left, y: 14, fill: cMuted, "font-size": fSize }, "cm"));
+  frag.appendChild(svgEl("line", { x1: xT.toFixed(1), y1: M.top, x2: xT.toFixed(1), y2: M.top + iH, stroke: cMuted, "stroke-width": 1.2, "stroke-dasharray": "3,3", "stroke-opacity": 0.7 }));
+  frag.appendChild(svgEl("text", { x: xT.toFixed(1), y: 14, "text-anchor": "middle", fill: cFg, "font-size": fSize, "font-weight": 500 }, `今日 ${P.labels[TODAY]}`));
   if (N - 1 > E15) {
-    out += el("line", `x1="${xE.toFixed(1)}" y1="${M.top}" x2="${xE.toFixed(1)}" y2="${M.top + iH}" stroke="${cBorderStrong}" stroke-width="1" stroke-dasharray="2,4"`);
-    if (W >= 480) out += el("text", `x="${(xE + 4).toFixed(1)}" y="${M.top + 14}" fill="${cMuted}" font-size="11"`, "15天后为粗网格趋势推演");
+    frag.appendChild(svgEl("line", { x1: xE.toFixed(1), y1: M.top, x2: xE.toFixed(1), y2: M.top + iH, stroke: cBorderStrong, "stroke-width": 1, "stroke-dasharray": "2,4" }));
+    if (W >= 480) frag.appendChild(svgEl("text", { x: (xE + 4).toFixed(1), y: M.top + 14, fill: cMuted, "font-size": 11 }, "15天后为粗网格趋势推演"));
   }
 
   const ticks = N > E15 + 1
     ? (W < 480 ? [0, 15, TODAY, E15, N - 1] : [0, 10, 20, TODAY, E15, N - 1])
     : (W < 480 ? [0, 15, TODAY, N - 1] : [0, 10, 20, TODAY, Math.round((TODAY + N - 1) / 2), N - 1]);
   for (const i of ticks) {
-    out += el("text", `x="${xFn(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === N - 1 ? "end" : "middle"}" fill="${cMuted}" font-size="${fSize}"`, P.labels[i]);
+    frag.appendChild(svgEl("text", { x: xFn(i).toFixed(1), y: H - 6, "text-anchor": i === 0 ? "start" : i === N - 1 ? "end" : "middle", fill: cMuted, "font-size": fSize }, P.labels[i]));
   }
   if (bLo && bHi) {
     const bp = pathBand(bLo, bHi, TODAY, N - 1, xFn, yFn);
-    if (bp) out += el("path", `d="${bp}" fill="${cBand}" fill-opacity="0.16"`);
+    if (bp) frag.appendChild(svgEl("path", { d: bp, fill: cBand, "fill-opacity": 0.16 }));
   }
   for (const ln of lines) {
     if (ln.split) {
-      out += el("path", `d="${pathLine(ln.vals, 0, TODAY, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-linecap="round" stroke-linejoin="round"`);
-      out += el("path", `d="${pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, 0, TODAY, xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width, "stroke-dasharray": "5,3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
       if (N - 1 > E15) {
-        out += el("path", `d="${pathLine(ln.vals, E15, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${Math.max(1.2, ln.width - 0.6)}" stroke-dasharray="2,4" stroke-opacity="0.65" stroke-linecap="round"`);
+        frag.appendChild(svgEl("path", { d: pathLine(ln.vals, E15, N - 1, xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": Math.max(1.2, ln.width - 0.6), "stroke-dasharray": "2,4", "stroke-opacity": 0.65, "stroke-linecap": "round" }));
       }
-      out += el("circle", `cx="${xT.toFixed(1)}" cy="${yFn(ln.vals[TODAY]).toFixed(1)}" r="3.2" fill="${ln.color}" stroke="${cCard}" stroke-width="1.3"`);
+      frag.appendChild(svgEl("circle", { cx: xT.toFixed(1), cy: yFn(ln.vals[TODAY]).toFixed(1), r: 3.2, fill: ln.color, stroke: cCard, "stroke-width": 1.3 }));
     } else {
-      out += el("path", `d="${pathLine(ln.vals, 0, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" ${ln.dash ? `stroke-dasharray="${ln.dash}"` : ""} stroke-linecap="round" stroke-linejoin="round" opacity="0.92"`);
+      frag.appendChild(svgEl("path", { d: pathLine(ln.vals, 0, N - 1, xFn, yFn), fill: "none", stroke: ln.color, "stroke-width": ln.width, "stroke-dasharray": ln.dash || "", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.92 }));
     }
   }
-  out += `<g id="s-hover" style="pointer-events:none"></g><rect id="s-hit" class="hit-area" x="${M.left}" y="${M.top}" width="${iW}" height="${iH}" fill="transparent" />`;
-  svg.innerHTML = out;
+  const hoverLayer = svgEl("g", { id: "s-hover", style: "pointer-events:none" });
+  const hit = svgEl("rect", { id: "s-hit", class: "hit-area", x: M.left, y: M.top, width: iW, height: iH, fill: "transparent" });
+  frag.appendChild(hoverLayer);
+  frag.appendChild(hit);
+  svg.replaceChildren(frag);
   svg._m = { W, H, M, iW, iH, N, xFn, yFn, lines, bLo, bHi, cFg, cCard };
   if (sState.hover != null && sState.hover >= N) sState.hover = null;
-  const hit = svg.querySelector("#s-hit");
   const move = e => {
     const pt = e.touches ? e.touches[0] : e;
     const r = svg.getBoundingClientRect();
@@ -1057,14 +1069,15 @@ function hoverSnow() {
   if (!m || !layer || !P) return;
   const idx = sState.hover;
   if (idx == null || idx >= m.N) {
-    layer.innerHTML = ""; tip.classList.remove("show"); mobBox.classList.remove("active");
+    layer.replaceChildren(); tip.classList.remove("show"); mobBox.classList.remove("active");
     mobBox.innerHTML = "轻触或左右滑动图表查看当日积雪/降雪对比";
     return;
   }
   const x = m.xFn(idx), mk = sState.metric;
-  let g = `<line x1="${x.toFixed(1)}" y1="${m.M.top}" x2="${x.toFixed(1)}" y2="${m.M.top + m.iH}" stroke="${m.cFg}" stroke-width="1" stroke-opacity="0.35" />`;
-  for (const ln of m.lines) g += `<circle cx="${x.toFixed(1)}" cy="${m.yFn(ln.vals[idx]).toFixed(1)}" r="3.8" fill="${ln.color}" stroke="${m.cCard}" stroke-width="1.5" />`;
-  layer.innerHTML = g;
+  const gFrag = document.createDocumentFragment();
+  gFrag.appendChild(svgEl("line", { x1: x.toFixed(1), y1: m.M.top, x2: x.toFixed(1), y2: m.M.top + m.iH, stroke: m.cFg, "stroke-width": 1, "stroke-opacity": 0.35 }));
+  for (const ln of m.lines) gFrag.appendChild(svgEl("circle", { cx: x.toFixed(1), cy: m.yFn(ln.vals[idx]).toFixed(1), r: 3.8, fill: ln.color, stroke: m.cCard, "stroke-width": 1.5 }));
+  layer.replaceChildren(gFrag);
 
   const phase = idx <= P.today_idx ? "JMA 实测" : idx <= P.ecmwf_end_idx ? "ECMWF Delta锚定" : "GEFS 粗网格推演";
   if (isMobile()) {
@@ -1077,7 +1090,7 @@ function hoverSnow() {
     } else {
       const sc = P.cities[sState.city].snow;
       itemsHtml = S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s =>
-        `<span class="mr-item"><span class="dot" style="background:${s.color}"></span>${s.short} <span class="mr-val">${sc[s.key][mk][idx].toFixed(1)}</span></span>`
+        `<span class="mr-item"><span class="dot" style="background:${getCssColor(s.color)}"></span>${s.short} <span class="mr-val">${sc[s.key][mk][idx].toFixed(1)}</span></span>`
       ).join("");
     }
     mobBox.classList.add("active");
@@ -1094,7 +1107,7 @@ function hoverSnow() {
     h += S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => {
       const v = sc[s.key][mk][idx];
       const df = s.key !== "current" && mk !== "daily_snowfall" ? `<span class="tt-diff">${fmtPct(cv, v)}</span>` : "";
-      return `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${s.color}"></span>${s.label}</span><span class="tt-val">${v.toFixed(1)} cm${df}</span></div>`;
+      return `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${getCssColor(s.color)}"></span>${s.label}</span><span class="tt-val">${v.toFixed(1)} cm${df}</span></div>`;
     }).join("");
     if (m.bLo && m.bHi && m.bLo[idx] != null && idx > P.today_idx) {
       const bandTitle = idx <= P.ecmwf_end_idx ? "ECMWF 51成员 P25–P75" : "GEFS 粗网格 P25–P75";
@@ -1135,7 +1148,7 @@ function renderTables() {
     const sfEn = s.elnino.cum_snowfall[E15];
     return `<div class="m-card">
       <div class="m-card-head">
-        <span class="m-city-name"><span class="dot" style="background:${COLORS[id]}"></span>${c.name}${cityBadgeHtml(id)}</span>
+        <span class="m-city-name"><span class="dot" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${c.name}${cityBadgeHtml(id)}</span>
         <span class="m-city-today">今日 ${t.tmin[TODAY].toFixed(1)} ~ ${t.tmax[TODAY].toFixed(1)}°C</span>
       </div>
       <div class="m-grid">
