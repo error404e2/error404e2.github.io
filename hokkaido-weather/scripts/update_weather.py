@@ -10,7 +10,7 @@ Scheduled aggregator for hokkaido-weather/data/latest.json (GitHub Actions).
      - Anchors ECMWF snow depth onto today's JMA AMeDAS ground observation S_obs(t0):
          S_hat(t) = max(0, S_obs(t0) + [S_ecmwf(t) - S_ecmwf(t0)])
      - Optional Days 16-35 GEFS coarse-grid trend, Delta-spliced onto S_hat(t15).
-  4) Medium/Long-Range Outlook: JMA Official 1-Month Forecast (P1M/010000.json) + NOAA CPC ONI.
+  4) Medium/Long-Range Outlook: JMA Official 1-Month Forecast (P1M/010100.json) + NOAA CPC ONI.
 
 Zero third-party dependencies (Python 3.9+ stdlib only).
 """
@@ -218,24 +218,26 @@ def fetch_open_meteo_layers():
 # Layer 4: JMA Official 1-Month Forecast (P1M) + NOAA CPC ONI
 # ---------------------------------------------------------------------------
 
-def _extract_probs_from_node(node):
-    """Best-effort extraction of [below, normal, above] 3-class probabilities from JMA P1M JSON."""
-    if isinstance(node, list) and len(node) == 3 and all(isinstance(x, (int, float)) for x in node):
-        if 95 <= sum(node) <= 105:
-            return [int(round(x)) for x in node]
-    if isinstance(node, dict):
-        for keys in (("below", "normal", "above"), ("low", "normal", "high"), ("less", "normal", "more")):
-            if all(k in node for k in keys):
-                return [int(round(node[k])) for k in keys]
-    return None
+def _parse_prob_triple(item: dict):
+    """Parse top-level string/number below/normal/above values into [below, normal, above] ints."""
+    vals = []
+    for k in ("below", "normal", "above"):
+        v = item.get(k)
+        if v is None or v == "":
+            return None
+        try:
+            vals.append(int(round(float(v))))
+        except (ValueError, TypeError):
+            return None
+    return vals
 
 
 def fetch_jma_p1m():
     """
-    Fetch JMA Official 1-Month Forecast for Hokkaido (010000.json).
+    Fetch JMA Official 1-Month Forecast for Hokkaido (P1M/010100.json).
     Returns normalized dict for UI probability cards, or None if unavailable.
     """
-    url = "https://www.jma.go.jp/bosai/season/data/P1M/010000.json"
+    url = "https://www.jma.go.jp/bosai/season/data/P1M/010100.json"
     try:
         raw = http_get_json(url, timeout=15)
     except Exception as exc:
@@ -248,56 +250,47 @@ def fetch_jma_p1m():
     if isinstance(raw.get("targetDateTime"), str):
         period_text = raw["targetDateTime"]
 
-    # Walk JSON to extract temperature & snowfall 3-class probabilities by region
-    items = []
-
-    def walk(obj, path=""):
-        if isinstance(obj, dict):
-            # Look for JMA probability blocks (typically kind/element + area + probs)
-            name = obj.get("name") or obj.get("kind") or obj.get("element") or ""
-            area = ""
-            if isinstance(obj.get("area"), dict):
-                area = obj["area"].get("name", "")
-            elif isinstance(obj.get("areaName"), str):
-                area = obj["areaName"]
-
-            for pk in ("probs", "probabilities", "probability", "values", "rate"):
-                if pk in obj:
-                    p = _extract_probs_from_node(obj[pk])
-                    if p:
-                        items.append({"path": path, "name": str(name), "area": str(area), "probs": p})
-            for k, v in obj.items():
-                walk(v, f"{path}.{k}" if path else k)
-        elif isinstance(obj, list):
-            for idx, v in enumerate(obj):
-                walk(v, f"{path}[{idx}]")
-
-    walk(raw)
-
-    temp_probs = None
+    temp_sea_japan = None
+    temp_pacific = None
     snow_sea_japan = None
-    snow_pacific = None
+    precip_pacific = None
 
-    for it in items:
-        ctx = f"{it['path']} {it['name']} {it['area']}".lower()
-        if temp_probs is None and ("気温" in ctx or "temp" in ctx):
-            temp_probs = it["probs"]
-        if "降雪" in ctx or "snow" in ctx:
-            if "日本海" in ctx and snow_sea_japan is None:
-                snow_sea_japan = it["probs"]
-            elif "太平洋" in ctx and snow_pacific is None:
-                snow_pacific = it["probs"]
-            elif snow_sea_japan is None:
-                snow_sea_japan = it["probs"]
+    met_infos = raw.get("metInfos")
+    if isinstance(met_infos, list) and met_infos and isinstance(met_infos[0], dict):
+        if not period_text and isinstance(met_infos[0].get("targetDateTime"), str):
+            period_text = met_infos[0]["targetDateTime"]
+        items = met_infos[0].get("items") or []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") != "地域・期間平均平年偏差各階級の確率":
+                continue
+            probs = _parse_prob_triple(item)
+            if not probs:
+                continue
+            area_code = str(item.get("areaCode") or "")
+            kind = str(item.get("kind") or "")
+            if area_code == "010101":
+                if kind == "気温" and temp_sea_japan is None:
+                    temp_sea_japan = probs
+                elif kind == "降雪量" and snow_sea_japan is None:
+                    snow_sea_japan = probs
+            elif area_code == "010103":
+                if kind == "気温" and temp_pacific is None:
+                    temp_pacific = probs
+                elif kind == "降水量" and precip_pacific is None:
+                    precip_pacific = probs
 
     return {
         "source_url": url,
         "published_at": published[:16].replace("T", " ") if isinstance(published, str) else "",
         "period": period_text,
         "headline": str(headline)[:280] if headline else "",
-        "temperature": temp_probs,       # [偏低%, 平年%, 偏高%]
-        "snow_sea_japan": snow_sea_japan, # [偏少%, 平年%, 偏多%]
-        "snow_pacific": snow_pacific,     # [偏少%, 平年%, 偏多%]
+        "temperature": temp_sea_japan,      # 日本海侧气温 [偏低%, 平年%, 偏高%]
+        "temp_pacific": temp_pacific,       # 太平洋侧气温 [偏低%, 平年%, 偏高%]
+        "snow_sea_japan": snow_sea_japan,   # 日本海侧降雪量 [偏少%, 平年%, 偏多%]
+        "snow_pacific": None,               # JMA 无太平洋侧降雪量概率
+        "precip_pacific": precip_pacific,   # 太平洋侧降水量 [偏少%, 平年%, 偏多%]
     }
 
 

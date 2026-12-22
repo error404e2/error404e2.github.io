@@ -634,16 +634,19 @@ function renderOutlook() {
   const barsEl = document.getElementById("p1m-bars");
   const metaEl = document.getElementById("p1m-meta");
   if (p1m) {
-    metaEl.textContent = p1m.published_at ? `发布：${p1m.published_at}` : "JMA 010000.json";
+    metaEl.textContent = p1m.published_at ? `发布：${p1m.published_at}` : "JMA 010100.json";
     barsEl.innerHTML =
-      renderProbBar("平均气温", "北海道全境", p1m.temperature, false) +
+      renderProbBar("平均气温（日本海侧）", "札幌 · 旭川 · 稚内", p1m.temperature, false) +
+      renderProbBar("平均气温（太平洋侧）", "函馆 · 登别", p1m.temp_pacific, false) +
       renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", p1m.snow_sea_japan, true) +
-      renderProbBar("降雪量（太平洋侧）", "函馆 · 登别", p1m.snow_pacific, true);
+      renderProbBar("降水量（太平洋侧）", "函馆 · 登别 · JMA 无该区降雪概率", p1m.precip_pacific, true);
   } else {
     metaEl.textContent = "等待定时聚合";
     barsEl.innerHTML =
-      renderProbBar("平均气温", "北海道全境", null, false) +
-      renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", null, true);
+      renderProbBar("平均气温（日本海侧）", "札幌 · 旭川 · 稚内", null, false) +
+      renderProbBar("平均气温（太平洋侧）", "函馆 · 登别", null, false) +
+      renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", null, true) +
+      renderProbBar("降水量（太平洋侧）", "函馆 · 登别 · JMA 无该区降雪概率", null, true);
   }
 
   const oni = P.oni_latest;
