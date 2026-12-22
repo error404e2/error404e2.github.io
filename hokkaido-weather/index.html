@@ -1,44 +1,69 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>北海道五城 冬季气温与积雪实时看板</title>
-<meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
-<style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --card-sub: #f8fafc;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --fg: #0f172a;
-    --muted: #64748b;
-    --primary: #2563eb;
-    --primary-fg: #ffffff;
-    --ok: #10b981;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --c1: #2563eb;
-    --c2: #10b981;
-    --c3: #8b5cf6;
-    --c4: #f59e0b;
-    --c5: #ef4444;
-    --fc-bg: rgba(37, 99, 235, 0.055);
-    --ext-bg: rgba(148, 163, 184, 0.11);
-    --badge-bg: rgba(245, 158, 11, 0.14);
-    --badge-fg: #b45309;
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) {
-      --bg: #0b1220;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>北海道五城 冬季气温与积雪实时看板</title>
+  <meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + JMA MSM 1–3天气温 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-sub: #f8fafc;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --c1: #2563eb;
+      --c2: #10b981;
+      --c3: #8b5cf6;
+      --c4: #f59e0b;
+      --c5: #ef4444;
+      --fc-bg: rgba(37, 99, 235, 0.055);
+      --ext-bg: rgba(148, 163, 184, 0.11);
+      --badge-bg: rgba(245, 158, 11, 0.14);
+      --badge-fg: #b45309;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --card-sub: #1e293b;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --border-strong: #334155;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --danger: #f87171;
+        --c1: #60a5fa;
+        --c2: #34d399;
+        --c3: #a78bfa;
+        --c4: #fbbf24;
+        --c5: #f87171;
+        --fc-bg: rgba(96, 165, 250, 0.08);
+        --ext-bg: rgba(148, 163, 184, 0.12);
+        --badge-bg: rgba(251, 191, 36, 0.16);
+        --badge-fg: #fcd34d;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
       --card: #111827;
       --card-sub: #1e293b;
-      --border: #253044;
-      --border-strong: #334155;
       --fg: #f1f5f9;
       --muted: #94a3b8;
+      --border: #1f2937;
+      --border-strong: #334155;
       --primary: #3b82f6;
       --primary-fg: #ffffff;
       --ok: #34d399;
@@ -55,235 +80,208 @@
       --badge-fg: #fcd34d;
       --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
-  }
-  html[data-theme="dark"] {
-    --bg: #0b1220;
-    --card: #111827;
-    --card-sub: #1e293b;
-    --border: #253044;
-    --border-strong: #334155;
-    --fg: #f1f5f9;
-    --muted: #94a3b8;
-    --primary: #3b82f6;
-    --primary-fg: #ffffff;
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --danger: #f87171;
-    --c1: #60a5fa;
-    --c2: #34d399;
-    --c3: #a78bfa;
-    --c4: #fbbf24;
-    --c5: #f87171;
-    --fc-bg: rgba(96, 165, 250, 0.08);
-    --ext-bg: rgba(148, 163, 184, 0.12);
-    --badge-bg: rgba(251, 191, 36, 0.16);
-    --badge-fg: #fcd34d;
-    --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  }
-  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; overflow-x: hidden;
-    background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
-  }
-  .page { max-width: 1020px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
-  .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-  .title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px;
-    border-radius: 999px; border: 1px solid var(--border); background: var(--card);
-    font-size: 12px; color: var(--muted); box-shadow: var(--shadow);
-    white-space: nowrap; max-width: 100%; overflow: hidden;
-  }
-  #status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
-  .status-pill.live .status-dot { background: var(--ok); }
-  .status-pill.loading .status-dot { background: var(--warn); animation: pulse 1s infinite ease-in-out; }
-  .status-pill.offline { cursor: pointer; }
-  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
-  .btn {
-    border: 1px solid var(--border-strong); background: var(--card); color: var(--fg);
-    border-radius: 8px; min-height: 34px; padding: 5px 11px; font-size: 12px;
-    cursor: pointer; box-shadow: var(--shadow); white-space: nowrap; flex-shrink: 0; transition: background .15s;
-  }
-  .btn:hover:not(:disabled) { background: var(--card-sub); }
-  .btn:disabled { opacity: 0.6; cursor: wait; }
-  .btn-toggle { border-radius: 999px; padding: 3px 10px; min-height: 28px; font-size: 11.5px; box-shadow: none; }
-  .btn-toggle.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-  .alt-badge {
-    display: inline-flex; align-items: center; padding: 1px 6px; margin-left: 5px;
-    border-radius: 999px; background: var(--badge-bg); color: var(--badge-fg);
-    font-size: 11px; font-weight: 500; vertical-align: middle;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
-  }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .card-head-left { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .card-title { margin: 0; font-size: 16px; font-weight: 600; }
-  .card-sub { font-size: 12px; color: var(--muted); }
-  .controls {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
-  }
-  .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .tab-btn {
-    border: 0; background: transparent; color: var(--muted); min-height: 32px; padding: 5px 10px;
-    border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer;
-    transition: background .15s, color .15s; text-align: center;
-  }
-  .tab-btn:hover { background: var(--card-sub); color: var(--fg); }
-  .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
-  .seg {
-    display: inline-flex; align-items: center; gap: 2px; padding: 2px;
-    border-radius: 8px; background: var(--card-sub); border: 1px solid var(--border); flex-shrink: 0;
-  }
-  .seg .tab-btn { min-height: 28px; padding: 4px 9px; border-radius: 6px; }
-  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px; font-size: 12px; }
-  .leg-btn {
-    display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 8px;
-    border-radius: 6px; border: 1px solid var(--border); background: var(--card-sub);
-    color: var(--fg); font-size: 12px; cursor: pointer; transition: opacity .15s;
-  }
-  .leg-btn.off { opacity: 0.35; border-color: transparent; }
-  .swatch { display: inline-block; width: 13px; height: 2px; border-radius: 2px; flex-shrink: 0; }
-  .swatch-dash { display: inline-block; width: 13px; height: 0; border-top: 2px dashed; flex-shrink: 0; }
-  .swatch-box { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: var(--c1); opacity: 0.22; flex-shrink: 0; }
-  .leg-note { margin-left: auto; color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .page { max-width: 1020px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+    .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+      font-size: 12px; color: var(--muted); box-shadow: var(--shadow);
+      white-space: nowrap; max-width: 100%; overflow: hidden;
+    }
+    #status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
+    .status-pill.live .status-dot { background: var(--ok); }
+    .status-pill.loading .status-dot { background: var(--warn); animation: pulse 1s infinite ease-in-out; }
+    .status-pill.offline { cursor: pointer; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .btn {
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--fg);
+      border-radius: 8px; min-height: 34px; padding: 5px 11px; font-size: 12px;
+      cursor: pointer; box-shadow: var(--shadow); white-space: nowrap; flex-shrink: 0; transition: background .15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--card-sub); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-toggle { border-radius: 999px; padding: 3px 10px; min-height: 28px; font-size: 11.5px; box-shadow: none; }
+    .btn-toggle.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .alt-badge {
+      display: inline-flex; align-items: center; padding: 1px 6px; margin-left: 5px;
+      border-radius: 999px; background: var(--badge-bg); color: var(--badge-fg);
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-head-left { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 600; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); min-height: 32px; padding: 5px 10px;
+      border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background .15s, color .15s; text-align: center;
+    }
+    .tab-btn:hover { background: var(--card-sub); color: var(--fg); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+      border-radius: 8px; background: var(--card-sub); border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .seg .tab-btn { min-height: 28px; padding: 4px 9px; border-radius: 6px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px; font-size: 12px; }
+    .leg-btn {
+      display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 8px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--card-sub);
+      color: var(--fg); font-size: 12px; cursor: pointer; transition: opacity .15s;
+    }
+    .leg-btn.off { opacity: 0.35; border-color: transparent; }
+    .swatch { display: inline-block; width: 13px; height: 2px; border-radius: 2px; flex-shrink: 0; }
+    .swatch-dash { display: inline-block; width: 13px; height: 0; border-top: 2px dashed; flex-shrink: 0; }
+    .swatch-box { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: var(--c1); opacity: 0.22; flex-shrink: 0; }
+    .leg-note { margin-left: auto; color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
 
-  .mob-readout {
-    display: none; background: var(--card-sub); border: 1px solid var(--border);
-    border-radius: 9px; padding: 7px 10px; margin: 6px 0 8px; font-size: 12px;
-    color: var(--muted); font-variant-numeric: tabular-nums;
-  }
-  .mob-readout.active { color: var(--fg); }
-  .mr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-weight: 600; }
-  .mr-phase { font-weight: 400; color: var(--muted); margin-left: 6px; }
-  .mr-close { border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 4px; cursor: pointer; }
-  .mr-grid { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-  .mr-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .mr-val { font-weight: 600; }
-  .mr-sub { color: var(--muted); font-size: 11.5px; }
+    .mob-readout {
+      display: none; background: var(--card-sub); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; margin: 6px 0 8px; font-size: 12px;
+      color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .mob-readout.active { color: var(--fg); }
+    .mr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-weight: 600; }
+    .mr-phase { font-weight: 400; color: var(--muted); margin-left: 6px; }
+    .mr-close { border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 4px; cursor: pointer; }
+    .mr-grid { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .mr-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .mr-val { font-weight: 600; }
+    .mr-sub { color: var(--muted); font-size: 11.5px; }
 
-  .chart-wrap { position: relative; width: 100%; height: 290px; user-select: none; -webkit-user-select: none; }
-  .chart-svg { width: 100%; height: 290px; display: block; overflow: hidden; }
-  .hit-area { cursor: crosshair; touch-action: pan-y; }
-  .tooltip {
-    position: absolute; z-index: 20; pointer-events: none; background: var(--card);
-    border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px;
-    font-size: 12px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
-    min-width: 195px; max-width: 270px; display: none;
-  }
-  .tooltip.show { display: block; }
-  .tt-head { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid var(--border); font-weight: 600; }
-  .tt-phase { color: var(--muted); font-weight: 400; }
-  .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 0; font-variant-numeric: tabular-nums; }
-  .tt-left { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
-  .tt-val { font-weight: 600; white-space: nowrap; }
-  .tt-diff { color: var(--muted); font-weight: 400; margin-left: 4px; }
-  .tt-foot { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .summary {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 6px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
-    font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
-  }
-  .summary-left { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
-  .summary strong { color: var(--fg); }
+    .chart-wrap { position: relative; width: 100%; height: 290px; user-select: none; -webkit-user-select: none; }
+    .chart-svg { width: 100%; height: 290px; display: block; overflow: hidden; }
+    .hit-area { cursor: crosshair; touch-action: pan-y; }
+    .tooltip {
+      position: absolute; z-index: 20; pointer-events: none; background: var(--card);
+      border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px;
+      font-size: 12px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      min-width: 195px; max-width: 270px; display: none;
+    }
+    .tooltip.show { display: block; }
+    .tt-head { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .tt-phase { color: var(--muted); font-weight: 400; }
+    .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+    .tt-left { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .tt-val { font-weight: 600; white-space: nowrap; }
+    .tt-diff { color: var(--muted); font-weight: 400; margin-left: 4px; }
+    .tt-foot { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); color: var(--muted); font-variant-numeric: tabular-nums; }
+    .summary {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .summary-left { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+    .summary strong { color: var(--fg); }
 
-  /* JMA 1-Month Outlook + NOAA ONI Grid */
-  .outlook-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-  .outlook-box {
-    background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
-  }
-  .outlook-box-title { font-size: 13px; font-weight: 600; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .prob-row { margin-bottom: 11px; }
-  .prob-row:last-child { margin-bottom: 0; }
-  .prob-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-  .prob-label-sub { color: var(--muted); font-size: 11.5px; }
-  .prob-bar {
-    display: flex; height: 22px; border-radius: 6px; overflow: hidden;
-    background: var(--border); font-size: 11px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums;
-  }
-  .prob-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
-  .prob-low { background: #3b82f6; }
-  .prob-mid { background: #64748b; }
-  .prob-high { background: #f59e0b; }
-  .prob-high.snow { background: #0ea5e9; }
-  .prob-low.snow { background: #f59e0b; }
-  .oni-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
-  .oni-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-  .oni-tag.warm { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
-  .oni-tag.cold { background: rgba(59, 130, 246, 0.14); color: var(--primary); }
-  .oni-tag.neutral { background: rgba(100, 116, 139, 0.16); color: var(--muted); }
-  .oni-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    /* JMA 1-Month Outlook + NOAA ONI Grid */
+    .outlook-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    .outlook-box {
+      background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .outlook-box-title { font-size: 13px; font-weight: 600; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .prob-row { margin-bottom: 11px; }
+    .prob-row:last-child { margin-bottom: 0; }
+    .prob-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .prob-label-sub { color: var(--muted); font-size: 11.5px; }
+    .prob-bar {
+      display: flex; height: 22px; border-radius: 6px; overflow: hidden;
+      background: var(--border); font-size: 11px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums;
+    }
+    .prob-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+    .prob-low { background: #3b82f6; }
+    .prob-mid { background: #64748b; }
+    .prob-high { background: #f59e0b; }
+    .prob-high.snow { background: #0ea5e9; }
+    .prob-low.snow { background: #f59e0b; }
+    .oni-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+    .oni-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .oni-tag.warm { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+    .oni-tag.cold { background: rgba(59, 130, 246, 0.14); color: var(--primary); }
+    .oni-tag.neutral { background: rgba(100, 116, 139, 0.16); color: var(--muted); }
+    .oni-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
 
-  /* Desktop tables */
-  .desktop-tables { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  .tbl-wrap { width: 100%; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 620px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; font-weight: 600; }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--card-sub); }
-  tr:last-child td { border-bottom: 0; }
+    /* Desktop tables */
+    .desktop-tables { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .tbl-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 620px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--card-sub); }
+    tr:last-child td { border-bottom: 0; }
 
-  .mobile-city-cards { display: none; flex-direction: column; gap: 10px; }
-  .m-card { background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
-  .m-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
-  .m-city-name { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
-  .m-city-today { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
-  .m-stat-label { font-size: 11.5px; color: var(--muted); }
-  .m-stat-val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
-  .m-stat-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+    .mobile-city-cards { display: none; flex-direction: column; gap: 10px; }
+    .m-card { background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+    .m-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .m-city-name { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+    .m-city-today { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    .m-stat-label { font-size: 11.5px; color: var(--muted); }
+    .m-stat-val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .m-stat-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 3px; }
 
-  .note { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 12px 0 0; }
-  .note ul { margin: 6px 0 0; padding-left: 18px; }
-  .note li { margin-bottom: 4px; }
-  .loading-box { text-align: center; padding: 90px 16px; color: var(--muted); font-size: 13px; }
-  .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 12px 0 0; }
+    .note ul { margin: 6px 0 0; padding-left: 18px; }
+    .note li { margin-bottom: 4px; }
+    .loading-box { text-align: center; padding: 90px 16px; color: var(--muted); font-size: 13px; }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
 
-  @media (max-width: 720px) {
-    .outlook-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 639px) {
-    .page { padding: 12px 10px calc(28px + env(safe-area-inset-bottom)); }
-    .header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
-    .title { font-size: 19px; line-height: 1.3; }
-    .subtitle { font-size: 12px; margin-top: 3px; }
-    .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; }
-    .status-pill { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 5px 9px; font-size: 11.5px; }
-    .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; }
-    .btn-toggle { min-height: 28px; padding: 3px 9px; font-size: 11px; }
-    .card { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
-    .card-head { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
-    .card-title { font-size: 15px; }
-    .card-sub { font-size: 11.5px; }
-    .controls { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 10px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
-    .tabs .tab-btn { min-height: 34px; padding: 5px 4px; font-size: 12.5px; background: var(--card-sub); border: 1px solid var(--border); }
-    .tabs .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 2px; }
-    .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .seg .tab-btn { min-height: 34px; padding: 4px 6px; font-size: 12px; width: 100%; }
-    .legend { gap: 5px; margin: 8px 0 4px; }
-    .leg-btn { min-height: 28px; padding: 3px 7px; font-size: 11.5px; }
-    .leg-note { display: none; }
-    .mob-readout { display: block; }
-    .tooltip { display: none !important; }
-    .chart-wrap, .chart-svg { height: 235px; }
-    .summary { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 11.5px; }
-    .summary-left { gap: 3px 10px; }
-    .desktop-tables { display: none; }
-    .mobile-city-cards { display: flex; }
-    .note { font-size: 11.5px; line-height: 1.6; }
-    .note ul { padding-left: 16px; }
-  }
-</style>
+    @media (max-width: 720px) {
+      .outlook-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 639px) {
+      .page { padding: 12px 10px calc(28px + env(safe-area-inset-bottom)); }
+      .header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+      .title { font-size: 19px; line-height: 1.3; }
+      .subtitle { font-size: 12px; margin-top: 3px; }
+      .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; }
+      .status-pill { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 5px 9px; font-size: 11.5px; }
+      .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+      .btn-toggle { min-height: 28px; padding: 3px 9px; font-size: 11px; }
+      .card { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+      .card-head { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
+      .card-title { font-size: 15px; }
+      .card-sub { font-size: 11.5px; }
+      .controls { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 10px; }
+      .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+      .tabs .tab-btn { min-height: 34px; padding: 5px 4px; font-size: 12.5px; background: var(--card-sub); border: 1px solid var(--border); }
+      .tabs .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+      .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 2px; }
+      .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .seg .tab-btn { min-height: 34px; padding: 4px 6px; font-size: 12px; width: 100%; }
+      .legend { gap: 5px; margin: 8px 0 4px; }
+      .leg-btn { min-height: 30px; padding: 3px 7px; font-size: 11.5px; }
+      .leg-note { width: 100%; margin-left: 0; font-size: 11.5px; margin-top: 2px; }
+      .mob-readout { display: block; }
+      .chart-wrap, .chart-svg { height: 235px; }
+      .tooltip { display: none !important; }
+      .desktop-tables { display: none; }
+      .mobile-city-cards { display: flex; }
+      .summary { font-size: 11.5px; gap: 4px 10px; }
+      .note { font-size: 11.5px; }
+    }
+  </style>
 </head>
 <body>
 <div class="page">
@@ -297,8 +295,8 @@
         <span class="status-dot"></span>
         <span id="status-text">初始化…</span>
       </span>
-      <button id="refresh-btn" class="btn" type="button">↻ 刷新</button>
-      <button id="theme-toggle" class="btn" type="button">深浅色</button>
+      <button id="refresh-btn" class="btn" type="button" title="跳过浏览器缓存重新读取静态数据">↻ 刷新</button>
+      <button id="theme-toggle" class="btn" type="button" title="切换明暗主题">🌓 主题</button>
     </div>
   </header>
 
@@ -306,24 +304,24 @@
     <div class="card-head">
       <div class="card-head-left">
         <h2 class="card-title">一、气温趋势（°C）</h2>
-        <span class="card-sub">JMA 地面站实况 + ECMWF 9km 15天预报 · 含 0°C 冰点线</span>
+        <span class="card-sub">JMA 实况 + 1–3天 JMA MSM 5km + ECMWF 15天预报 · 含 0°C 冰点线</span>
       </div>
       <button id="t-ext-toggle" class="btn btn-toggle" type="button">含 16–35 天粗网格推演</button>
     </div>
     <div class="controls">
       <div id="t-city-tabs" class="tabs"></div>
-      <div id="t-mode-tabs" class="seg"></div>
+      <div id="t-mode-tabs" class="seg cols-2"></div>
     </div>
     <div id="t-legend" class="legend"></div>
     <div id="t-mob-readout" class="mob-readout">轻触或左右滑动图表查看当日气温数值</div>
     <div id="t-wrap" class="chart-wrap">
-      <svg id="t-svg" class="chart-svg"></svg>
-      <div id="t-tip" class="tooltip"></div>
-      <div id="t-loading" class="loading-box">正在加载数据…</div>
+      <svg id="t-svg" class="chart-svg" role="img" aria-label="北海道五城气温趋势图"></svg>
+      <div id="t-tooltip" class="tooltip"></div>
+      <div id="t-loading" class="loading-box">正在加载静态聚合气象数据…</div>
     </div>
     <div class="summary">
       <div id="t-summary" class="summary-left"></div>
-      <span>JMA AMeDAS/ETRN · ECMWF IFS 9km / 51成员</span>
+      <span>JMA AMeDAS/ETRN · 1–3d JMA MSM 5km · ECMWF IFS 9km / 51成员</span>
     </div>
   </section>
 
@@ -342,9 +340,9 @@
     <div id="s-legend" class="legend"></div>
     <div id="s-mob-readout" class="mob-readout">轻触或左右滑动图表查看当日积雪/降雪对比</div>
     <div id="s-wrap" class="chart-wrap">
-      <svg id="s-svg" class="chart-svg"></svg>
-      <div id="s-tip" class="tooltip"></div>
-      <div id="s-loading" class="loading-box">正在加载数据…</div>
+      <svg id="s-svg" class="chart-svg" role="img" aria-label="北海道五城积雪深度与降雪量对比图"></svg>
+      <div id="s-tooltip" class="tooltip"></div>
+      <div id="s-loading" class="loading-box">正在加载静态聚合积雪数据…</div>
     </div>
     <div class="summary">
       <div id="s-summary" class="summary-left"></div>
@@ -387,7 +385,7 @@
 
     <div class="desktop-tables">
       <div>
-        <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--fg);">气温汇总（°C · 近 30 日实况 / 未来 15 日 ECMWF 预报）</div>
+        <div class="card-sub" style="margin-bottom:6px;font-weight:600;color:var(--fg);">气温汇总（°C · 近 30 日实况 / 1–3d JMA MSM + 4–15d ECMWF 预报）</div>
         <div class="tbl-wrap"><table id="temp-table"></table></div>
       </div>
       <div>
@@ -403,7 +401,7 @@
         <li><strong>四层静态聚合架构</strong>：由 GitHub Actions 每 4 小时运行后端脚本完成多源拉取、单位对齐与 Delta 锚定拼接，输出静态 <code>data/latest.json</code>；浏览器打开零计算直出，无 CORS 跨域与上游限流问题。</li>
         <li><strong>实况与历史基准（JMA 官方地面站）</strong>：札幌（47412 / 14163）、旭川（47407 / 12442）、函馆（47430 / 23232）、稚内（47401 / 11016）、登别（AMeDAS 21312）。历史 5 年、10 年及厄尔尼诺均值固化自 JMA ETRN，与当季 AMeDAS 实况同口径，避免全球粗网格把山区厚雪平均进市区。</li>
         <li><strong>登别站海拔提示</strong>：AMeDAS 登别站位于<strong>海拔 197 米的温泉一侧</strong>，积雪深度通常显著高于沿海 JR 登别站一带，页面已作专门标注。</li>
-        <li><strong>短期预报与 Delta 锚定拼接</strong>：1–15 天主力采用 Open-Meteo ECMWF IFS HRES (9 km) + 51 成员集合置信带（避开 Open-Meteo JMA 接口无原生雪深、按气温硬乘 0.7 估算的误差）。雪深以今日 JMA 实测为锚点叠加模型日变化量：<code>Ŝ(t) = max(0, S_obs(t₀) + [S_model(t) − S_model(t₀)])</code>，消除跨模型断崖；16–35 天 GEFS 仅作可选粗网格趋势推演。</li>
+        <li><strong>短期预报与 Delta 锚定拼接</strong>：未来 1–3 天气温优先采用 <strong>JMA MSM 5km</strong>（失败自动回退 ECMWF），4–15 天气温及 1–15 天积雪/降雪采用 Open-Meteo ECMWF IFS HRES (9 km) + 51 成员集合置信带。雪深以今日 JMA 实测为锚点叠加模型日变化量：<code>Ŝ(t) = max(0, S_obs(t₀) + [S_model(t) − S_model(t₀)])</code>，消除跨模型断崖；16–35 天 GEFS 仅作可选粗网格趋势推演。</li>
       </ul>
     </div>
   </section>
@@ -447,28 +445,33 @@ function fmtPct(cur, ref) {
   return (p >= 0 ? "+" : "") + p.toFixed(0) + "%";
 }
 function niceMax(v) {
-  if (v <= 5) return 5;
   if (v <= 10) return 10;
-  if (v <= 20) return 20;
-  const mag = Math.pow(10, Math.floor(Math.log10(v)));
-  const n = v / mag;
-  for (const s of [1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (n <= s) return s * mag;
-  return 10 * mag;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  return (n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 5 ? 5 : n <= 7.5 ? 7.5 : 10) * p;
 }
-function el(tag, attrs, body = "") { return `<${tag} ${attrs}>${body}</${tag}>`; }
+function el(tag, attrs, text) {
+  const a = Object.entries(attrs || {}).map(([k, v]) => `${k}="${v}"`).join(" ");
+  return text !== undefined ? `<${tag} ${a}>${text}</${tag}>` : `<${tag} ${a} />`;
+}
 function pathLine(vals, s, e, xFn, yFn) {
   let d = "";
-  for (let i = s; i <= e; i++) d += (i === s ? "M" : "L") + xFn(i).toFixed(1) + "," + yFn(vals[i]).toFixed(1);
+  for (let i = s; i <= e; i++) {
+    const v = vals[i];
+    if (v == null || Number.isNaN(v)) continue;
+    d += (d ? "L" : "M") + xFn(i).toFixed(1) + "," + yFn(v).toFixed(1);
+  }
   return d;
 }
 function pathBand(lo, hi, s, e, xFn, yFn) {
   let up = "", down = "";
   for (let i = s; i <= e; i++) {
     if (lo[i] == null || hi[i] == null) continue;
-    up += (up ? "L" : "M") + xFn(i).toFixed(1) + "," + yFn(hi[i]).toFixed(1);
-    down = `L${xFn(i).toFixed(1)},${yFn(lo[i]).toFixed(1)}` + down;
+    const x = xFn(i).toFixed(1);
+    up += (up ? "L" : "M") + x + "," + yFn(hi[i]).toFixed(1);
+    down = x + "," + yFn(lo[i]).toFixed(1) + (down ? "L" + down : "");
   }
-  return up && down ? up + down + "Z" : "";
+  return up && down ? up + "L" + down + "Z" : "";
 }
 function jstShortStr(fullStr) {
   const m = String(fullStr || "").match(/\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/);
@@ -487,14 +490,12 @@ function cityBadgeHtml(id) {
 function alignBaselinesForDates(cid, dates) {
   const res = {};
   for (const grp of ["past5", "past10", "elnino"]) {
-    const b = BASELINES.baselines[cid][grp];
+    const src = BASELINES.baselines[cid][grp];
     const sd = [], sf = [];
     for (const d of dates) {
-      let md = d.slice(5, 10);
-      if (md === "02-29") md = "02-28";
-      const bi = CAL_IDX[md];
-      if (bi === undefined) { sd.push(0); sf.push(0); }
-      else { sd.push(b.sd[bi]); sf.push(b.sf[bi]); }
+      const idx = CAL_IDX[d.slice(5)];
+      sd.push(idx !== undefined ? src.sd[idx] : 0);
+      sf.push(idx !== undefined ? src.sf[idx] : 0);
     }
     res[grp] = { snow_depth: sd, daily_snowfall: sf, cum_snowfall: cumSum(sf) };
   }
@@ -518,6 +519,7 @@ function buildModelFromLatest(latest) {
   const labels = dates.map(d => d.slice(5).replace("-", "/"));
   const todayIdx = latest.today_idx;
   const ecmwfEndIdx = latest.ecmwf_end_idx ?? Math.min(dates.length - 1, todayIdx + 14);
+  const jmaShortTempDays = Number(latest.jma_short_temp_days || 0);
   const cities = {};
   for (const cid of ORDER) {
     const fc = latest.cities[cid];
@@ -555,6 +557,7 @@ function buildModelFromLatest(latest) {
     labels,
     today_idx: todayIdx,
     ecmwf_end_idx: ecmwfEndIdx,
+    jma_short_temp_days: jmaShortTempDays,
     has_gefs_extended: latest.has_gefs_extended !== false && dates.length - 1 > ecmwfEndIdx,
     jma_p1m: latest.jma_p1m || null,
     oni_latest: latest.oni_latest || (BASELINES && BASELINES.oni && BASELINES.oni.latest) || null,
@@ -587,15 +590,23 @@ function getWindowLen(showExt) {
   return (showExt && P.has_gefs_extended) ? P.dates.length : (P.ecmwf_end_idx + 1);
 }
 
+function getTempPhaseLabel(idx) {
+  if (idx <= P.today_idx) return "JMA 实况";
+  if (P.jma_short_temp_days > 0 && idx <= P.today_idx + P.jma_short_temp_days) return "JMA MSM 5km";
+  if (idx <= P.ecmwf_end_idx) return "ECMWF 9km";
+  return "GEFS 粗网格推演";
+}
+
 function renderAll() {
   if (!P) return;
   document.getElementById("t-loading").style.display = "none";
   document.getElementById("s-loading").style.display = "none";
   const todayLabel = P.labels[P.today_idx];
   const end15 = P.dates[P.ecmwf_end_idx];
+  const jmaNote = P.jma_short_temp_days > 0 ? `1–${P.jma_short_temp_days}d JMA MSM + ` : "";
   document.getElementById("subtitle").textContent = isMobile()
-    ? `${P.dates[0].slice(5)} 至 ${end15.slice(5)} · JMA实况(${todayLabel}) + ECMWF 15天`
-    : `札幌 · 函馆 · 稚内 · 旭川 · 登别(197m)  |  ${P.dates[0]} 至 ${end15}（JMA 地面站实况 + ECMWF 9km 15天预报）`;
+    ? `${P.dates[0].slice(5)} 至 ${end15.slice(5)} · JMA实况(${todayLabel}) + ${jmaNote}ECMWF 15天`
+    : `札幌 · 函馆 · 稚内 · 旭川 · 登别(197m)  |  ${P.dates[0]} 至 ${end15}（JMA 地面站实况 + ${jmaNote}ECMWF 9km 15天预报）`;
   document.getElementById("table-date").textContent = `基准日：${P.dates[P.today_idx]}（${isMobile() ? jstShortStr(P.updatedLabel) : P.updatedLabel}）`;
 
   const tExtBtn = document.getElementById("t-ext-toggle");
@@ -676,22 +687,24 @@ function renderTemp() {
   const tLegend = document.getElementById("t-legend");
   const tSummary = document.getElementById("t-summary");
 
-  const tabs = [{ id: "all", label: "五城对比" }, ...ORDER.map(id => ({ id, label: P.cities[id].name }))];
-  tCityTabs.innerHTML = tabs.map(t => `<button class="tab-btn ${tState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.label}</button>`).join("");
-  tCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.city = b.dataset.id; renderTemp(); });
-
-  const modes = tState.city === "all" ? T_METRICS : T_BANDS;
-  const curMode = tState.city === "all" ? tState.metric : tState.bandMode;
-  tModeTabs.className = modes.length === 2 ? "seg cols-2" : "seg";
-  tModeTabs.innerHTML = modes.map(m => `<button class="tab-btn ${curMode === m.key ? "active" : ""}" data-m="${m.key}">${m.label}</button>`).join("");
-  tModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => {
-    if (tState.city === "all") tState.metric = b.dataset.m; else tState.bandMode = b.dataset.m;
-    renderTemp();
-  });
+  const cityTabs = [{ id: "all", name: "五城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
+  tCityTabs.innerHTML = cityTabs.map(t => `<button class="tab-btn ${tState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.name}</button>`).join("");
+  tCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.city = b.dataset.id; tState.hover = null; renderTemp(); });
 
   if (tState.city === "all") {
+    tModeTabs.className = "seg cols-2";
+    tModeTabs.innerHTML = T_METRICS.map(m => `<button class="tab-btn ${tState.metric === m.key ? "active" : ""}" data-m="${m.key}">${m.label}</button>`).join("");
+    tModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.metric = b.dataset.m; renderTemp(); });
+  } else {
+    tModeTabs.className = "seg cols-2";
+    tModeTabs.innerHTML = T_BANDS.map(b => `<button class="tab-btn ${tState.bandMode === b.key ? "active" : ""}" data-b="${b.key}">${b.label}</button>`).join("");
+    tModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.bandMode = b.dataset.b; renderTemp(); });
+  }
+
+  if (tState.city === "all") {
+    const shortTag = P.jma_short_temp_days > 0 ? `1–${P.jma_short_temp_days}d JMA MSM · ` : "";
     tLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${tState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${COLORS[id]}"></span>${P.cities[id].name}</button>`).join("")
-      + `<span class="leg-note">实线: JMA实况 · 虚线: ECMWF 15天</span>`;
+      + `<span class="leg-note">实线: JMA实况 · 虚线: ${shortTag}ECMWF 15天</span>`;
     tLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
       if (tState.visCities.has(id) && tState.visCities.size > 1) tState.visCities.delete(id); else tState.visCities.add(id);
@@ -730,11 +743,9 @@ function drawTemp() {
   const M = getMargins(W);
   const iW = W - M.left - M.right, iH = H - M.top - M.bottom;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("width", W);
-  svg.setAttribute("height", H);
 
   const lines = tState.city === "all"
-    ? ORDER.filter(id => tState.visCities.has(id)).map(id => ({ label: P.cities[id].name, color: COLORS[id], width: W < 480 ? 1.85 : 2.1, vals: P.cities[id].temp[tState.metric] }))
+    ? ORDER.filter(id => tState.visCities.has(id)).map(id => ({ id, label: P.cities[id].name, color: COLORS[id], width: W < 480 ? 1.75 : 2, vals: P.cities[id].temp[tState.metric] }))
     : T_SERIES.filter(s => tState.visSeries.has(s.key)).map(s => ({ label: s.label, color: s.color, width: W < 480 ? 1.85 : s.width, vals: P.cities[tState.city].temp[s.key] }));
 
   let minV = Infinity, maxV = -Infinity;
@@ -768,6 +779,11 @@ function drawTemp() {
   out += el("text", `x="${M.left}" y="14" fill="var(--muted)" font-size="${fSize}"`, "°C");
   out += el("line", `x1="${xT.toFixed(1)}" y1="${M.top}" x2="${xT.toFixed(1)}" y2="${M.top + iH}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.7"`);
   out += el("text", `x="${xT.toFixed(1)}" y="14" text-anchor="middle" fill="var(--fg)" font-size="${fSize}" font-weight="500"`, `今日 ${P.labels[TODAY]}`);
+  if (P.jma_short_temp_days > 0) {
+    const xJ = xFn(Math.min(TODAY + P.jma_short_temp_days, N - 1));
+    out += el("line", `x1="${xJ.toFixed(1)}" y1="${M.top}" x2="${xJ.toFixed(1)}" y2="${M.top + iH}" stroke="var(--ok)" stroke-width="1" stroke-dasharray="2,3" stroke-opacity="0.75"`);
+    if (W >= 480) out += el("text", `x="${(xJ + 4).toFixed(1)}" y="${M.top + 26}" fill="var(--ok)" font-size="10.5"`, "JMA MSM 3d");
+  }
   if (N - 1 > E15) {
     out += el("line", `x1="${xE.toFixed(1)}" y1="${M.top}" x2="${xE.toFixed(1)}" y2="${M.top + iH}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2,4"`);
     if (W >= 480) out += el("text", `x="${(xE + 4).toFixed(1)}" y="${M.top + 14}" fill="var(--muted)" font-size="11"`, "15天后为粗网格趋势推演");
@@ -785,7 +801,13 @@ function drawTemp() {
   }
   for (const ln of lines) {
     out += el("path", `d="${pathLine(ln.vals, 0, TODAY, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-linecap="round" stroke-linejoin="round"`);
-    out += el("path", `d="${pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+    const jmaEnd = Math.min(TODAY + P.jma_short_temp_days, E15, N - 1);
+    if (P.jma_short_temp_days > 0 && jmaEnd > TODAY) {
+      out += el("path", `d="${pathLine(ln.vals, TODAY, jmaEnd, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width + 0.35}" stroke-dasharray="6,2" stroke-linecap="round" stroke-linejoin="round"`);
+      out += el("path", `d="${pathLine(ln.vals, jmaEnd, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="3,3" stroke-linecap="round" stroke-linejoin="round"`);
+    } else {
+      out += el("path", `d="${pathLine(ln.vals, TODAY, Math.min(E15, N - 1), xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${ln.width}" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"`);
+    }
     if (N - 1 > E15) {
       out += el("path", `d="${pathLine(ln.vals, E15, N - 1, xFn, yFn)}" fill="none" stroke="${ln.color}" stroke-width="${Math.max(1.2, ln.width - 0.5)}" stroke-dasharray="2,4" stroke-opacity="0.65" stroke-linecap="round"`);
     }
@@ -799,18 +821,19 @@ function drawTemp() {
   const move = e => {
     const pt = e.touches ? e.touches[0] : e;
     const r = svg.getBoundingClientRect();
-    tState.hover = Math.round(Math.max(0, Math.min(1, (pt.clientX - r.left - M.left) / iW)) * (N - 1));
-    hoverTemp();
+    const px = (pt.clientX - r.left) * (W / r.width);
+    const idx = Math.max(0, Math.min(N - 1, Math.round(((px - M.left) / iW) * (N - 1))));
+    tState.hover = idx; hoverTemp();
   };
   hit.addEventListener("mousemove", move);
+  hit.addEventListener("mouseleave", () => { if (!isMobile()) { tState.hover = null; hoverTemp(); } });
   hit.addEventListener("touchstart", move, { passive: true });
   hit.addEventListener("touchmove", move, { passive: true });
-  hit.addEventListener("mouseleave", () => { if (!isMobile()) { tState.hover = null; hoverTemp(); } });
   hoverTemp();
 }
 
 function hoverTemp() {
-  const svg = document.getElementById("t-svg"), tip = document.getElementById("t-tip"), mobBox = document.getElementById("t-mob-readout");
+  const svg = document.getElementById("t-svg"), tip = document.getElementById("t-tooltip"), mobBox = document.getElementById("t-mob-readout");
   const m = svg._m, layer = svg.querySelector("#t-hover");
   if (!m || !layer || !P) return;
   const idx = tState.hover;
@@ -820,25 +843,26 @@ function hoverTemp() {
     return;
   }
   const x = m.xFn(idx);
-  let g = `<line x1="${x.toFixed(1)}" y1="${m.M.top}" x2="${x.toFixed(1)}" y2="${m.M.top + m.iH}" stroke="var(--fg)" stroke-width="1" stroke-opacity="0.38" />`;
+  let g = `<line x1="${x.toFixed(1)}" y1="${m.M.top}" x2="${x.toFixed(1)}" y2="${m.M.top + m.iH}" stroke="var(--fg)" stroke-width="1" stroke-opacity="0.35" />`;
   for (const ln of m.lines) g += `<circle cx="${x.toFixed(1)}" cy="${m.yFn(ln.vals[idx]).toFixed(1)}" r="3.8" fill="${ln.color}" stroke="var(--card)" stroke-width="1.5" />`;
   layer.innerHTML = g;
 
-  const phase = idx <= P.today_idx ? "JMA 实况" : idx <= P.ecmwf_end_idx ? "ECMWF 9km" : "GEFS 粗网格推演";
+  const phase = getTempPhaseLabel(idx);
   if (isMobile()) {
     tip.classList.remove("show");
     let itemsHtml = "";
     if (tState.city === "all") {
-      itemsHtml = [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx])
-        .map(ln => `<span class="mr-item"><span class="dot" style="background:${ln.color}"></span>${ln.label} <span class="mr-val">${ln.vals[idx].toFixed(1)}°</span></span>`).join("");
+      itemsHtml = [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln =>
+        `<span class="mr-item"><span class="dot" style="background:${ln.color}"></span>${ln.label} <span class="mr-val">${ln.vals[idx].toFixed(1)}°</span></span>`
+      ).join("");
     } else {
       const tc = P.cities[tState.city].temp;
       itemsHtml = T_SERIES.map(s => `<span class="mr-item"><span class="dot" style="background:${s.color}"></span>${s.label} <span class="mr-val">${tc[s.key][idx].toFixed(1)}°</span></span>`).join("")
-        + `<span class="mr-sub">温差 ${(tc.tmax[idx] - tc.tmin[idx]).toFixed(1)}°C</span>`;
+        + `<span class="mr-sub">差${(tc.tmax[idx] - tc.tmin[idx]).toFixed(1)}°</span>`;
     }
     mobBox.classList.add("active");
-    mobBox.innerHTML = `<div class="mr-top"><span>${P.dates[idx]}<span class="mr-phase">${phase}</span></span><button class="mr-close" id="t-mr-close" type="button" aria-label="清除">×</button></div><div class="mr-grid">${itemsHtml}</div>`;
-    const cb = document.getElementById("t-mr-close");
+    mobBox.innerHTML = `<div class="mr-top"><span>${P.dates[idx]}<span class="mr-phase">${phase}</span></span><button class="mr-close" type="button" aria-label="关闭">×</button></div><div class="mr-grid">${itemsHtml}</div>`;
+    const cb = mobBox.querySelector(".mr-close");
     if (cb) cb.onclick = () => { tState.hover = null; hoverTemp(); };
     return;
   }
@@ -866,14 +890,14 @@ function renderSnow() {
   const sLegend = document.getElementById("s-legend");
   const sSummary = document.getElementById("s-summary");
 
-  const tabs = [...ORDER.map(id => ({ id, label: P.cities[id].name })), { id: "all", label: "五城对比" }];
-  sCityTabs.innerHTML = tabs.map(t => `<button class="tab-btn ${sState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.label}</button>`).join("");
-  sCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.city = b.dataset.id; renderSnow(); });
+  const cityTabs = [{ id: "all", name: "五城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
+  sCityTabs.innerHTML = cityTabs.map(t => `<button class="tab-btn ${sState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.name}</button>`).join("");
+  sCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.city = b.dataset.id; sState.hover = null; renderSnow(); });
 
-  sModeTabs.className = "seg";
   sModeTabs.innerHTML = S_METRICS.map(m => `<button class="tab-btn ${sState.metric === m.key ? "active" : ""}" data-m="${m.key}">${mob ? m.short : m.label}</button>`).join("");
   sModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.metric = b.dataset.m; renderSnow(); });
 
+  const showBand = sState.city !== "all" && sState.metric !== "daily_snowfall";
   if (sState.city === "all") {
     sLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${COLORS[id]}"></span>${P.cities[id].name}</button>`).join("")
       + `<span class="leg-note">实线: JMA实测 · 虚线: ECMWF Delta锚定</span>`;
@@ -883,7 +907,6 @@ function renderSnow() {
       renderSnow();
     });
   } else {
-    const showBand = sState.metric !== "daily_snowfall" && sState.visSeries.has("current");
     sLegend.innerHTML = S_SERIES.map(s => {
       const sw = s.dash ? `<span class="swatch-dash" style="border-color:${s.color}"></span>` : `<span class="swatch" style="background:${s.color}"></span>`;
       return `<button class="leg-btn ${sState.visSeries.has(s.key) ? "" : "off"}" data-s="${s.key}">${sw}${mob ? s.short : s.label}</button>`;
@@ -922,12 +945,10 @@ function drawSnow() {
   const M = getMargins(W);
   const iW = W - M.left - M.right, iH = H - M.top - M.bottom;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("width", W);
-  svg.setAttribute("height", H);
 
   const m = sState.metric;
   const lines = sState.city === "all"
-    ? ORDER.filter(id => sState.visCities.has(id)).map(id => ({ label: P.cities[id].name, short: P.cities[id].name, color: COLORS[id], width: W < 480 ? 1.85 : 2.1, dash: "", split: true, vals: P.cities[id].snow.current[m] }))
+    ? ORDER.filter(id => sState.visCities.has(id)).map(id => ({ id, label: P.cities[id].name, color: COLORS[id], width: W < 480 ? 1.75 : 2, dash: "", split: true, vals: P.cities[id].snow.current[m] }))
     : S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => ({ label: s.label, short: s.short, color: s.color, width: W < 480 ? Math.min(2.1, s.width) : s.width, dash: s.dash, split: s.key === "current", vals: P.cities[sState.city].snow[s.key][m] }));
 
   let maxV = 0;
@@ -953,7 +974,7 @@ function drawSnow() {
   for (let t = 0; t <= 4; t++) {
     const v = (yMax / 4) * t, y = yFn(v);
     out += el("line", `x1="${M.left}" y1="${y.toFixed(1)}" x2="${M.left + iW}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${t === 0 ? "" : "2,3"}"`);
-    out += el("text", `x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="${fSize}"`, `${v >= 10 || Number.isInteger(v) ? Math.round(v) : v.toFixed(1)}`);
+    out += el("text", `x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="${fSize}"`, `${Math.round(v)}`);
   }
   out += el("text", `x="${M.left}" y="14" fill="var(--muted)" font-size="${fSize}"`, "cm");
   out += el("line", `x1="${xT.toFixed(1)}" y1="${M.top}" x2="${xT.toFixed(1)}" y2="${M.top + iH}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.7"`);
@@ -993,18 +1014,19 @@ function drawSnow() {
   const move = e => {
     const pt = e.touches ? e.touches[0] : e;
     const r = svg.getBoundingClientRect();
-    sState.hover = Math.round(Math.max(0, Math.min(1, (pt.clientX - r.left - M.left) / iW)) * (N - 1));
-    hoverSnow();
+    const px = (pt.clientX - r.left) * (W / r.width);
+    const idx = Math.max(0, Math.min(N - 1, Math.round(((px - M.left) / iW) * (N - 1))));
+    sState.hover = idx; hoverSnow();
   };
   hit.addEventListener("mousemove", move);
+  hit.addEventListener("mouseleave", () => { if (!isMobile()) { sState.hover = null; hoverSnow(); } });
   hit.addEventListener("touchstart", move, { passive: true });
   hit.addEventListener("touchmove", move, { passive: true });
-  hit.addEventListener("mouseleave", () => { if (!isMobile()) { sState.hover = null; hoverSnow(); } });
   hoverSnow();
 }
 
 function hoverSnow() {
-  const svg = document.getElementById("s-svg"), tip = document.getElementById("s-tip"), mobBox = document.getElementById("s-mob-readout");
+  const svg = document.getElementById("s-svg"), tip = document.getElementById("s-tooltip"), mobBox = document.getElementById("s-mob-readout");
   const m = svg._m, layer = svg.querySelector("#s-hover");
   if (!m || !layer || !P) return;
   const idx = sState.hover;
@@ -1013,8 +1035,8 @@ function hoverSnow() {
     mobBox.innerHTML = "轻触或左右滑动图表查看当日积雪/降雪对比";
     return;
   }
-  const x = m.xFn(idx);
-  let g = `<line x1="${x.toFixed(1)}" y1="${m.M.top}" x2="${x.toFixed(1)}" y2="${m.M.top + m.iH}" stroke="var(--fg)" stroke-width="1" stroke-opacity="0.38" />`;
+  const x = m.xFn(idx), mk = sState.metric;
+  let g = `<line x1="${x.toFixed(1)}" y1="${m.M.top}" x2="${x.toFixed(1)}" y2="${m.M.top + m.iH}" stroke="var(--fg)" stroke-width="1" stroke-opacity="0.35" />`;
   for (const ln of m.lines) g += `<circle cx="${x.toFixed(1)}" cy="${m.yFn(ln.vals[idx]).toFixed(1)}" r="3.8" fill="${ln.color}" stroke="var(--card)" stroke-width="1.5" />`;
   layer.innerHTML = g;
 
@@ -1023,28 +1045,26 @@ function hoverSnow() {
     tip.classList.remove("show");
     let itemsHtml = "";
     if (sState.city === "all") {
-      itemsHtml = [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx])
-        .map(ln => `<span class="mr-item"><span class="dot" style="background:${ln.color}"></span>${ln.short} <span class="mr-val">${ln.vals[idx].toFixed(1)}cm</span></span>`).join("");
+      itemsHtml = [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln =>
+        `<span class="mr-item"><span class="dot" style="background:${ln.color}"></span>${ln.label} <span class="mr-val">${ln.vals[idx].toFixed(1)}</span></span>`
+      ).join("");
     } else {
-      const sc = P.cities[sState.city].snow, mk = sState.metric, cv = sc.current[mk][idx];
-      itemsHtml = S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => {
-        const v = sc[s.key][mk][idx];
-        const df = s.key !== "current" && mk !== "daily_snowfall" ? `<span class="mr-sub">${fmtPct(cv, v)}</span>` : "";
-        return `<span class="mr-item"><span class="dot" style="background:${s.color}"></span>${s.short} <span class="mr-val">${v.toFixed(1)}cm</span>${df}</span>`;
-      }).join("");
+      const sc = P.cities[sState.city].snow;
+      itemsHtml = S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s =>
+        `<span class="mr-item"><span class="dot" style="background:${s.color}"></span>${s.short} <span class="mr-val">${sc[s.key][mk][idx].toFixed(1)}</span></span>`
+      ).join("");
     }
     mobBox.classList.add("active");
-    mobBox.innerHTML = `<div class="mr-top"><span>${P.dates[idx]}<span class="mr-phase">${phase}</span></span><button class="mr-close" id="s-mr-close" type="button" aria-label="清除">×</button></div><div class="mr-grid">${itemsHtml}</div>`;
-    const cb = document.getElementById("s-mr-close");
+    mobBox.innerHTML = `<div class="mr-top"><span>${P.dates[idx]}<span class="mr-phase">${phase}</span></span><button class="mr-close" type="button" aria-label="关闭">×</button></div><div class="mr-grid">${itemsHtml}</div>`;
+    const cb = mobBox.querySelector(".mr-close");
     if (cb) cb.onclick = () => { sState.hover = null; hoverSnow(); };
     return;
   }
-
   let h = `<div class="tt-head"><span>${P.dates[idx]}</span><span class="tt-phase">${phase}</span></div>`;
   if (sState.city === "all") {
     h += [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${ln.color}"></span>${ln.label}</span><span class="tt-val">${ln.vals[idx].toFixed(1)} cm</span></div>`).join("");
   } else {
-    const sc = P.cities[sState.city].snow, mk = sState.metric, cv = sc.current[mk][idx];
+    const sc = P.cities[sState.city].snow, cv = sc.current[mk][idx];
     h += S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => {
       const v = sc[s.key][mk][idx];
       const df = s.key !== "current" && mk !== "daily_snowfall" ? `<span class="tt-diff">${fmtPct(cv, v)}</span>` : "";
@@ -1121,7 +1141,6 @@ async function loadData(bustCache = false) {
   const q = bustCache ? `?t=${Date.now()}` : "";
 
   try {
-    // 1) Load historical baselines: prefer new data/baseline.json, fallback to legacy baselines.json
     try {
       BASELINES = await fetchJson(`./data/baseline.json${q}`, 10000);
     } catch (_) {
@@ -1130,7 +1149,6 @@ async function loadData(bustCache = false) {
     CAL_IDX = {};
     BASELINES.cal_keys.forEach((k, i) => { CAL_IDX[k] = i; });
 
-    // 2) Load latest aggregated data from GitHub Actions pipeline
     let latest = null;
     try {
       latest = await fetchJson(`./data/latest.json${q}`, 10000);
@@ -1187,12 +1205,10 @@ function init() {
   });
 
   window.addEventListener("resize", () => {
-    const nowMob = isMobile();
-    if (nowMob !== lastMob) {
-      lastMob = nowMob;
-      setStatus(lastStatus.cls, lastStatus.desktop, lastStatus.mobile);
-      if (P) renderAll();
-    }
+    const mob = isMobile();
+    if (mob !== lastMob) { lastMob = mob; renderAll(); }
+    else { drawTemp(); drawSnow(); }
+    setStatus(lastStatus.cls, lastStatus.desktop, lastStatus.mobile);
   });
   new ResizeObserver(() => { drawTemp(); }).observe(document.getElementById("t-wrap"));
   new ResizeObserver(() => { drawSnow(); }).observe(document.getElementById("s-wrap"));
