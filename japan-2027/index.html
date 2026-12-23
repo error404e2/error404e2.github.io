@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3460" id="theme-color-meta" />
   <title>2027年1月 日本关东 × 北海道 12天11晚行程表</title>
   <script>
     (function () {
@@ -11,6 +12,8 @@
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
           document.documentElement.setAttribute('data-theme', 'dark');
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', '#07172b');
         }
       } catch (e) {}
     })();
@@ -33,7 +36,11 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
@@ -41,6 +48,11 @@
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    a, button, input, label {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .hero {
@@ -379,19 +391,92 @@
     .back-to-top:active { transform: scale(0.94); }
 
     @media (max-width: 720px) {
-      .hero-actions { gap: 8px; }
-      .btn { min-height: 42px; padding: 10px 14px; font-size: 0.9rem; }
-      .nav-bar { padding: 9px 14px; gap: 7px; }
-      .nav-pill { min-height: 40px; padding: 8px 14px; font-size: 0.88rem; }
-      .card { padding: 15px 13px; border-radius: 12px; }
-      .card-title { font-size: 1.06rem; }
+      .hero {
+        padding: calc(18px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 16px calc(14px + env(safe-area-inset-left));
+      }
+      .hero h1 {
+        font-size: 1.28rem;
+        line-height: 1.35;
+        margin-bottom: 8px;
+      }
+      .hero-meta {
+        font-size: 0.82rem;
+        gap: 4px 12px;
+        margin-bottom: 12px;
+      }
+      .hero-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .btn {
+        justify-content: center;
+        text-align: center;
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: 0.84rem;
+        line-height: 1.25;
+      }
 
-      .checklist li { padding: 12px 10px; gap: 12px; font-size: 0.94rem; }
-      .checklist input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; }
+      .nav-bar { padding: 8px 12px; gap: 6px; }
+      .nav-pill { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
+
+      .container {
+        margin: 12px auto 36px;
+        padding: 0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
+      }
+      .card {
+        padding: 14px 12px;
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-size: 1.04rem;
+        line-height: 1.38;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .date-sub { font-size: 0.8rem; }
+
+      .alert-box, .note-box {
+        padding: 10px 12px;
+        font-size: 0.86rem;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .mini-card {
+        padding: 11px 12px;
+        font-size: 0.86rem;
+        overflow-wrap: anywhere;
+      }
+
+      .map-link {
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        min-height: 28px;
+        margin: 3px 4px 2px 2px;
+      }
+      .tag {
+        margin: 2px 4px 2px 0;
+      }
+
+      .checklist li { padding: 11px 6px; gap: 10px; font-size: 0.9rem; }
+      .checklist input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; }
       .checklist label { display: block; flex: 1 1 auto; }
 
       .table-wrap { overflow-x: visible; }
-      table { min-width: 0; font-size: 0.88rem; display: block; width: 100%; }
+      table { min-width: 0; font-size: 0.89rem; display: block; width: 100%; }
       thead { display: none; }
       tbody { display: flex; flex-direction: column; gap: 10px; width: 100%; }
       tbody tr {
@@ -411,41 +496,65 @@
         border-top: none;
       }
       tbody td {
-        display: grid;
-        grid-template-columns: minmax(76px, 28%) 1fr;
-        gap: 8px;
-        padding: 6px 0;
+        display: block;
+        padding: 7px 0;
         border-bottom: 1px dashed #e2e8f0;
         text-align: left !important;
         white-space: normal !important;
-        width: auto;
+        width: 100%;
+        line-height: 1.58;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       tbody td:last-child { border-bottom: none; padding-bottom: 2px; }
       tbody td.cell-empty { display: none !important; }
       tbody td::before {
         content: attr(data-label);
-        font-size: 0.78rem;
+        display: block;
+        font-size: 0.73rem;
         font-weight: 600;
         color: var(--muted);
-        padding-top: 1px;
+        margin-bottom: 2px;
+        letter-spacing: 0.2px;
       }
       tbody td.time-col {
         display: flex;
         align-items: center;
         justify-content: space-between;
         width: 100%;
-        padding: 0 0 7px;
-        margin-bottom: 4px;
+        padding: 0 0 8px;
+        margin-bottom: 2px;
         border-bottom: 1px solid var(--border);
-        font-size: 0.92rem;
+        font-size: 0.94rem;
         color: var(--primary);
       }
       tbody td.time-col::before {
+        display: inline;
+        margin-bottom: 0;
         font-weight: 500;
         font-size: 0.76rem;
         color: var(--muted);
       }
-      tbody td.num { font-variant-numeric: tabular-nums; }
+      tbody td.num {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+      tbody td.num::before {
+        display: inline;
+        margin-bottom: 0;
+        flex: 0 0 auto;
+      }
+
+      .back-to-top {
+        width: 42px;
+        height: 42px;
+        font-size: 1.15rem;
+        right: calc(12px + env(safe-area-inset-right));
+        bottom: calc(16px + env(safe-area-inset-bottom));
+      }
     }
 
     [data-theme="dark"] {
@@ -684,7 +793,7 @@
       <table>
         <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
         <tbody>
-          <tr><td class="time-col">14:00–14:30</td><td>抵达深圳宝安国际机场 <a class="map-link amap-link" data-dname="深圳宝安国际机场" data-dlat="22.639444" data-dlon="113.810833" href="https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%AE%9D%E5%AE%89%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=440300&callnative=1" target="_blank" rel="noopener noreferrer">📍 高德导航</a></td><td>建议起飞前 3 小时到达</td><td>NH966 含餐；每人 2×23kg 托运</td><td>随身备齐 1/10 当晚过夜衣物（大箱将寄存羽田）</td></tr>
+          <tr><td class="time-col">14:00–14:30</td><td>抵达深圳宝安国际机场 <a class="map-link amap-link" data-dname="深圳宝安国际机场" data-dlat="22.639444" data-dlon="113.810833" href="https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%AE%9D%E5%AE%89%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=440300&callnative=1" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>建议起飞前 3 小时到达</td><td>NH966 含餐；每人 2×23kg 托运</td><td>随身备齐 1/10 当晚过夜衣物（大箱将寄存羽田）</td></tr>
           <tr><td class="time-col">17:25–22:20</td><td>飞往羽田机场 T2 (HND) <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Haneda+Airport+Terminal+2%2C+Tokyo&destination_place_id=ChIJU1q2SPRjGGARCVGfybuffMA" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>当地时间 JST（快 1 小时）</td><td>已出票</td><td>入境通关与取行李预留约 45–60 分钟</td></tr>
           <tr><td class="time-col">23:00–23:25</td><td><strong>羽田寄存大件行李</strong></td><td>T2 航站楼内步行</td><td>T2 人工寄存 19:30 已关；<strong>直接使用 T2 投币储物柜</strong>（S ¥400 / M ¥500 / L ¥600 / XL ¥1,000–¥1,500 / 24h）</td><td>若柜满可搭免费摆渡车至 T3 2F 抵达大厅 <strong>24 小时人工寄存</strong>（S ¥800 / M ¥1,000 / L ¥2,000）</td></tr>
           <tr><td class="time-col">23:25–00:10</td><td>前往东京大森住宿（Tmark City Hotel Tokyo Omori）办理入住 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Tmark+City+Hotel+Tokyo+Omori&destination_place_id=ChIJA3iADsxhGGARFjhsSg7gltA" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>京急线/单轨约 20–45 分钟（估算 ¥500–¥1,000/人）</td><td>深夜抵达</td><td>提前确认自助入住密码与末班车；夜宵可在周边便利店解决</td></tr>
@@ -930,7 +1039,7 @@
         <tbody>
           <tr><td class="time-col">06:45–07:20</td><td>起床简餐、退房</td><td>蒲田知乡酒店前台/自助退房</td><td>10:00 前退房</td><td>核查护照、退税单据、充电宝（<strong>严禁托运</strong>）</td></tr>
           <tr><td class="time-col">07:20–08:00</td><td>蒲田 → 羽田机场 T2 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Haneda+Airport+Terminal+2%2C+Tokyo&destination_place_id=ChIJU1q2SPRjGGARCVGfybuffMA" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>京急巴士或电车经京急蒲田站 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=%E4%BA%AC%E6%80%A5%E8%92%B2%E7%94%B0%E9%A7%85+%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener noreferrer">📍 导航</a> 换乘，约 25–35 分钟（¥300–¥500/人）</td><td>建议国际线起飞前 3 小时（08:00）抵达</td><td>预留托运、出境安检与免税店采购时间（机场早餐约 ¥800–¥1,500/人）</td></tr>
-          <tr><td class="time-col">11:00–15:30</td><td><strong>NH965</strong> 羽田 T2 → 深圳宝安国际机场 (SZX) <a class="map-link amap-link" data-dname="深圳宝安国际机场" data-dlat="22.639444" data-dlon="113.810833" href="https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%AE%9D%E5%AE%89%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=440300&callnative=1" target="_blank" rel="noopener noreferrer">📍 高德导航</a></td><td>当地时间 15:30 抵达（慢于日本 1 小时）</td><td>已出票（含餐，2×23kg 托运）</td><td>行程圆满结束 🎉</td></tr>
+          <tr><td class="time-col">11:00–15:30</td><td><strong>NH965</strong> 羽田 T2 → 深圳宝安国际机场 (SZX) <a class="map-link amap-link" data-dname="深圳宝安国际机场" data-dlat="22.639444" data-dlon="113.810833" href="https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%AE%9D%E5%AE%89%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=440300&callnative=1" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>当地时间 15:30 抵达（慢于日本 1 小时）</td><td>已出票（含餐，2×23kg 托运）</td><td>行程圆满结束 🎉</td></tr>
         </tbody>
       </table>
     </div>
@@ -1026,9 +1135,12 @@
   const THEME_KEY = 'jp_2027_theme_v1';
   const themeToggleBtn = document.getElementById('theme-toggle');
   function syncThemeBtn() {
-    if (!themeToggleBtn) return;
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    themeToggleBtn.textContent = isDark ? '☀️ 日间模式' : '🌙 夜间模式';
+    if (themeToggleBtn) {
+      themeToggleBtn.textContent = isDark ? '☀️ 日间模式' : '🌙 夜间模式';
+    }
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) meta.setAttribute('content', isDark ? '#07172b' : '#0f3460');
   }
   if (themeToggleBtn) {
     syncThemeBtn();
