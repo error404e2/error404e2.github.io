@@ -1849,15 +1849,19 @@ async function liveRefresh() {
 }
 
 
-/* ==================== JMA Official Weather Warnings ==================== */
-const JMA_WARN_CACHE_KEY = "hokkaido_jma_warnings_v1";
+/* ==================== JMA Official Weather Warnings (Reiwa 8 / r8 API) ==================== */
+const JMA_WARN_CACHE_KEY = "hokkaido_jma_warnings_v2";
 const JMA_WARN_CODES = {
-  "32": { zh: "暴风雪特别警报", ja: "暴風雪特別警報", level: "emergency", rank: 3 },
-  "33": { zh: "大雨特别警报", ja: "大雨特別警報", level: "emergency", rank: 3 },
-  "35": { zh: "暴风特别警报", ja: "暴風特別警報", level: "emergency", rank: 3 },
-  "36": { zh: "大雪特别警报", ja: "大雪特別警報", level: "emergency", rank: 3 },
-  "37": { zh: "波浪特别警报", ja: "波浪特別警報", level: "emergency", rank: 3 },
-  "38": { zh: "风暴潮特别警报", ja: "高潮特別警報", level: "emergency", rank: 3 },
+  "32": { zh: "暴风雪特别警报", ja: "暴風雪特別警報", level: "emergency", rank: 4 },
+  "33": { zh: "大雨特别警报", ja: "大雨特別警報", level: "emergency", rank: 4 },
+  "35": { zh: "暴风特别警报", ja: "暴風特別警報", level: "emergency", rank: 4 },
+  "36": { zh: "大雪特别警报", ja: "大雪特別警報", level: "emergency", rank: 4 },
+  "37": { zh: "波浪特别警报", ja: "波浪特別警報", level: "emergency", rank: 4 },
+  "38": { zh: "风暴潮特别警报", ja: "高潮特別警報", level: "emergency", rank: 4 },
+  "39": { zh: "地质灾害特别警报", ja: "土砂災害特別警報", level: "emergency", rank: 4 },
+  "43": { zh: "大雨危险警报", ja: "大雨危険警報", level: "warning", rank: 3 },
+  "48": { zh: "风暴潮危险警报", ja: "高潮危険警報", level: "warning", rank: 3 },
+  "49": { zh: "地质灾害危险警报", ja: "土砂災害危険警報", level: "warning", rank: 3 },
   "02": { zh: "暴风雪警报", ja: "暴風雪警報", level: "warning", rank: 2 },
   "03": { zh: "大雨警报", ja: "大雨警報", level: "warning", rank: 2 },
   "04": { zh: "洪水警报", ja: "洪水警報", level: "warning", rank: 2 },
@@ -1865,6 +1869,7 @@ const JMA_WARN_CODES = {
   "06": { zh: "大雪警报", ja: "大雪警報", level: "warning", rank: 2 },
   "07": { zh: "波浪警报", ja: "波浪警報", level: "warning", rank: 2 },
   "08": { zh: "风暴潮警报", ja: "高潮警報", level: "warning", rank: 2 },
+  "09": { zh: "地质灾害警报", ja: "土砂災害警報", level: "warning", rank: 2 },
   "10": { zh: "大雨注意报", ja: "大雨注意報", level: "advisory", rank: 1 },
   "12": { zh: "大雪注意报", ja: "大雪注意報", level: "advisory", rank: 1 },
   "13": { zh: "风雪注意报", ja: "風雪注意報", level: "advisory", rank: 1 },
@@ -1881,27 +1886,59 @@ const JMA_WARN_CODES = {
   "24": { zh: "霜冻注意报", ja: "霜注意報", level: "advisory", rank: 1 },
   "25": { zh: "结冰注意报", ja: "着氷注意報", level: "advisory", rank: 1 },
   "26": { zh: "积雪附着注意报", ja: "着雪注意報", level: "advisory", rank: 1 },
-  "27": { zh: "其他注意报", ja: "その他の注意報", level: "advisory", rank: 1 }
+  "27": { zh: "其他注意报", ja: "その他の注意報", level: "advisory", rank: 1 },
+  "29": { zh: "地质灾害注意报", ja: "土砂災害注意報", level: "advisory", rank: 1 }
 };
 
-function parseCityWarnings(officeJson, city) {
+function parseR8OfficeWarnings(bulletins, city) {
+  const list = Array.isArray(bulletins) ? bulletins : [];
   const active = [];
-  if (!officeJson || !Array.isArray(officeJson.areaTypes)) return active;
-  let matchedArea = null;
-  for (const at of officeJson.areaTypes) {
-    if (!at || !Array.isArray(at.areas)) continue;
-    const found = at.areas.find(a => a.code === city.jma_class20);
-    if (found) { matchedArea = found; break; }
+  const seenCode = new Set();
+  let latestActiveTime = "";
+  let latestAnyTime = "";
+  let publishingOffice = "";
+  const headlines = [];
+  const seenHl = new Set();
+
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const dt = item.reportDatetime || "";
+    if (dt && dt > latestAnyTime) latestAnyTime = dt;
+    if (!publishingOffice && item.publishingOffice) publishingOffice = item.publishingOffice;
+
+    const c20 = item.warning && Array.isArray(item.warning.class20Items)
+      ? item.warning.class20Items.find(a => a && a.areaCode === city.jma_class20)
+      : null;
+    if (!c20 || !Array.isArray(c20.kinds)) continue;
+
+    let bulletinHasActive = false;
+    for (const k of c20.kinds) {
+      if (!k || !k.code) continue;
+      if (k.status !== "発表" && k.status !== "継続") continue;
+      bulletinHasActive = true;
+      const codeStr = String(k.code);
+      if (seenCode.has(codeStr)) continue;
+      seenCode.add(codeStr);
+      const info = JMA_WARN_CODES[codeStr] || { zh: `预警(${codeStr})`, ja: `コード${codeStr}`, level: "advisory", rank: 1 };
+      active.push({ ...info, code: codeStr, status: k.status });
+    }
+    if (bulletinHasActive) {
+      if (dt && dt > latestActiveTime) latestActiveTime = dt;
+      const hl = (item.headlineText || "").trim();
+      if (hl && !seenHl.has(hl)) {
+        seenHl.add(hl);
+        headlines.push(hl);
+      }
+    }
   }
-  if (!matchedArea || !Array.isArray(matchedArea.warnings)) return active;
-  for (const w of matchedArea.warnings) {
-    if (!w || !w.code) continue;
-    if (w.status !== "発表" && w.status !== "継続") continue;
-    const info = JMA_WARN_CODES[String(w.code)] || { zh: `预警(${w.code})`, ja: `コード${w.code}`, level: "advisory", rank: 1 };
-    active.push({ ...info, code: String(w.code), status: w.status });
-  }
+
   active.sort((a, b) => b.rank - a.rank || a.code.localeCompare(b.code));
-  return active;
+  return {
+    reportDatetime: latestActiveTime || latestAnyTime,
+    publishingOffice,
+    headlineText: headlines.join(" "),
+    warnings: active
+  };
 }
 
 function fmtJmaTime(iso) {
@@ -2016,20 +2053,15 @@ async function loadJmaWarnings(forceLive = false) {
   if (meta) meta.textContent = "正在直连日本气象厅（JMA）拉取五城最新预警…";
 
   const settled = await Promise.allSettled(
-    CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/warning/data/warning/${c.jma_office}.json`, 10000))
+    CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/warning/data/r8/${c.jma_office}.json`, 10000))
   );
   const resultsMap = {};
   let anyOk = false;
   CITIES.forEach((city, idx) => {
     const r = settled[idx];
-    if (r && r.status === "fulfilled" && r.value) {
+    if (r && r.status === "fulfilled" && Array.isArray(r.value)) {
       anyOk = true;
-      resultsMap[city.id] = {
-        reportDatetime: r.value.reportDatetime || "",
-        publishingOffice: r.value.publishingOffice || "",
-        headlineText: r.value.headlineText || "",
-        warnings: parseCityWarnings(r.value, city)
-      };
+      resultsMap[city.id] = parseR8OfficeWarnings(r.value, city);
     } else {
       resultsMap[city.id] = { error: true };
     }
