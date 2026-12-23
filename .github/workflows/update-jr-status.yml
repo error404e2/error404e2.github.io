@@ -1,0 +1,63 @@
+name: Update JR Hokkaido Train Status
+
+on:
+  schedule:
+    # Run every 20 minutes to catch winter weather cancellations/delays quickly
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jr-hokkaido-status-update
+  cancel-in-progress: true
+
+jobs:
+  update-jr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch JR Hokkaido operation status
+        run: python3 hokkaido-weather/scripts/update_jr_status.py
+
+      - name: Commit updated jr_status.json if status changed or hourly heartbeat
+        run: |
+          python3 - << 'EOF'
+          import json, subprocess, sys
+          from datetime import datetime, timezone
+
+          new_path = "hokkaido-weather/data/jr_status.json"
+          new_data = json.load(open(new_path, encoding="utf-8"))
+          try:
+              old_raw = subprocess.check_output(["git", "show", f"HEAD:{new_path}"], stderr=subprocess.DEVNULL).decode("utf-8")
+              old_data = json.loads(old_raw)
+          except Exception:
+              old_data = None
+
+          changed = (
+              old_data is None
+              or old_data.get("today") != new_data.get("today")
+              or old_data.get("tomorrow") != new_data.get("tomorrow")
+          )
+          is_hourly = [invalid URL](timezone.utc).minute < 20
+          is_manual = "${{ github.event_name }}" == "workflow_dispatch"
+          if not (changed or is_hourly or is_manual):
+              print("No status change and not hourly heartbeat; skipping commit.")
+              sys.exit(0)
+          print(f"Proceeding to commit (changed={changed}, is_hourly={is_hourly}, is_manual={is_manual}).")
+          subprocess.check_call(["git", "config", "[invalid URL]", "github-actions[bot]"])
+          subprocess.check_call(["git", "config", "[invalid URL]", "41898282+github-actions[bot]@users.noreply.github.com"])
+          subprocess.check_call(["git", "add", new_path])
+          diff = [invalid URL](["git", "diff", "--cached", "--quiet"])
+          if diff.returncode != 0:
+              subprocess.check_call(["git", "commit", "-m", "chore(jr-status): update JR Hokkaido operation status"])
+              subprocess.check_call(["git", "push"])
+          EOF
