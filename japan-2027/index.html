@@ -268,6 +268,30 @@
       color: #fdba74;
       border-color: rgba(253, 186, 116, 0.3);
     }
+    .day-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+    .day-status-badge.is-today {
+      background: var(--primary);
+      color: #fff;
+    }
+    .day-status-badge.is-past {
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: transparent;
+      font-weight: 500;
+    }
+    .card.is-today {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(15, 76, 129, 0.15), var(--shadow);
+    }
     tr.sunset-row td {
       padding: 9px 6px;
       background: transparent !important;
@@ -920,7 +944,7 @@
   </section>
 
   <!-- Day 1 -->
-  <section id="day1" class="card">
+  <section id="day1" class="card" data-date="2027-01-10">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 1</span> 深圳飞抵东京 · 羽田寄存行李入住</h2>
       <span class="date-sub">2027 年 1 月 10 日（周日）<span class="sunset-badge">🌅 深圳 17:57 · 东京 16:46</span></span>
@@ -940,7 +964,7 @@
   </section>
 
   <!-- Day 2 -->
-  <section id="day2" class="card">
+  <section id="day2" class="card" data-date="2027-01-11">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 2</span> 江之岛轻装一日游 → 飞抵函馆</h2>
       <span class="date-sub">2027 年 1 月 11 日（周一・成人の日）<span class="sunset-badge">🌅 江之岛 16:49 · 函馆 16:26</span></span>
@@ -963,7 +987,7 @@
   </section>
 
   <!-- Day 3 -->
-  <section id="day3" class="card">
+  <section id="day3" class="card" data-date="2027-01-12">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 3</span> 函馆全天（换套票 · 朝市 · 五稜郭 · 元町 · 夜景）</h2>
       <span class="date-sub">2027 年 1 月 12 日（周二）<span class="sunset-badge">🌅 函馆 16:27</span></span>
@@ -988,7 +1012,7 @@
   </section>
 
   <!-- Day 4 -->
-  <section id="day4" class="card">
+  <section id="day4" class="card" data-date="2027-01-13">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 4</span> 启用 JR 7 日券 · 函馆 → 登别地狱谷 → 竹浦入住</h2>
       <span class="date-sub">2027 年 1 月 13 日（周三）· JR 7 日券 Day 1<span class="sunset-badge">🌅 登别 16:25 · 竹浦 16:24</span></span>
@@ -1010,7 +1034,7 @@
   </section>
 
   <!-- Day 5 -->
-  <section id="day5" class="card">
+  <section id="day5" class="card" data-date="2027-01-14">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 5</span> 竹浦出发 → 札幌市区初探 · 冬季灯饰</h2>
       <span class="date-sub">2027 年 1 月 14 日（周四）· JR 7 日券 Day 2<span class="sunset-badge">🌅 札幌 16:23</span></span>
@@ -1033,7 +1057,7 @@
   </section>
 
   <!-- Day 6 -->
-  <section id="day6" class="card">
+  <section id="day6" class="card" data-date="2027-01-15">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 6</span> 小樽运河与音乐盒堂一日往返</h2>
       <span class="date-sub">2027 年 1 月 15 日（周五）· JR 7 日券 Day 3<span class="sunset-badge">🌅 小樽 16:25</span></span>
@@ -1055,7 +1079,7 @@
   </section>
 
   <!-- Day 7 -->
-  <section id="day7" class="card">
+  <section id="day7" class="card" data-date="2027-01-16">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 7</span> 札幌深度（北海道神宫 · 白色恋人 · 札幌啤酒博物馆）</h2>
       <span class="date-sub">2027 年 1 月 16 日（周六）· JR 7 日券 Day 4<span class="sunset-badge">🌅 札幌 16:26</span></span>
@@ -1077,7 +1101,7 @@
   </section>
 
   <!-- Day 8 -->
-  <section id="day8" class="card">
+  <section id="day8" class="card" data-date="2027-01-17">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 8</span> 日本最北铁路纵贯 · 札幌 → 稚内（防波堤 & 野寒布岬）</h2>
       <span class="date-sub">2027 年 1 月 17 日（周日）· JR 7 日券 Day 5<span class="sunset-badge">🌅 稚内（野寒布岬）16:18</span></span>
@@ -1100,7 +1124,7 @@
   </section>
 
   <!-- Day 9 -->
-  <section id="day9" class="card">
+  <section id="day9" class="card" data-date="2027-01-18">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 9</span> 日本最北端宗谷岬 → JR 南下旭川</h2>
       <span class="date-sub">2027 年 1 月 18 日（周一）· JR 7 日券 Day 6<span class="sunset-badge">🌅 宗谷岬 16:18 · 旭川 16:22</span></span>
@@ -1122,7 +1146,7 @@
   </section>
 
   <!-- Day 10 -->
-  <section id="day10" class="card">
+  <section id="day10" class="card" data-date="2027-01-19">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 10</span> 旭川市人文 + 美瑛白金青池冬季点灯 <span class="tag tag-blue">已更新 · 不去动物园</span></h2>
       <span class="date-sub">2027 年 1 月 19 日（周二）· JR 7 日券最后一天<span class="sunset-badge">🌅 旭川 / 美瑛青池 16:23</span></span>
@@ -1150,7 +1174,7 @@
   </section>
 
   <!-- Day 11 -->
-  <section id="day11" class="card">
+  <section id="day11" class="card" data-date="2027-01-20">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 11</span> 飞回东京 · 蒲田寄存 · 机动自由行（拟逛秋叶原） <span class="tag tag-blue">已更新 · 弹性安排</span></h2>
       <span class="date-sub">2027 年 1 月 20 日（周三）<span class="sunset-badge">🌅 东京 16:55</span></span>
@@ -1175,7 +1199,7 @@
   </section>
 
   <!-- Day 12 -->
-  <section id="day12" class="card">
+  <section id="day12" class="card" data-date="2027-01-21">
     <div class="card-header">
       <h2 class="card-title"><span class="day-badge">DAY 12</span> 羽田直飞返回深圳</h2>
       <span class="date-sub">2027 年 1 月 21 日（周四）<span class="sunset-badge">🌅 东京 16:57 · 深圳 18:04</span></span>
@@ -1529,13 +1553,56 @@
     fetchRate();
   })();
 
-  // 7) Collapsible cards with localStorage persistence + nav-pill auto-expand + toggle-all button
+  // 7) Collapsible cards with JST date auto-collapse for past days + localStorage persistence + nav-pill auto-expand
   (function initCollapsibleCards() {
     const COLLAPSE_KEY = 'jp_2027_collapsed_v1';
+    const AUTO_DATE_KEY = 'jp_2027_auto_date_v1';
+    const TRIP_START = '2027-01-10';
+    const TRIP_END = '2027-01-21';
     const cards = Array.from(document.querySelectorAll('main .card'));
     const toggleAllBtn = document.getElementById('toggle-all-cards');
+
+    // Get current date in Japan Standard Time (Asia/Tokyo); supports ?date=YYYY-MM-DD for preview/testing
+    let previewDate = null;
+    try {
+      const p = new URLSearchParams(window.location.search).get('date');
+      if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) previewDate = p;
+    } catch (e) {}
+
+    function getTodayJst() {
+      if (previewDate) return previewDate;
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+    }
+
+    const todayStr = getTodayJst();
+    const isDuringTrip = todayStr >= TRIP_START && todayStr <= TRIP_END;
+
     let state = {};
-    try { state = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}'); } catch (e) {}
+    let lastAutoDate = '';
+    try {
+      state = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}');
+      lastAutoDate = localStorage.getItem(AUTO_DATE_KEY) || '';
+    } catch (e) {}
+
+    const saveState = () => {
+      if (previewDate) return; // Don't overwrite saved state during ?date= preview
+      try {
+        localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state));
+        localStorage.setItem(AUTO_DATE_KEY, todayStr);
+      } catch (e) {}
+    };
+
+    const isNewDay = isDuringTrip && (Boolean(previewDate) || lastAutoDate !== todayStr);
 
     // Wrap everything after .card-header inside .card-body for clean hiding
     cards.forEach((card) => {
@@ -1554,12 +1621,30 @@
       header.setAttribute('role', 'button');
       header.setAttribute('tabindex', '0');
 
+      const cardDate = card.getAttribute('data-date');
+      const isPastDay = Boolean(isDuringTrip && cardDate && cardDate < todayStr);
+      const isToday = Boolean(isDuringTrip && cardDate && cardDate === todayStr);
+
+      // Add subtle status badge ("今日" / "已结束") during trip window
+      if (isToday || isPastDay) {
+        const dateSub = header.querySelector('.date-sub');
+        const badge = document.createElement('span');
+        badge.className = 'day-status-badge ' + (isToday ? 'is-today' : 'is-past');
+        badge.textContent = isToday ? '今日行程' : '已结束';
+        if (dateSub) {
+          dateSub.prepend(badge);
+        } else {
+          header.appendChild(badge);
+        }
+        if (isToday) card.classList.add('is-today');
+      }
+
       const setCollapsed = (isCollapsed, save = true) => {
         card.classList.toggle('collapsed', isCollapsed);
         header.setAttribute('aria-expanded', String(!isCollapsed));
         if (save && card.id) {
           state[card.id] = isCollapsed;
-          try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+          saveState();
         }
         syncToggleAllBtn();
       };
@@ -1576,13 +1661,30 @@
         }
       });
 
-      if (card.id && state[card.id]) {
+      // Determine initial collapsed state:
+      // On a new day during the trip (or ?date= preview), auto-collapse all past days and ensure today is expanded
+      let initialCollapsed = Boolean(card.id && state[card.id]);
+      if (isNewDay && cardDate) {
+        if (isPastDay) {
+          initialCollapsed = true;
+          if (card.id) state[card.id] = true;
+        } else if (isToday) {
+          initialCollapsed = false;
+          if (card.id) state[card.id] = false;
+        }
+      }
+
+      if (initialCollapsed) {
         card.classList.add('collapsed');
         header.setAttribute('aria-expanded', 'false');
       } else {
         header.setAttribute('aria-expanded', 'true');
       }
     });
+
+    if (isNewDay) {
+      saveState();
+    }
 
     function syncToggleAllBtn() {
       if (!toggleAllBtn) return;
@@ -1599,7 +1701,7 @@
           if (header) header.setAttribute('aria-expanded', String(!shouldCollapse));
           if (card.id) state[card.id] = shouldCollapse;
         });
-        try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+        saveState();
         syncToggleAllBtn();
         updateScrollSpy();
       });
@@ -1615,7 +1717,7 @@
           const header = target.querySelector(':scope > .card-header');
           if (header) header.setAttribute('aria-expanded', 'true');
           state[id] = false;
-          try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+          saveState();
           syncToggleAllBtn();
         }
       });
