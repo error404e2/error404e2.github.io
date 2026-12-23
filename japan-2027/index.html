@@ -1589,10 +1589,12 @@
 
     let state = {};
     let lastAutoDate = '';
-    try {
-      state = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}');
-      lastAutoDate = localStorage.getItem(AUTO_DATE_KEY) || '';
-    } catch (e) {}
+    if (!previewDate) {
+      try {
+        state = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}');
+        lastAutoDate = localStorage.getItem(AUTO_DATE_KEY) || '';
+      } catch (e) {}
+    }
 
     const saveState = () => {
       if (previewDate) return; // Don't overwrite saved state during ?date= preview
