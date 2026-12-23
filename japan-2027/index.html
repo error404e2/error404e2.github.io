@@ -268,6 +268,23 @@
     }
     .tag-blue { background: #e0f2fe; color: #0369a1; }
     .tag-amber { background: #fef3c7; color: #92400e; }
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      margin-left: 5px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      text-decoration: none;
+      white-space: nowrap;
+      vertical-align: middle;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .map-link:hover { background: var(--primary); color: #fff; }
 
     .grid-2 {
       display: grid;
@@ -523,14 +540,14 @@
     <h3 style="margin: 18px 0 8px; font-size: 0.98rem; color: var(--primary);">住宿与核心通票</h3>
     <div class="grid-2">
       <div class="mini-card">
-        <h4>🏨 住宿安排（11 晚）</h4>
-        <div>• <strong>1/10–1/11（1晚）</strong>：东京民宿（Airbnb）</div>
-        <div>• <strong>1/11–1/13（2晚）</strong>：函馆酒店（去哪儿）</div>
-        <div>• <strong>1/13–1/14（1晚）</strong>：登别 / 竹浦民宿（Airbnb）</div>
-        <div>• <strong>1/14–1/17（3晚）</strong>：札幌民宿（Airbnb）</div>
-        <div>• <strong>1/17–1/18（1晚）</strong>：稚内酒店（美团）</div>
-        <div>• <strong>1/18–1/20（2晚）</strong>：旭川 Hotel Crescent Asahikawa（三人间禁烟；1/16 00:00 前免费取消）</div>
-        <div>• <strong>1/20–1/21（1晚）</strong>：东京 蒲田知乡酒店 / Chisun Hotel Kamata（高级三人房禁烟；1/19 23:59 前免费取消，需线上预登记）</div>
+        <h4>🏨 住宿安排（11 晚 · 点击直达谷歌地图导航）</h4>
+        <div>• <strong>1/10–1/11（1晚）</strong>：东京 Tmark City Hotel Tokyo Omori（大森）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Tmark+City+Hotel+Tokyo+Omori&destination_place_id=ChIJA3iADsxhGGARFjhsSg7gltA" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
+        <div>• <strong>1/11–1/13（2晚）</strong>：函馆 HOTEL MYSTAYS Hakodate Station（函馆站旁）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=HOTEL+MYSTAYS+Hakodate+Station&destination_place_id=ChIJ05Rbqfjznl8R7Ajor9wBueE" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
+        <div>• <strong>1/13–1/14（1晚）</strong>：登别 / 竹浦民宿（白老町竹浦 198-332）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=198-332+Takeura%2C+Shiraoi%2C+Hokkaido&destination_place_id=ChIJw09wsYxldV8R1hm22p19g7U" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
+        <div>• <strong>1/14–1/17（3晚）</strong>：札幌民宿 カサオリエンタル（中央区南5条西12丁目）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Casa+Oriental+Sapporo&destination_place_id=ChIJX_Aw440pC18RoZE21XkY6iA" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
+        <div>• <strong>1/17–1/18（1晚）</strong>：稚内斯菲尔酒店 / Surfeel Hotel Wakkanai（开运 1-2-2，距稚内站步行约 3 分钟）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Surfeel+Hotel+Wakkanai&destination_place_id=ChIJC4FObLw8EF8Rl-gXt2cvVM4" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
+        <div>• <strong>1/18–1/20（2晚）</strong>：旭川 Hotel Crescent Asahikawa（三人间禁烟；1/16 00:00 前免费取消）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Hotel+Crescent+Asahikawa&destination_place_id=ChIJN9CBZg3mDF8RTtiM020WhcU" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
+        <div>• <strong>1/20–1/21（1晚）</strong>：东京 蒲田知乡酒店 / Chisun Hotel Kamata（西蒲田 8-20-11；1/19 23:59 前免费取消，需线上预登记）<a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Chisun+Hotel+Kamata&destination_place_id=ChIJ89HaNCiGil8RxAiy3VJVz3Q" target="_blank" rel="noopener noreferrer">📍 导航</a></div>
       </div>
       <div class="mini-card">
         <h4>🎫 核心通票与节点</h4>
@@ -553,7 +570,7 @@
           <tr><td class="time-col">14:00–14:30</td><td>抵达深圳宝安国际机场</td><td>建议起飞前 3 小时到达</td><td>NH966 含餐；每人 2×23kg 托运</td><td>随身备齐 1/10 当晚过夜衣物（大箱将寄存羽田）</td></tr>
           <tr><td class="time-col">17:25–22:20</td><td>飞往羽田机场 T2 (HND)</td><td>当地时间 JST（快 1 小时）</td><td>已出票</td><td>入境通关与取行李预留约 45–60 分钟</td></tr>
           <tr><td class="time-col">23:00–23:25</td><td><strong>羽田寄存大件行李</strong></td><td>T2 航站楼内步行</td><td>T2 人工寄存 19:30 已关；<strong>直接使用 T2 投币储物柜</strong>（S ¥400 / M ¥500 / L ¥600 / XL ¥1,000–¥1,500 / 24h）</td><td>若柜满可搭免费摆渡车至 T3 2F 抵达大厅 <strong>24 小时人工寄存</strong>（S ¥800 / M ¥1,000 / L ¥2,000）</td></tr>
-          <tr><td class="time-col">23:25–00:10</td><td>前往东京民宿办理入住</td><td>京急线/单轨约 20–45 分钟（估算 ¥500–¥1,000/人）</td><td>深夜抵达</td><td>提前确认自助入住密码与末班车；夜宵可在周边便利店解决</td></tr>
+          <tr><td class="time-col">23:25–00:10</td><td>前往东京大森住宿（Tmark City Hotel Tokyo Omori）办理入住 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Tmark+City+Hotel+Tokyo+Omori&destination_place_id=ChIJA3iADsxhGGARFjhsSg7gltA" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>京急线/单轨约 20–45 分钟（估算 ¥500–¥1,000/人）</td><td>深夜抵达</td><td>提前确认自助入住密码与末班车；夜宵可在周边便利店解决</td></tr>
         </tbody>
       </table>
     </div>
@@ -575,7 +592,7 @@
           <tr><td class="time-col">13:15–14:30</td><td>岩屋海蚀洞（可选）+ 自由咖啡休整</td><td>步行往返约 25 分钟</td><td>岩屋冬季约 09:00–17:00（单买 ¥500/人）</td><td>洞内潮湿且折返台阶多，若风大改为岛上自由活动</td></tr>
           <tr><td class="time-col">14:45–16:40</td><td>返羽田 T2 <strong>提取寄存行李</strong> + 值机托运</td><td>约 80–95 分钟（估算 ¥1,000–¥1,500/人）</td><td>国内线建议 16:55 前到 T2</td><td><strong>务必 14:45 前离开江之岛</strong>；NH559 无餐，候机可买便当</td></tr>
           <tr><td class="time-col">18:25–19:45</td><td>羽田 T2 飞往函馆机场 (HKD)</td><td>航程 1 小时 20 分钟</td><td>NH559 已出票（无餐）</td><td>函馆夜间约 -5°C，出舱前穿好羽绒与防滑靴</td></tr>
-          <tr><td class="time-col">20:05–21:00</td><td>机场巴士至函馆站方向 → 入住 & 晚餐</td><td>20:20 机场发 → 20:40 抵函馆站（<strong>¥700/人</strong>）</td><td>站前盐拉面 / 幸运小丑汉堡站前店（08:00–22:00，约 ¥1,000–¥1,800/人）</td><td>观光案内所 18:00 已关，函馆套票留待明早兑换</td></tr>
+          <tr><td class="time-col">20:05–21:00</td><td>机场巴士至函馆站 → 入住 HOTEL MYSTAYS 函馆站 & 晚餐 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=HOTEL+MYSTAYS+Hakodate+Station&destination_place_id=ChIJ05Rbqfjznl8R7Ajor9wBueE" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>20:20 机场发 → 20:40 抵函馆站（<strong>¥700/人</strong>）</td><td>站前盐拉面 / 幸运小丑汉堡站前店（08:00–22:00，约 ¥1,000–¥1,800/人）</td><td>观光案内所 18:00 已关，函馆套票留待明早兑换</td></tr>
         </tbody>
       </table>
     </div>
@@ -620,7 +637,7 @@
           <tr><td class="time-col">11:30–13:15</td><td>登别站存箱 → 温泉街<strong>午餐</strong></td><td>道南巴士 15–27 分钟（约 ¥350–¥400，JR 券不含）</td><td>午餐约 ¥1,200–¥2,000/人</td><td>提前看好登别温泉回登别站的巴士时刻</td></tr>
           <tr><td class="time-col">13:15–15:30</td><td>登别地狱谷火山地貌徒步</td><td>温泉街步行约 10 分钟</td><td>全天 24 小时免费开放</td><td>冬季栈道易结冰，日落约 16:20 后极暗，建议 <strong>15:30 前</strong>完成核心步道；1 月无鬼花火</td></tr>
           <tr><td class="time-col">15:30–16:45</td><td>自由缓冲：温泉街小店 / 日归温泉泡汤</td><td>温泉街内步行</td><td>日归温泉约 ¥1,000–¥2,000/人</td><td>16:45 左右搭巴士返登别站取箱</td></tr>
-          <tr><td class="time-col">17:00–18:15</td><td>登别站取箱 → 前往竹浦民宿入住</td><td>JR 室兰本线普通车（7 日券含）约 10–15 分钟</td><td>晚餐约 ¥1,000–¥2,500/人</td><td><strong>提醒</strong>：竹浦一带夜间餐饮极少，顺手在登别站或便利店备好晚餐与次日早餐</td></tr>
+          <tr><td class="time-col">17:00–18:15</td><td>登别站取箱 → 前往竹浦民宿（198-332 Takeura）入住 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=198-332+Takeura%2C+Shiraoi%2C+Hokkaido&destination_place_id=ChIJw09wsYxldV8R1hm22p19g7U" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>JR 室兰本线普通车（7 日券含）约 10–15 分钟</td><td>晚餐约 ¥1,000–¥2,500/人</td><td><strong>提醒</strong>：竹浦一带夜间餐饮极少，顺手在登别站或便利店备好晚餐与次日早餐</td></tr>
         </tbody>
       </table>
     </div>
@@ -638,7 +655,7 @@
         <tbody>
           <tr><td class="time-col">08:33–11:30</td><td>从<strong>竹浦</strong>出发 → <strong>南千岁站</strong>换乘（两套车次方案）</td><td><strong>方案 A（推荐·冬季零风险）</strong>：08:33 竹浦 → 09:18 苫小牧，转 09:38 千岁线普通车 → 约 10:00 抵南千岁<br><strong>方案 B（晚起·紧衔接）</strong>：10:33 竹浦 → 11:05 苫小牧，转 11:14 千岁线普通车 → 约 11:36 抵南千岁</td><td>JR 7 日券全含；<strong>竹浦 9 点档无车</strong>；方案 B 苫小牧换乘 9 分钟、南千岁仅约 6 分钟，雪天易延误</td><td>选方案 A 多出约 1.5 小时，可刷 JR 券坐 1 站（3 分钟）去<strong>新千岁机场</strong>逛拉面道场/伴手礼，11:25 折返南千岁登车</td></tr>
           <tr><td class="time-col">11:42–12:22</td><td><strong>快速 Airport 63</strong> 南千岁 → 札幌</td><td>40 分钟直达（JR-EAST 用 JR Pass 预约，¥0）</td><td><strong>已订指定席（大人 3 人）</strong>：4号车 <strong>10D / 11C / 11D</strong></td><td>持已领实体票进站，无需绑定 IC 卡</td></tr>
-          <tr><td class="time-col">12:22–13:30</td><td>抵札幌站放行李 + <strong>午餐</strong>（地下街 / 拉面共和国 / 汤咖喱）</td><td>站内/民宿步行</td><td>约 ¥1,500–¥2,200/人</td><td>先放行李至民宿或站内储物柜，饭后暖身展开市内漫步</td></tr>
+          <tr><td class="time-col">12:22–13:30</td><td>抵札幌站放行李（民宿 カサオリエンタル <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Casa+Oriental+Sapporo&destination_place_id=ChIJX_Aw440pC18RoZE21XkY6iA" target="_blank" rel="noopener noreferrer">📍 导航</a> 或站内柜）+ <strong>午餐</strong></td><td>站内/民宿步行</td><td>约 ¥1,500–¥2,200/人</td><td>先放行李至民宿或站内储物柜，饭后暖身展开市内漫步</td></tr>
           <tr><td class="time-col">13:45–14:45</td><td>札幌市时计台（可选入内）</td><td>札幌站南口步行约 10 分钟</td><td>08:45–17:10；推荐买<strong>电视塔+时计台联票 ¥1,300/人</strong>（省 ¥250）</td><td>约 30–45 分钟逛完</td></tr>
           <tr><td class="time-col">15:00–16:00</td><td>自由活动 / 地下步行空间躲雪取暖</td><td>步行 5–10 分钟</td><td>自由安排</td><td>札幌站—大通—薄野地下通道全程贯通</td></tr>
           <tr><td class="time-col">16:15–17:45</td><td>札幌电视塔日落城景 + 冬季灯饰步行</td><td>步行 5 分钟</td><td>09:00–22:00（末次入场 21:50）；单票 ¥1,200（已含联票）</td><td>大通会场 12/25 已结束，顺着<strong>站前通（至 2/11）</strong>与<strong>南一条通/北三条广场（至 3/14）</strong>赏灯</td></tr>
@@ -702,10 +719,10 @@
         <tbody>
           <tr><td class="time-col">06:45–07:15</td><td>退房抵札幌站 · 补买火车便当与热饮</td><td>地铁/步行抵札幌站</td><td>持已领实体票进站候车</td><td>提前核查 JR 宗谷线当日运行状态</td></tr>
           <tr><td class="time-col">07:30–12:42</td><td><strong>特急 Soya（宗谷号）</strong> 札幌 → 稚内</td><td><strong>5 小时 12 分钟</strong>直达（JR-EAST 用 JR Pass 预约，¥0）</td><td><strong>已订指定席（大人 3 人）</strong>：3号车 <strong>8D / 9C / 9D</strong></td><td><strong>暴雪预警</strong>：若宗谷线停运，改搭高速巴士或直接南下旭川；<em>天气备选</em>：若 1/17 下午晴朗且预报 1/18 暴雪，可于 12:42 抵站存箱后改搭 <strong>13:30</strong> 巴士先去宗谷岬（15:20 返程，16:18 回站）</td></tr>
-          <tr><td class="time-col">12:55–13:45</td><td>稚内站放行李 / 简餐补给</td><td>站前步行 5 分钟</td><td>站内或港口简餐约 ¥1,200–¥2,000/人</td><td>海风极冷，戴好防风面罩/围巾</td></tr>
-          <tr><td class="time-col">14:00–14:40</td><td>稚内港北防波堤穹顶</td><td>稚内站步行约 5 分钟</td><td>全天 24 小时免费开放</td><td>古罗马廊柱配冬季冰柱积雪，风大拍完快撤</td></tr>
+          <tr><td class="time-col">12:55–13:45</td><td><strong>稚内斯菲尔酒店（Surfeel Hotel Wakkanai）</strong>寄存行李 + 简餐补给 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Surfeel+Hotel+Wakkanai&destination_place_id=ChIJC4FObLw8EF8Rl-gXt2cvVM4" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>稚内站步行约 <strong>3 分钟</strong>（北海道稚内市开运 1-2-2）</td><td>站内或港口简餐约 ¥1,200–¥2,000/人</td><td>酒店紧邻北防波堤穹顶，海风极冷戴好防风面罩/围巾</td></tr>
+          <tr><td class="time-col">14:00–14:40</td><td>稚内港北防波堤穹顶</td><td>斯菲尔酒店旁步行即达</td><td>全天 24 小时免费开放</td><td>古罗马廊柱配冬季冰柱积雪，风大拍完快撤</td></tr>
           <tr><td class="time-col">14:55–16:35</td><td>野寒布岬眺望礼文/利尻岛与夕阳</td><td>站前宗谷巴士约 15 分钟 + 步行 5 分钟（单程约 ¥250–¥350）</td><td>岬角免费；<strong>野寒布岬水族馆 12/1–1/31 闭馆</strong></td><td>日落约 <strong>16:15–16:25</strong>，风雪过大可提前搭巴士返站</td></tr>
-          <tr><td class="time-col">17:00–18:00</td><td>入住稚内酒店 · 暖身休整</td><td>巴士返稚内站周边</td><td>自由休整</td><td>确认次日天气与宗谷岬巴士运行情况</td></tr>
+          <tr><td class="time-col">17:00–18:00</td><td>入住<strong>稚内斯菲尔酒店（Surfeel Hotel Wakkanai）</strong>· 暖身休整</td><td>巴士返稚内站后步行约 3 分钟</td><td>自由休整</td><td>确认次日天气与宗谷岬巴士运行情况</td></tr>
           <tr><td class="time-col">18:15–20:00</td><td><strong>晚餐</strong>：稚内当地海鲜 / 帆立贝拉面 / 居酒屋</td><td>站前及中央商店街步行</td><td>约 ¥2,000–¥3,800/人</td><td>稚内餐饮打烊早，建议 <strong>19:00 前</strong>入座</td></tr>
         </tbody>
       </table>
@@ -722,11 +739,11 @@
       <table>
         <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
         <tbody>
-          <tr><td class="time-col">08:15–09:15</td><td>早餐、退房并寄存行李（稚内站或步行 5 分钟内酒店）</td><td>步行 5 分钟</td><td>09:20 前抵达稚内站前 <strong>1 号站台</strong></td><td><strong>备好现金</strong>（宗谷巴士不支持 Suica/Kitaca），确认取箱动线</td></tr>
+          <tr><td class="time-col">08:15–09:15</td><td>早餐、斯菲尔酒店退房并寄存行李（前台或稚内站，步行 3 分钟）</td><td>步行 5 分钟</td><td>09:20 前抵达稚内站前 <strong>1 号站台</strong></td><td><strong>备好现金</strong>（宗谷巴士不支持 Suica/Kitaca），确认取箱动线</td></tr>
           <tr><td class="time-col">09:30–12:00</td><td>往返宗谷岬（日本最北端纪念碑）</td><td>天北宗谷岬线（1 号站台）：<strong>09:30 发 → 10:20 抵</strong>（停留约 44 分钟）→ <strong>11:04 返程 → 约 12:00 返抵稚内站前</strong></td><td>全天 24 小时免费；巴士仅收现金（单程约 ¥800–¥1,400）</td><td>冬季班次固定且精准衔接 13:01 列车；若遇暴雪停运则改逛站旁副港市场</td></tr>
           <tr><td class="time-col">12:00–12:45</td><td><strong>午餐</strong>：稚内站内简餐 / 买便当 + 取回寄存行李</td><td>步行 3–5 分钟</td><td>约 ¥1,000–¥1,800/人</td><td>12:45 持已领实体票进站候车</td></tr>
           <tr><td class="time-col">13:01–16:45</td><td><strong>特急 Sarobetsu 4（佐吕别 4 号）</strong> 稚内 → 旭川</td><td><strong>3 小时 44 分钟</strong>直达（JR-EAST 用 JR Pass 预约，¥0）</td><td><strong>已订指定席（大人 3 人）</strong>：2号车 <strong>7D / 8C / 8D</strong></td><td>乘车前需领取实体票，无需绑定 IC 卡；穿越宗谷雪原抵达旭川（运行以当日 JR 北海道公告为准）</td></tr>
-          <tr><td class="time-col">17:00–18:00</td><td>入住 Hotel Crescent Asahikawa</td><td>旭川站步行约 8–10 分钟（雪厚可 3 人打车起步价）</td><td>已确认（15:00 后入住）</td><td>放箱暖身休整 1 小时</td></tr>
+          <tr><td class="time-col">17:00–18:00</td><td>入住 Hotel Crescent Asahikawa <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Hotel+Crescent+Asahikawa&destination_place_id=ChIJN9CBZg3mDF8RTtiM020WhcU" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>旭川站步行约 8–10 分钟（雪厚可 3 人打车起步价）</td><td>已确认（15:00 后入住）</td><td>放箱暖身休整 1 小时</td></tr>
           <tr><td class="time-col">18:30–20:30</td><td><strong>晚餐</strong>：旭川站前 / 绿桥通・さんろく街</td><td>酒店步行 5–10 分钟</td><td>旭川酱油拉面/新子烧/成吉思汗约 ¥2,000–¥4,000/人</td><td>夜间低温可达 -13°C，注意保暖防滑</td></tr>
         </tbody>
       </table>
@@ -775,7 +792,7 @@
         <tbody>
           <tr><td class="time-col">06:40–07:50</td><td>退房 → 旭川站 9 号站台机场巴士 → 旭川机场</td><td><strong>07:06 → 07:50</strong>（<strong>¥1,000/人</strong>，不收 Suica 备现金）</td><td>衔接 09:25 航班</td><td>大雪备选打车约 ¥5,600–¥7,200/车；早餐可在机场简餐</td></tr>
           <tr><td class="time-col">09:25–11:10</td><td>旭川机场 → 羽田机场 T2（NH4782 / HD082）</td><td>航程 1 小时 45 分钟</td><td>已出票（无餐，2×23kg 托运）</td><td>取箱后直奔蒲田酒店寄存</td></tr>
-          <tr><td class="time-col">11:45–12:30</td><td>蒲田知乡酒店（Chisun Hotel Kamata）寄存行李</td><td>羽田 T2 → 蒲田约 20–30 分钟（¥300–¥500/人）</td><td>入住 15:00–00:00；退房 10:00 前</td><td>请确认已完成邮件要求的<strong>线上预登记</strong></td></tr>
+          <tr><td class="time-col">11:45–12:30</td><td>蒲田知乡酒店（Chisun Hotel Kamata）寄存行李 <a class="map-link" href="https://www.google.com/maps/dir/?api=1&destination=Chisun+Hotel+Kamata&destination_place_id=ChIJ89HaNCiGil8RxAiy3VJVz3Q" target="_blank" rel="noopener noreferrer">📍 导航</a></td><td>羽田 T2 → 蒲田约 20–30 分钟（¥300–¥500/人）</td><td>入住 15:00–00:00；退房 10:00 前</td><td>请确认已完成邮件要求的<strong>线上预登记</strong></td></tr>
           <tr><td class="time-col">12:30–13:30</td><td><strong>午餐</strong>：蒲田站周边</td><td>步行 5–10 分钟</td><td>炸猪排 / 羽根饺子 / 拉面约 ¥1,200–¥2,000/人</td><td>饭后视体力决定下午逛街方向</td></tr>
           <tr><td class="time-col">13:30–18:30</td><td><strong>【机动自由行】主力推荐：秋叶原自由逛</strong></td><td><strong>JR 京滨东北线直达</strong>（蒲田→秋叶原约 24–27 分钟，IC ¥341 / 纸票 ¥350）</td><td>周三常规营业：<br>• <strong>Yostar Official Shop JR 秋叶原站店</strong>：11:00–21:00（饮品区 12:00–20:00）<br>• <strong>秋叶原无线电会馆</strong>：10:00–20:00（4F AmiAmi 11:00–20:00）<br>• <strong>寿屋秋叶原馆</strong>：12:00–20:00<br>• <strong>Yodobashi Akiba</strong>：09:30–22:00</td><td>• 2026/11/1 起日本免税改为先付含税全款后退税，<strong>大额采购务必随身带护照</strong><br>• 备选：同线多坐 2 站逛上野阿美横丁，或东京站一番街 / 银座</td></tr>
           <tr><td class="time-col">18:30–20:30</td><td><strong>晚餐</strong>：Yodobashi Akiba 8F 餐厅层 / 秋叶原或蒲田</td><td>8F 营业 11:00–23:00；JR 直达返蒲田约 26 分钟</td><td>约 ¥2,000–¥4,000/人</td><td>回酒店整理打包 2×23kg 托运行李，准备次日早班机</td></tr>
