@@ -186,12 +186,43 @@
     .card-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 12px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      padding-right: 30px;
+      transition: opacity 0.15s ease;
+    }
+    .card-header:hover { opacity: 0.9; }
+    .card-header::after {
+      content: "";
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: translateY(-65%) rotate(45deg);
+      transition: transform 0.22s ease, border-color 0.15s ease;
+    }
+    .card.collapsed .card-header {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .card.collapsed .card-header::after {
+      transform: translateY(-35%) rotate(-45deg);
+      border-color: var(--primary);
+    }
+    .card.collapsed .card-body {
+      display: none;
     }
     .card-title {
       margin: 0;
@@ -506,6 +537,11 @@
         gap: 4px;
         padding-bottom: 10px;
         margin-bottom: 12px;
+        padding-right: 28px;
+      }
+      .card.collapsed .card-header {
+        padding-bottom: 0;
+        margin-bottom: 0;
       }
       .card-title {
         font-size: 1.04rem;
@@ -763,6 +799,10 @@
       .hero { background: #0f4c81 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 16px; }
       .container { margin: 10px auto; padding: 0; max-width: 100%; }
       .card { box-shadow: none; break-inside: avoid; margin-bottom: 12px; padding: 12px; }
+      .card-header { padding-right: 0 !important; cursor: default; }
+      .card-header::after { display: none !important; }
+      .card.collapsed .card-header { padding-bottom: 10px !important; margin-bottom: 12px !important; border-bottom: 1px solid var(--border) !important; }
+      .card.collapsed .card-body { display: block !important; }
       table { min-width: 0; font-size: 10.5px; }
       th, td { padding: 6px; }
     }
@@ -786,6 +826,7 @@
       <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1as338V0QfEGYuI0F08eoJMmAxj7NmUKg0JZoPkmR9h4/edit" target="_blank" rel="noopener noreferrer">📊 谷歌表格预算</a>
       <a class="btn btn-ghost" href="#checklist">✅ 行前防踩坑清单</a>
       <a class="btn btn-ghost" href="#budget">💴 现场费用预算</a>
+      <button class="btn btn-ghost" id="toggle-all-cards" type="button">📂 全部收起</button>
     </div>
   </div>
 </header>
@@ -1486,6 +1527,101 @@
     }
 
     fetchRate();
+  })();
+
+  // 7) Collapsible cards with localStorage persistence + nav-pill auto-expand + toggle-all button
+  (function initCollapsibleCards() {
+    const COLLAPSE_KEY = 'jp_2027_collapsed_v1';
+    const cards = Array.from(document.querySelectorAll('main .card'));
+    const toggleAllBtn = document.getElementById('toggle-all-cards');
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}'); } catch (e) {}
+
+    // Wrap everything after .card-header inside .card-body for clean hiding
+    cards.forEach((card) => {
+      const header = card.querySelector(':scope > .card-header');
+      if (!header) return;
+      let body = card.querySelector(':scope > .card-body');
+      if (!body) {
+        body = document.createElement('div');
+        body.className = 'card-body';
+        while (header.nextSibling) {
+          body.appendChild(header.nextSibling);
+        }
+        card.appendChild(body);
+      }
+
+      header.setAttribute('role', 'button');
+      header.setAttribute('tabindex', '0');
+
+      const setCollapsed = (isCollapsed, save = true) => {
+        card.classList.toggle('collapsed', isCollapsed);
+        header.setAttribute('aria-expanded', String(!isCollapsed));
+        if (save && card.id) {
+          state[card.id] = isCollapsed;
+          try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+        syncToggleAllBtn();
+      };
+
+      const toggle = () => setCollapsed(!card.classList.contains('collapsed'));
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, input')) return;
+        toggle();
+      });
+      header.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+
+      if (card.id && state[card.id]) {
+        card.classList.add('collapsed');
+        header.setAttribute('aria-expanded', 'false');
+      } else {
+        header.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    function syncToggleAllBtn() {
+      if (!toggleAllBtn) return;
+      const allCollapsed = cards.length > 0 && cards.every((c) => c.classList.contains('collapsed'));
+      toggleAllBtn.textContent = allCollapsed ? '📖 全部展开' : '📂 全部收起';
+    }
+
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', () => {
+        const shouldCollapse = !cards.every((c) => c.classList.contains('collapsed'));
+        cards.forEach((card) => {
+          const header = card.querySelector(':scope > .card-header');
+          card.classList.toggle('collapsed', shouldCollapse);
+          if (header) header.setAttribute('aria-expanded', String(!shouldCollapse));
+          if (card.id) state[card.id] = shouldCollapse;
+        });
+        try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+        syncToggleAllBtn();
+        updateScrollSpy();
+      });
+    }
+
+    // Auto-expand target section when clicking any in-page anchor link (nav pills / hero buttons)
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const id = (link.getAttribute('href') || '').slice(1);
+        const target = id ? document.getElementById(id) : null;
+        if (target && target.classList.contains('card') && target.classList.contains('collapsed')) {
+          target.classList.remove('collapsed');
+          const header = target.querySelector(':scope > .card-header');
+          if (header) header.setAttribute('aria-expanded', 'true');
+          state[id] = false;
+          try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+          syncToggleAllBtn();
+        }
+      });
+    });
+
+    syncToggleAllBtn();
   })();
 
   updateNavHeight();
