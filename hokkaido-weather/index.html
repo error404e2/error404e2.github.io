@@ -295,7 +295,7 @@
         <span class="status-dot"></span>
         <span id="status-text">初始化…</span>
       </span>
-      <button id="refresh-btn" class="btn" type="button" title="跳过浏览器缓存重新读取静态数据">↻ 刷新</button>
+      <button id="refresh-btn" class="btn" type="button" title="浏览器直连拉取 Open-Meteo / JMA 实时数据并做 Delta 锚定，离线回退 data/latest.json">↻ 实时刷新</button>
       <button id="theme-toggle" class="btn" type="button" title="切换明暗主题">🌓 主题</button>
     </div>
   </header>
@@ -412,12 +412,14 @@
 <script>
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CITIES = [
-  { id: "sapporo", name: "札幌", en: "Sapporo", alt_m: 17, alt_note: "" },
-  { id: "hakodate", name: "函馆", en: "Hakodate", alt_m: 35, alt_note: "" },
-  { id: "wakkanai", name: "稚内", en: "Wakkanai", alt_m: 3, alt_note: "" },
-  { id: "asahikawa", name: "旭川", en: "Asahikawa", alt_m: 120, alt_note: "" },
-  { id: "noboribetsu", name: "登别", en: "Noboribetsu", alt_m: 197, alt_note: "197m 温泉侧" }
+  { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, amedas_id: "14163", alt_m: 17, alt_note: "" },
+  { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, amedas_id: "23232", alt_m: 35, alt_note: "" },
+  { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, amedas_id: "11016", alt_m: 3, alt_note: "" },
+  { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, amedas_id: "12442", alt_m: 120, alt_note: "" },
+  { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, amedas_id: "21312", alt_m: 197, alt_note: "197m 温泉侧" }
 ];
+const LIVE_CACHE_KEY = "hokkaido_weather_live_cache_v1";
+let BASE_LATEST = null;
 const ORDER = CITIES.map(c => c.id);
 const CITY_MAP = Object.fromEntries(CITIES.map(c => [c.id, c]));
 const FALLBACK_COLORS = {
@@ -1173,10 +1175,10 @@ function renderTables() {
   }).join("");
 }
 
-async function loadData(bustCache = false) {
+async function loadData(bustCache = false, isFallback = false) {
   const btn = document.getElementById("refresh-btn");
   btn.disabled = true;
-  setStatus("loading", "正在加载静态聚合数据…", "加载中…");
+  if (!isFallback) setStatus("loading", "正在加载静态聚合数据…", "加载中…");
   const q = bustCache ? `?t=${Date.now()}` : "";
 
   try {
@@ -1191,6 +1193,7 @@ async function loadData(bustCache = false) {
     let latest = null;
     try {
       latest = await fetchJson(`./data/latest.json${q}`, 10000);
+      BASE_LATEST = latest;
     } catch (_) {
       if (BASELINES && BASELINES.fallback) {
         latest = {
@@ -1205,10 +1208,34 @@ async function loadData(bustCache = false) {
       }
     }
 
+    // Prefer fresher localStorage live cache when available
+    let usedCache = false;
+    if (!isFallback) {
+      try {
+        const rawCache = localStorage.getItem(LIVE_CACHE_KEY);
+        if (rawCache) {
+          const parsed = JSON.parse(rawCache);
+          if (parsed && parsed.payload && parsed.payload.generated_date && parsed.payload.cities) {
+            const baseDate = latest && latest.generated_date ? latest.generated_date : "";
+            const baseTime = latest && latest.generated_at ? latest.generated_at.slice(0, 16) : "";
+            const cacheTime = String(parsed.payload.generated_at || "").slice(0, 16);
+            if (!latest || parsed.payload.generated_date > baseDate || (parsed.payload.generated_date === baseDate && cacheTime >= baseTime)) {
+              latest = parsed.payload;
+              usedCache = true;
+            }
+          }
+        }
+      } catch (_) { /* ignore corrupted cache */ }
+    }
+
     if (!latest) throw new Error("No data/latest.json or fallback found");
     P = buildModelFromLatest(latest);
     renderAll();
-    if (P.source === "pipeline_v2") {
+    if (isFallback) {
+      setStatus("offline", `实时不可用，已回退静态 · ${jstShortStr(P.updatedLabel)}`, `已回退静态 · ${jstShortStr(P.updatedLabel)}`);
+    } else if (usedCache) {
+      setStatus("live", `本地实时缓存 · ${P.updatedLabel}`, `缓存 · ${jstShortStr(P.updatedLabel)}`);
+    } else if (P.source === "pipeline_v2") {
       setStatus("live", `已同步 · ${P.updatedLabel}`, `已同步 · ${jstShortStr(P.updatedLabel)}`);
     } else {
       setStatus("offline", `兼容模式 · ${P.updatedLabel}`, `兼容快照`);
@@ -1223,6 +1250,426 @@ async function loadData(bustCache = false) {
   }
 }
 
+function getJstNow() {
+  const now = new Date();
+  const jstMs = now.getTime() + 9 * 3600 * 1000;
+  const d = new Date(jstMs);
+  const pad = n => String(n).padStart(2, "0");
+  const isoDate = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  const ymd = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
+  const hhmm = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  return { d, isoDate, ymd, hour: d.getUTCHours(), hhmm, label: `${isoDate} ${hhmm} JST` };
+}
+
+function addDaysIso(isoDate, delta) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  const pad = n => String(n).padStart(2, "0");
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+}
+
+function dailyMaxDepthCm(times, depths) {
+  const out = {};
+  if (!Array.isArray(times) || !Array.isArray(depths)) return out;
+  for (let i = 0; i < times.length; i++) {
+    const v = depths[i];
+    if (v == null || Number.isNaN(Number(v))) continue;
+    const day = String(times[i]).slice(0, 10);
+    const cm = Number(v) * 100.0;
+    if (out[day] === undefined || cm > out[day]) out[day] = cm;
+  }
+  return out;
+}
+
+async function fetchAmedasTodayLive(city, jst) {
+  const maxBlock = Math.floor(jst.hour / 3) * 3;
+  const urls = [];
+  for (let h = 0; h <= maxBlock; h += 3) {
+    urls.push(`https://www.jma.go.jp/bosai/amedas/data/point/${city.amedas_id}/${jst.ymd}_${String(h).padStart(2, "0")}.json`);
+  }
+  const results = await Promise.allSettled(urls.map(u => fetchJson(u, 10000)));
+  const temps = [], sds = [], s1h = [];
+  let latestTs = null;
+  for (const r of results) {
+    if (r.status !== "fulfilled" || !r.value || typeof r.value !== "object") continue;
+    for (const ts of Object.keys(r.value).sort()) {
+      const rec = r.value[ts];
+      if (!rec || typeof rec !== "object") continue;
+      const t = rec.temp;
+      if (Array.isArray(t) && t.length >= 2 && t[0] != null && t[1] === 0) {
+        temps.push(Number(t[0]));
+        latestTs = ts;
+      }
+      const sd = rec.snow;
+      if (Array.isArray(sd) && sd.length >= 2 && sd[0] != null && sd[1] === 0) {
+        sds.push(Number(sd[0]));
+      }
+      const s1 = rec.snow1h;
+      if (Array.isArray(s1) && s1.length >= 2 && s1[0] != null && s1[1] === 0 && ts.endsWith("0000")) {
+        s1h.push(Number(s1[0]));
+      }
+    }
+  }
+  if (!temps.length && !sds.length) return null;
+  return {
+    tmean: temps.length ? r1(avg(temps)) : null,
+    tmax: temps.length ? r1(Math.max(...temps)) : null,
+    tmin: temps.length ? r1(Math.min(...temps)) : null,
+    sd: sds.length ? r1(Math.max(...sds)) : null,
+    sf: s1h.length ? r1(s1h.reduce((a, b) => a + b, 0)) : 0.0,
+    obs_time: latestTs
+  };
+}
+
+function parseProbTriple(item) {
+  const keys = ["below", "normal", "above"];
+  const vals = [];
+  for (const k of keys) {
+    const v = item[k];
+    if (v == null || v === "") return null;
+    const num = Number(v);
+    if (!Number.isFinite(num)) return null;
+    vals.push(Math.round(num));
+  }
+  return vals;
+}
+
+function parseJmaP1m(raw, sourceUrl) {
+  if (!raw || typeof raw !== "object") return null;
+  const published = raw.reportDatetime || raw.publishingOffice || "";
+  const headline = raw.headlineText || raw.text || "";
+  let periodText = typeof raw.targetDateTime === "string" ? raw.targetDateTime : "";
+  let tempSeaJapan = null, tempPacific = null, snowSeaJapan = null, precipPacific = null;
+  const metInfos = raw.metInfos;
+  if (Array.isArray(metInfos) && metInfos[0] && typeof metInfos[0] === "object") {
+    if (!periodText && typeof metInfos[0].targetDateTime === "string") periodText = metInfos[0].targetDateTime;
+    const items = metInfos[0].items || [];
+    for (const item of items) {
+      if (!item || typeof item !== "object") continue;
+      if (item.type !== "地域・期間平均平年偏差各階級の確率") continue;
+      const probs = parseProbTriple(item);
+      if (!probs) continue;
+      const areaCode = String(item.areaCode || "");
+      const kind = String(item.kind || "");
+      if (areaCode === "010101") {
+        if (kind === "気温" && !tempSeaJapan) tempSeaJapan = probs;
+        else if (kind === "降雪量" && !snowSeaJapan) snowSeaJapan = probs;
+      } else if (areaCode === "010103") {
+        if (kind === "気温" && !tempPacific) tempPacific = probs;
+        else if (kind === "降水量" && !precipPacific) precipPacific = probs;
+      }
+    }
+  }
+  return {
+    source_url: sourceUrl,
+    published_at: typeof published === "string" ? published.slice(0, 16).replace("T", " ") : "",
+    period: periodText,
+    headline: headline ? String(headline).slice(0, 280) : "",
+    temperature: tempSeaJapan,
+    temp_pacific: tempPacific,
+    snow_sea_japan: snowSeaJapan,
+    snow_pacific: null,
+    precip_pacific: precipPacific
+  };
+}
+
+function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLive, jst) {
+  const todayIso = jst.isoDate;
+  const todayIdx = 30;
+  const ecmwfEndIdx = 44;
+  // Preserve extended GEFS horizon count if baseLatest had it
+  const baseExtDays = (baseLatest && baseLatest.dates && baseLatest.ecmwf_end_idx != null)
+    ? Math.max(0, (baseLatest.dates.length - 1) - baseLatest.ecmwf_end_idx)
+    : 0;
+  const dates = [];
+  for (let d = -30; d <= 14 + baseExtDays; d++) dates.push(addDaysIso(todayIso, d));
+
+  const baseDateIdx = {};
+  if (baseLatest && Array.isArray(baseLatest.dates)) {
+    baseLatest.dates.forEach((d, i) => { baseDateIdx[d] = i; });
+  }
+  const baseTodayIdx = baseLatest ? Number(baseLatest.today_idx ?? 30) : -1;
+
+  const citiesOut = {};
+  for (let cIdx = 0; cIdx < CITIES.length; cIdx++) {
+    const city = CITIES[cIdx];
+    const ec = ecmwfList[cIdx];
+    const jm = jmaList ? jmaList[cIdx] : null;
+    const am = amedasMap[city.id] || null;
+    const prevCity = (baseLatest && baseLatest.cities && baseLatest.cities[city.id]) || null;
+
+    const ecDaily = {};
+    if (ec && ec.daily && Array.isArray(ec.daily.time)) {
+      ec.daily.time.forEach((d, i) => {
+        ecDaily[d] = {
+          tmax: ec.daily.temperature_2m_max ? ec.daily.temperature_2m_max[i] : null,
+          tmin: ec.daily.temperature_2m_min ? ec.daily.temperature_2m_min[i] : null,
+          tmean: ec.daily.temperature_2m_mean ? ec.daily.temperature_2m_mean[i] : null,
+          sf: ec.daily.snowfall_sum && ec.daily.snowfall_sum[i] != null ? Number(ec.daily.snowfall_sum[i]) : 0.0
+        };
+      });
+    }
+    const ecSd = ec && ec.hourly ? dailyMaxDepthCm(ec.hourly.time, ec.hourly.snow_depth) : {};
+
+    const jmDaily = {};
+    if (jm && jm.daily && Array.isArray(jm.daily.time)) {
+      jm.daily.time.forEach((d, i) => {
+        jmDaily[d] = {
+          tmax: jm.daily.temperature_2m_max ? jm.daily.temperature_2m_max[i] : null,
+          tmin: jm.daily.temperature_2m_min ? jm.daily.temperature_2m_min[i] : null,
+          tmean: jm.daily.temperature_2m_mean ? jm.daily.temperature_2m_mean[i] : null
+        };
+      });
+    }
+
+    const tmax = [], tmin = [], tmean = [], tmean_p25 = [], tmean_p75 = [];
+    const sd = [], sf = [], sd_p25 = [], sd_p75 = [], cum_p25 = [], cum_p75 = [];
+
+    // Helper: read historical observation from baseLatest if within its obs window
+    const getBaseObs = (d, field) => {
+      if (!prevCity) return null;
+      const bi = baseDateIdx[d];
+      if (bi === undefined || bi > baseTodayIdx) return null;
+      const arr = prevCity[field];
+      return (Array.isArray(arr) && arr[bi] != null) ? Number(arr[bi]) : null;
+    };
+    const getBaseAny = (d, field) => {
+      if (!prevCity) return null;
+      const bi = baseDateIdx[d];
+      if (bi === undefined) return null;
+      const arr = prevCity[field];
+      return (Array.isArray(arr) && arr[bi] != null) ? Number(arr[bi]) : null;
+    };
+
+    // 1) Build temperature arrays
+    for (let i = 0; i < dates.length; i++) {
+      const d = dates[i];
+      let vMean = null, vMax = null, vMin = null;
+      if (i < todayIdx) {
+        const ecD = ecDaily[d] || {};
+        vMean = getBaseObs(d, "tmean") ?? ecD.tmean;
+        vMax = getBaseObs(d, "tmax") ?? ecD.tmax;
+        vMin = getBaseObs(d, "tmin") ?? ecD.tmin;
+      } else if (i === todayIdx) {
+        const ecD = ecDaily[d] || {};
+        vMean = (am && am.tmean != null) ? am.tmean : (getBaseObs(d, "tmean") ?? ecD.tmean);
+        vMax = (am && am.tmax != null) ? am.tmax : (getBaseObs(d, "tmax") ?? ecD.tmax);
+        vMin = (am && am.tmin != null) ? am.tmin : (getBaseObs(d, "tmin") ?? ecD.tmin);
+      } else if (i <= ecmwfEndIdx) {
+        const ecD = ecDaily[d] || {};
+        const jmD = (i <= todayIdx + 3 && jmDaily[d]) ? jmDaily[d] : {};
+        vMean = jmD.tmean != null ? jmD.tmean : ecD.tmean;
+        vMax = jmD.tmax != null ? jmD.tmax : ecD.tmax;
+        vMin = jmD.tmin != null ? jmD.tmin : ecD.tmin;
+      } else {
+        vMean = getBaseAny(d, "tmean") ?? tmean[tmean.length - 1];
+        vMax = getBaseAny(d, "tmax") ?? tmax[tmax.length - 1];
+        vMin = getBaseAny(d, "tmin") ?? tmin[tmin.length - 1];
+      }
+      if (vMean == null) vMean = tmean.length ? tmean[tmean.length - 1] : 0;
+      if (vMax == null) vMax = vMean;
+      if (vMin == null) vMin = vMean;
+      const lo = Math.min(vMin, vMean, vMax);
+      const hi = Math.max(vMin, vMean, vMax);
+      vMean = Math.min(hi, Math.max(lo, vMean));
+      tmin.push(r1(lo));
+      tmax.push(r1(hi));
+      tmean.push(r1(vMean));
+
+      if (i < todayIdx) {
+        tmean_p25.push(null);
+        tmean_p75.push(null);
+      } else if (i === todayIdx) {
+        tmean_p25.push(r1(vMean));
+        tmean_p75.push(r1(vMean));
+      } else {
+        const bp25 = getBaseAny(d, "tmean_p25"), bp75 = getBaseAny(d, "tmean_p75"), bm = getBaseAny(d, "tmean");
+        if (bp25 != null && bp75 != null && bm != null) {
+          tmean_p25.push(r1(vMean + (bp25 - bm)));
+          tmean_p75.push(r1(vMean + (bp75 - bm)));
+        } else {
+          tmean_p25.push(r1(vMean));
+          tmean_p75.push(r1(vMean));
+        }
+      }
+    }
+
+    // 2) Build snow depth & snowfall arrays with Delta Splicing onto today's JMA obs
+    for (let i = 0; i <= todayIdx; i++) {
+      const d = dates[i];
+      const ecD = ecDaily[d] || {};
+      let sdV = null, sfV = null;
+      if (i < todayIdx) {
+        sdV = getBaseObs(d, "sd") ?? ecSd[d] ?? (sd.length ? sd[sd.length - 1] : 0);
+        sfV = getBaseObs(d, "sf") ?? ecD.sf ?? 0;
+      } else {
+        sdV = (am && am.sd != null) ? am.sd : (getBaseObs(d, "sd") ?? ecSd[d] ?? (sd.length ? sd[sd.length - 1] : 0));
+        sfV = (am && am.sf != null) ? am.sf : (getBaseObs(d, "sf") ?? ecD.sf ?? 0);
+      }
+      sd.push(r1(Math.max(0, Number(sdV || 0))));
+      sf.push(r1(Math.max(0, Number(sfV || 0))));
+    }
+
+    const sObsT0 = sd[todayIdx];
+    const sEcT0 = ecSd[todayIso] !== undefined ? ecSd[todayIso] : sObsT0;
+    for (let i = todayIdx + 1; i <= ecmwfEndIdx; i++) {
+      const d = dates[i];
+      const sEcT = ecSd[d] !== undefined ? ecSd[d] : sEcT0;
+      const sdV = Math.max(0, sObsT0 + (sEcT - sEcT0));
+      const sfV = ecDaily[d] ? Number(ecDaily[d].sf || 0) : 0;
+      sd.push(r1(sdV));
+      sf.push(r1(Math.max(0, sfV)));
+    }
+
+    // Extended GEFS days preserved via Delta-splice onto Day 15
+    const sHat15 = sd[ecmwfEndIdx];
+    const base15Iso = dates[ecmwfEndIdx];
+    const baseSd15 = getBaseAny(base15Iso, "sd") ?? sHat15;
+    for (let i = ecmwfEndIdx + 1; i < dates.length; i++) {
+      const d = dates[i];
+      const bSd = getBaseAny(d, "sd");
+      const bSf = getBaseAny(d, "sf");
+      sd.push(r1(Math.max(0, bSd != null ? sHat15 + (bSd - baseSd15) : sHat15)));
+      sf.push(r1(Math.max(0, bSf != null ? bSf : 0)));
+    }
+
+    // 3) Carry over relative ensemble bands (P25/P75) from baseLatest if present
+    const cumSf = cumSum(sf);
+    const baseCumArr = prevCity && Array.isArray(prevCity.sf) ? cumSum(prevCity.sf) : null;
+    for (let i = 0; i < dates.length; i++) {
+      const d = dates[i];
+      if (i < todayIdx) {
+        sd_p25.push(null); sd_p75.push(null);
+        cum_p25.push(null); cum_p75.push(null);
+      } else if (i === todayIdx) {
+        sd_p25.push(sd[i]); sd_p75.push(sd[i]);
+        cum_p25.push(cumSf[i]); cum_p75.push(cumSf[i]);
+      } else {
+        const bLo = getBaseAny(d, "sd_p25"), bHi = getBaseAny(d, "sd_p75"), bSd = getBaseAny(d, "sd");
+        if (bLo != null && bHi != null && bSd != null) {
+          sd_p25.push(r1(Math.max(0, sd[i] + (bLo - bSd))));
+          sd_p75.push(r1(Math.max(0, sd[i] + (bHi - bSd))));
+        } else {
+          sd_p25.push(sd[i]); sd_p75.push(sd[i]);
+        }
+        const bi = baseDateIdx[d];
+        const bcLo = getBaseAny(d, "cum_p25"), bcHi = getBaseAny(d, "cum_p75");
+        const bcVal = (baseCumArr && bi !== undefined) ? baseCumArr[bi] : null;
+        if (bcLo != null && bcHi != null && bcVal != null) {
+          cum_p25.push(r1(Math.max(cumSf[todayIdx], cumSf[i] + (bcLo - bcVal))));
+          cum_p75.push(r1(Math.max(cumSf[todayIdx], cumSf[i] + (bcHi - bcVal))));
+        } else {
+          cum_p25.push(cumSf[i]); cum_p75.push(cumSf[i]);
+        }
+      }
+    }
+
+    citiesOut[city.id] = {
+      name: city.name,
+      alt_m: city.alt_m,
+      alt_note: (prevCity && prevCity.alt_note) || city.alt_note,
+      amedas_id: city.amedas_id,
+      obs_days_jma: prevCity ? prevCity.obs_days_jma : 0,
+      obs_anchor_sd: sObsT0,
+      ecmwf_raw_t0_sd: r1(sEcT0),
+      delta_offset_cm: r1(sObsT0 - sEcT0),
+      tmax, tmin, tmean, tmean_p25, tmean_p75,
+      sd, sf, sd_p25, sd_p75, cum_p25, cum_p75
+    };
+  }
+
+  return {
+    schema: 2,
+    live_browser: true,
+    generated_at: `${jst.label}（实时）`,
+    generated_date: todayIso,
+    jma_short_temp_days: jmaList ? 3 : 0,
+    dates,
+    today_idx: todayIdx,
+    ecmwf_end_idx: ecmwfEndIdx,
+    has_gefs_extended: dates.length - 1 > ecmwfEndIdx,
+    jma_p1m: p1mLive || (baseLatest && baseLatest.jma_p1m) || null,
+    oni_latest: (baseLatest && baseLatest.oni_latest) || (BASELINES && BASELINES.oni && BASELINES.oni.latest) || null,
+    cities: citiesOut
+  };
+}
+
+async function liveRefresh() {
+  const btn = document.getElementById("refresh-btn");
+  btn.disabled = true;
+  setStatus("loading", "正在直连拉取 Open-Meteo / JMA 实时数据…", "实时拉取中…");
+  try {
+    if (!BASELINES) {
+      try {
+        BASELINES = await fetchJson(`./data/baseline.json`, 10000);
+      } catch (_) {
+        BASELINES = await fetchJson(`./baselines.json`, 10000);
+      }
+      CAL_IDX = {};
+      BASELINES.cal_keys.forEach((k, i) => { CAL_IDX[k] = i; });
+    }
+    if (!BASE_LATEST) {
+      try {
+        BASE_LATEST = await fetchJson(`./data/latest.json`, 10000);
+      } catch (_) {
+        BASE_LATEST = null;
+      }
+    }
+
+    const jst = getJstNow();
+    const lats = CITIES.map(c => c.lat.toFixed(4)).join(",");
+    const lons = CITIES.map(c => c.lon.toFixed(4)).join(",");
+    const ecmwfUrl = `https://api.open-meteo.com/v1/ecmwf?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo`;
+    const jmaUrl = `https://api.open-meteo.com/v1/jma?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean&forecast_days=4&timezone=Asia/Tokyo`;
+    const p1mUrl = `https://www.jma.go.jp/bosai/season/data/P1M/010100.json`;
+
+    const [ecRes, jmaRes, p1mRes, ...amRes] = await Promise.allSettled([
+      fetchJson(ecmwfUrl, 15000),
+      fetchJson(jmaUrl, 12000),
+      fetchJson(p1mUrl, 10000),
+      ...CITIES.map(c => fetchAmedasTodayLive(c, jst))
+    ]);
+
+    if (ecRes.status !== "fulfilled") {
+      throw new Error("ECMWF live fetch failed: " + ecRes.reason);
+    }
+    const ecmwfList = Array.isArray(ecRes.value) ? ecRes.value : [ecRes.value];
+    if (ecmwfList.length !== CITIES.length) {
+      throw new Error("Unexpected ECMWF city count: " + ecmwfList.length);
+    }
+    const jmaList = jmaRes.status === "fulfilled"
+      ? (Array.isArray(jmaRes.value) ? jmaRes.value : [jmaRes.value])
+      : null;
+    const p1mLive = p1mRes.status === "fulfilled" ? parseJmaP1m(p1mRes.value, p1mUrl) : null;
+    const amedasMap = {};
+    let amHits = 0;
+    CITIES.forEach((c, idx) => {
+      const r = amRes[idx];
+      if (r && r.status === "fulfilled" && r.value) {
+        amedasMap[c.id] = r.value;
+        amHits++;
+      } else {
+        amedasMap[c.id] = null;
+      }
+    });
+
+    const merged = buildLiveMergedLatest(BASE_LATEST, ecmwfList, jmaList, amedasMap, p1mLive, jst);
+    try {
+      localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ saved_at: Date.now(), payload: merged }));
+    } catch (_) { /* ignore storage quota errors */ }
+
+    P = buildModelFromLatest(merged);
+    renderAll();
+    const amTag = amHits > 0 ? `AMeDAS ${amHits}/5` : "沿用缓存实况";
+    setStatus("live", `实时已刷新 · ${jst.hhmm} JST (${amTag})`, `实时 · ${jst.hhmm}`);
+  } catch (err) {
+    console.warn("Live refresh failed, falling back to data/latest.json:", err);
+    await loadData(true, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 let lastMob = isMobile();
 function init() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -1231,8 +1678,8 @@ function init() {
     document.documentElement.setAttribute("data-theme", cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark"));
     renderAll();
   });
-  document.getElementById("refresh-btn").addEventListener("click", () => loadData(true));
-  document.getElementById("status-pill").addEventListener("click", () => loadData(true));
+  document.getElementById("refresh-btn").addEventListener("click", () => liveRefresh());
+  document.getElementById("status-pill").addEventListener("click", () => liveRefresh());
   document.getElementById("t-ext-toggle").addEventListener("click", () => {
     tState.showExt = !tState.showExt;
     document.getElementById("t-ext-toggle").classList.toggle("active", tState.showExt);
