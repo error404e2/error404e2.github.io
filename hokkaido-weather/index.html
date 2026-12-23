@@ -445,6 +445,89 @@
       .warn-badges { justify-content: flex-end; }
     }
 
+
+    /* JR Hokkaido Itinerary Train Status */
+    .jr-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .jr-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .jr-line {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--border-strong);
+      text-decoration: none;
+      color: var(--fg);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .jr-line:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+    .jr-line.st-ok { border-left-color: var(--ok); }
+    .jr-line.st-weather { border-left-color: #dc2626; }
+    .jr-line.st-delay { border-left-color: #d97706; }
+    .jr-line.st-closed { border-left-color: var(--border-strong); }
+    .jr-line-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .jr-line-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--fg);
+      line-height: 1.35;
+    }
+    .jr-line-trip {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .jr-notices {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--card-sub);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.55;
+      display: none;
+    }
+    .jr-notices.show { display: block; }
+    .jr-notice-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+      margin: 3px 0;
+    }
+    .jr-notice-item strong { color: var(--fg); font-weight: 600; }
+    .jr-notice-body { color: var(--muted); }
+    .jr-notice-time { font-size: 0.73rem; color: var(--muted); opacity: 0.85; }
+    @media (max-width: 860px) {
+      .jr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .jr-grid { grid-template-columns: 1fr; gap: 8px; }
+      .jr-line { padding: 9px 11px; gap: 4px; }
+      .jr-head-right { width: 100%; justify-content: space-between; }
+    }
+
   </style>
 </head>
 <body>
@@ -476,6 +559,25 @@
     </div>
     <div id="jma-warn-grid" class="warn-grid"></div>
     <div id="jma-warn-headlines" class="warn-headlines"></div>
+  </section>
+
+  <section class="card" id="jr-status-card">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">🚆 JR 北海道行程线路实时运行状态</h2>
+        <span id="jr-status-meta" class="card-sub">同步 JR 北海道官方运行情报 · 加载中…</span>
+      </div>
+      <div class="jr-head-right">
+        <div id="jr-day-tabs" class="seg cols-2" role="tablist" aria-label="切换今日或明日运行状态">
+          <button class="tab-btn active" type="button" data-day="today">今日</button>
+          <button class="tab-btn" type="button" data-day="tomorrow">明日</button>
+        </div>
+        <a class="warn-link" href="https://www3.jrhokkaido.co.jp/trainlocation/index_sc.html" target="_blank" rel="noopener noreferrer">列车位置 ↗</a>
+        <a class="warn-link" href="https://www3.jrhokkaido.co.jp/webunkou/index_sc.html" target="_blank" rel="noopener noreferrer">JR 官网 ↗</a>
+      </div>
+    </div>
+    <div id="jr-line-grid" class="jr-grid"></div>
+    <div id="jr-notices" class="jr-notices"></div>
   </section>
 
   <section class="card">
@@ -2078,6 +2180,155 @@ async function loadJmaWarnings(forceLive = false) {
   }
 }
 
+
+/* ==================== JR Hokkaido Itinerary Train Status ==================== */
+let JR_DATA = null;
+let jrSelectedDay = "today";
+
+const JR_FALLBACK_LINES = [
+  { key: "express", name: "特急列车（北斗·宗谷·佐吕别）", trip: "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号", url: "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html" },
+  { key: "soya", name: "宗谷线（旭川 ↔ 稚内）", trip: "1/17 宗谷号 · 1/18 佐吕别4号", url: "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html" },
+  { key: "hakodate", name: "函馆线（函馆 ↔ 札幌 ↔ 旭川）", trip: "1/13 函馆→登别 · 1/17 札幌→旭川段", url: "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html" },
+  { key: "muroran", name: "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）", trip: "1/13 登别→竹浦 · 1/14 竹浦→苫小牧", url: "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html" },
+  { key: "hakochise", name: "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）", trip: "1/14 南千岁→札幌 · 1/15 小樽往返", url: "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html" },
+  { key: "airport", name: "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）", trip: "1/14 快速 Airport 63 · 1/15 小樽往返", url: "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html" }
+];
+
+function renderJrStatus() {
+  const grid = document.getElementById("jr-line-grid");
+  const meta = document.getElementById("jr-status-meta");
+  const noticesBox = document.getElementById("jr-notices");
+  const tabsWrap = document.getElementById("jr-day-tabs");
+  if (!grid || !meta) return;
+
+  if (!JR_DATA) {
+    meta.textContent = "暂未获取到 JR 同步数据 · 请点击右侧直达 JR 北海道官网";
+    grid.innerHTML = JR_FALLBACK_LINES.map(l => `
+      <a class="jr-line st-closed" href="${l.url}" target="_blank" rel="noopener noreferrer">
+        <div class="jr-line-top">
+          <span class="jr-line-name">${l.name}</span>
+          <span class="w-pill err">查看官网</span>
+        </div>
+        <div class="jr-line-trip">${l.trip}</div>
+      </a>`).join("");
+    if (noticesBox) { noticesBox.innerHTML = ""; noticesBox.classList.remove("show"); }
+    return;
+  }
+
+  const todayBlk = JR_DATA.today || {};
+  const tomBlk = JR_DATA.tomorrow || {};
+  if (tabsWrap) {
+    tabsWrap.querySelectorAll("button").forEach(btn => {
+      const dk = btn.dataset.day;
+      const dt = dk === "today" ? (todayBlk.date_text || "") : (tomBlk.date_text || "");
+      btn.textContent = (dk === "today" ? "今日" : "明日") + (dt ? ` ${dt}` : "");
+      btn.classList.toggle("active", jrSelectedDay === dk);
+    });
+  }
+
+  const block = jrSelectedDay === "tomorrow" ? tomBlk : todayBlk;
+  const lines = Array.isArray(block.lines) && block.lines.length ? block.lines : JR_FALLBACK_LINES;
+  const notices = Array.isArray(block.notices) ? block.notices : [];
+
+  let disrupted = 0;
+  let weatherDisrupted = 0;
+  let closedCnt = 0;
+
+  grid.innerHTML = "";
+  lines.forEach(line => {
+    const st = line.status;
+    let cardCls = "st-closed";
+    let pillCls = "err";
+    let pillTxt = "0–5时停服";
+    if (st === 0) {
+      cardCls = "st-ok";
+      pillCls = "clear";
+      pillTxt = "✓ 正常运营";
+    } else if (st === 1) {
+      disrupted++;
+      if (line.is_weather) {
+        weatherDisrupted++;
+        cardCls = "st-weather";
+        pillCls = "warning";
+        pillTxt = "❄️ 天气停运/延误";
+      } else {
+        cardCls = "st-delay";
+        pillCls = "advisory";
+        pillTxt = "⚠️ 停运/延误 ≥30分";
+      }
+    } else {
+      closedCnt++;
+    }
+
+    const a = document.createElement("a");
+    a.className = `jr-line ${cardCls}`;
+    a.href = line.url || "https://www3.jrhokkaido.co.jp/webunkou/index_sc.html";
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.innerHTML = `
+      <div class="jr-line-top">
+        <span class="jr-line-name">${line.name}</span>
+        <span class="w-pill ${pillCls}">${pillTxt}</span>
+      </div>
+      <div class="jr-line-trip">${line.trip || ""}</div>
+    `;
+    grid.appendChild(a);
+  });
+
+  const dayLabel = jrSelectedDay === "tomorrow" ? `明日(${block.date_text || ""})` : `今日(${block.date_text || ""})`;
+  let summary = "";
+  if (disrupted > 0) {
+    summary = `${dayLabel} ${disrupted}/${lines.length} 条行程线有停运或延误` + (weatherDisrupted > 0 ? `（含 ${weatherDisrupted} 条天气影响）` : "（非天气原因）");
+  } else if (closedCnt === lines.length) {
+    summary = `${dayLabel} 夜间服务时间外（00:00–05:00 JST）`;
+  } else {
+    summary = `${dayLabel} 6 条行程线路均正常运营`;
+  }
+  const timeStr = JR_DATA.fetched_at ? ` · 同步：${JR_DATA.fetched_at}` : (JR_DATA.jrh_time ? ` · JR：${JR_DATA.jrh_time}` : "");
+  meta.textContent = `${summary}${timeStr}`;
+
+  if (noticesBox) {
+    if (notices.length > 0) {
+      noticesBox.innerHTML = notices.map(n => {
+        const tag = n.is_weather
+          ? `<span class="w-pill warning">❄️ 天气影响</span>`
+          : `<span class="w-pill advisory">⚠️ 运行提示</span>`;
+        const title = n.title_sc || n.title_ja || "运行异常公告";
+        const body = n.body_ja ? `<span class="jr-notice-body">${n.body_ja}</span>` : "";
+        const tm = n.time ? `<span class="jr-notice-time">（${n.time}）</span>` : "";
+        return `<div class="jr-notice-item">${tag}<strong>${title}</strong>${body}${tm}</div>`;
+      }).join("");
+      noticesBox.classList.add("show");
+    } else {
+      noticesBox.innerHTML = "";
+      noticesBox.classList.remove("show");
+    }
+  }
+}
+
+async function loadJrStatus(bustCache = false) {
+  const meta = document.getElementById("jr-status-meta");
+  if (meta && bustCache) meta.textContent = "正在刷新 JR 北海道运行状态…";
+  const q = bustCache ? `?t=${Date.now()}` : "";
+  try {
+    const data = await fetchJson(`./data/jr_status.json${q}`, 10000);
+    JR_DATA = data;
+    // If today is fully overnight service-closed (status 2) while tomorrow already has an alert (status 1), default to tomorrow
+    const todayLines = (data.today && data.today.lines) || [];
+    const tomLines = (data.tomorrow && data.tomorrow.lines) || [];
+    const todayAllClosed = todayLines.length > 0 && todayLines.every(l => l.status === 2);
+    const tomHasAlert = tomLines.some(l => l.status === 1);
+    if (!bustCache && todayAllClosed && tomHasAlert) {
+      jrSelectedDay = "tomorrow";
+    }
+    renderJrStatus();
+  } catch (err) {
+    console.warn("Failed to load ./data/jr_status.json:", err);
+    JR_DATA = null;
+    renderJrStatus();
+  }
+}
+
 let lastMob = isMobile();
 function init() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -2086,7 +2337,7 @@ function init() {
     document.documentElement.setAttribute("data-theme", cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark"));
     renderAll();
   });
-  document.getElementById("refresh-btn").addEventListener("click", () => { liveRefresh(); loadJmaWarnings(true); });
+  document.getElementById("refresh-btn").addEventListener("click", () => { liveRefresh(); loadJmaWarnings(true); loadJrStatus(true); });
   document.getElementById("status-pill").addEventListener("click", () => liveRefresh());
   document.getElementById("t-ext-toggle").addEventListener("click", () => {
     tState.showExt = !tState.showExt;
@@ -2108,8 +2359,19 @@ function init() {
   new ResizeObserver(() => { drawTemp(); }).observe(document.getElementById("t-wrap"));
   new ResizeObserver(() => { drawSnow(); }).observe(document.getElementById("s-wrap"));
 
+  const jrTabs = document.getElementById("jr-day-tabs");
+  if (jrTabs) {
+    jrTabs.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        jrSelectedDay = btn.dataset.day;
+        renderJrStatus();
+      });
+    });
+  }
+
   loadData(false);
   loadJmaWarnings(false);
+  loadJrStatus(false);
 }
 
 init();
