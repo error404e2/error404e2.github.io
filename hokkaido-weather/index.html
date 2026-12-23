@@ -7,28 +7,32 @@
   <meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + JMA MSM 1–3天气温 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f7fb;
       --card: #ffffff;
       --card-sub: #f8fafc;
-      --fg: #0f172a;
+      --fg: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
-      --primary: #2563eb;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --accent: #0284c7;
+      --title-fg: #0f4c81;
       --primary-fg: #ffffff;
+      --hero-bg: linear-gradient(135deg, #0f3460 0%, #165a8a 55%, #2b8cbe 100%);
       --ok: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --c1: #2563eb;
+      --c1: #0284c7;
       --c2: #10b981;
       --c3: #8b5cf6;
       --c4: #f59e0b;
       --c5: #ef4444;
-      --fc-bg: rgba(37, 99, 235, 0.055);
+      --fc-bg: rgba(2, 132, 199, 0.06);
       --ext-bg: rgba(148, 163, 184, 0.11);
       --badge-bg: rgba(245, 158, 11, 0.14);
       --badge-fg: #b45309;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
@@ -39,21 +43,25 @@
         --muted: #94a3b8;
         --border: #1f2937;
         --border-strong: #334155;
-        --primary: #3b82f6;
+        --primary: #0284c7;
+        --primary-light: rgba(56, 189, 248, 0.15);
+        --accent: #38bdf8;
+        --title-fg: #38bdf8;
         --primary-fg: #ffffff;
+        --hero-bg: linear-gradient(135deg, #091d38 0%, #0f3557 55%, #165578 100%);
         --ok: #34d399;
         --warn: #fbbf24;
         --danger: #f87171;
-        --c1: #60a5fa;
+        --c1: #38bdf8;
         --c2: #34d399;
         --c3: #a78bfa;
         --c4: #fbbf24;
         --c5: #f87171;
-        --fc-bg: rgba(96, 165, 250, 0.08);
+        --fc-bg: rgba(56, 189, 248, 0.08);
         --ext-bg: rgba(148, 163, 184, 0.12);
         --badge-bg: rgba(251, 191, 36, 0.16);
         --badge-fg: #fcd34d;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
       }
     }
     :root[data-theme="dark"] {
@@ -64,55 +72,76 @@
       --muted: #94a3b8;
       --border: #1f2937;
       --border-strong: #334155;
-      --primary: #3b82f6;
+      --primary: #0284c7;
+      --primary-light: rgba(56, 189, 248, 0.15);
+      --accent: #38bdf8;
+      --title-fg: #38bdf8;
       --primary-fg: #ffffff;
+      --hero-bg: linear-gradient(135deg, #091d38 0%, #0f3557 55%, #165578 100%);
       --ok: #34d399;
       --warn: #fbbf24;
       --danger: #f87171;
-      --c1: #60a5fa;
+      --c1: #38bdf8;
       --c2: #34d399;
       --c3: #a78bfa;
       --c4: #fbbf24;
       --c5: #f87171;
-      --fc-bg: rgba(96, 165, 250, 0.08);
+      --fc-bg: rgba(56, 189, 248, 0.08);
       --ext-bg: rgba(148, 163, 184, 0.12);
       --badge-bg: rgba(251, 191, 36, 0.16);
       --badge-fg: #fcd34d;
-      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; overflow-x: hidden;
       background: var(--bg); color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased;
     }
-    .page { max-width: 1020px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
-    .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    .title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hero {
+      background: var(--hero-bg);
+      color: #fff;
+      padding: calc(26px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 22px calc(18px + env(safe-area-inset-left));
+    }
+    .hero-inner { max-width: 1020px; margin: 0 auto; }
+    .title { margin: 0 0 6px; font-size: clamp(1.32rem, 3.2vw, 1.85rem); font-weight: 700; letter-spacing: 0.2px; color: #fff; line-height: 1.3; }
+    .subtitle { margin: 0 0 14px; font-size: 0.88rem; color: rgba(255, 255, 255, 0.88); }
+    .hero-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; }
+    .page {
+      max-width: 1020px; margin: 18px auto 0;
+      padding: 0 calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
     .status-pill {
-      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px;
-      border-radius: 999px; border: 1px solid var(--border); background: var(--card);
-      font-size: 12px; color: var(--muted); box-shadow: var(--shadow);
-      white-space: nowrap; max-width: 100%; overflow: hidden;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+      border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.14);
+      font-size: 12px; color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      white-space: nowrap; max-width: 100%; overflow: hidden; cursor: pointer;
+      transition: background .15s;
     }
+    .status-pill:hover { background: rgba(255, 255, 255, 0.22); }
     #status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
-    .status-pill.live .status-dot { background: var(--ok); }
-    .status-pill.loading .status-dot { background: var(--warn); animation: pulse 1s infinite ease-in-out; }
-    .status-pill.offline { cursor: pointer; }
+    .status-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.7); flex-shrink: 0; }
+    .status-pill.live .status-dot { background: #34d399; }
+    .status-pill.loading .status-dot { background: #fbbf24; animation: pulse 1s infinite ease-in-out; }
+    .status-pill.offline .status-dot { background: #f87171; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       border: 1px solid var(--border-strong); background: var(--card); color: var(--fg);
-      border-radius: 8px; min-height: 34px; padding: 5px 11px; font-size: 12px;
-      cursor: pointer; box-shadow: var(--shadow); white-space: nowrap; flex-shrink: 0; transition: background .15s;
+      border-radius: 8px; min-height: 36px; padding: 6px 13px; font-size: 0.84rem; font-weight: 600;
+      text-decoration: none; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: transform .15s ease, opacity .15s ease, background .15s ease;
     }
-    .btn:hover:not(:disabled) { background: var(--card-sub); }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .btn-toggle { border-radius: 999px; padding: 3px 10px; min-height: 28px; font-size: 11.5px; box-shadow: none; }
+    .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+    .btn-light { background: #fff; color: #0f4c81; border-color: transparent; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.32); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+    .btn-toggle { border-radius: 999px; padding: 3px 11px; min-height: 28px; font-size: 11.5px; font-weight: 500; box-shadow: none; }
+    .btn-toggle:hover:not(:disabled) { background: var(--primary-light); color: var(--title-fg); border-color: var(--accent); transform: none; opacity: 1; }
     .btn-toggle.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-toggle.active:hover:not(:disabled) { background: var(--primary); color: var(--primary-fg); }
     .alt-badge {
       display: inline-flex; align-items: center; padding: 1px 6px; margin-left: 5px;
       border-radius: 999px; background: var(--badge-bg); color: var(--badge-fg);
@@ -120,11 +149,11 @@
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+      padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; flex-wrap: wrap; }
     .card-head-left { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-    .card-title { margin: 0; font-size: 16px; font-weight: 600; }
+    .card-title { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--title-fg); }
     .card-sub { font-size: 12px; color: var(--muted); }
     .controls {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -136,7 +165,7 @@
       border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer;
       transition: background .15s, color .15s; text-align: center;
     }
-    .tab-btn:hover { background: var(--card-sub); color: var(--fg); }
+    .tab-btn:hover { background: var(--primary-light); color: var(--title-fg); }
     .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
     .seg {
       display: inline-flex; align-items: center; gap: 2px; padding: 2px;
@@ -210,7 +239,7 @@
       background: var(--border); font-size: 11px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums;
     }
     .prob-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
-    .prob-low { background: #3b82f6; }
+    .prob-low { background: #0284c7; }
     .prob-mid { background: #64748b; }
     .prob-high { background: #f59e0b; }
     .prob-high.snow { background: #0ea5e9; }
@@ -218,7 +247,7 @@
     .oni-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
     .oni-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
     .oni-tag.warm { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
-    .oni-tag.cold { background: rgba(59, 130, 246, 0.14); color: var(--primary); }
+    .oni-tag.cold { background: rgba(2, 132, 199, 0.14); color: var(--accent); }
     .oni-tag.neutral { background: rgba(100, 116, 139, 0.16); color: var(--muted); }
     .oni-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
 
@@ -228,7 +257,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 620px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; font-weight: 600; }
-    th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--card-sub); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; background: var(--card-sub); }
     tr:last-child td { border-bottom: 0; }
 
     .mobile-city-cards { display: none; flex-direction: column; gap: 10px; }
@@ -251,17 +280,17 @@
       .outlook-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 639px) {
-      .page { padding: 12px 10px calc(28px + env(safe-area-inset-bottom)); }
-      .header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
-      .title { font-size: 19px; line-height: 1.3; }
-      .subtitle { font-size: 12px; margin-top: 3px; }
-      .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; }
-      .status-pill { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 5px 9px; font-size: 11.5px; }
-      .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+      .hero { padding: calc(20px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 18px calc(14px + env(safe-area-inset-left)); }
+      .title { font-size: 1.25rem; }
+      .subtitle { font-size: 12px; margin-bottom: 12px; }
+      .hero-actions { gap: 7px; }
+      .btn { min-height: 36px; padding: 6px 11px; font-size: 12px; }
+      .status-pill { min-height: 34px; padding: 5px 10px; font-size: 11.5px; }
       .btn-toggle { min-height: 28px; padding: 3px 9px; font-size: 11px; }
-      .card { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+      .page { margin-top: 12px; padding: 0 calc(10px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+      .card { padding: 14px 12px; border-radius: 12px; margin-bottom: 12px; }
       .card-head { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
-      .card-title { font-size: 15px; }
+      .card-title { font-size: 1.02rem; }
       .card-sub { font-size: 11.5px; }
       .controls { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 10px; }
       .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
@@ -284,21 +313,22 @@
   </style>
 </head>
 <body>
-<div class="page">
-  <header class="header">
-    <div>
-      <h1 class="title">北海道五城 冬季气温与积雪实时看板</h1>
-      <p id="subtitle" class="subtitle">札幌 · 函馆 · 稚内 · 旭川 · 登别(197m) · 加载中…</p>
-    </div>
-    <div class="header-actions">
+<header class="hero">
+  <div class="hero-inner">
+    <h1 class="title">❄️ 北海道五城 冬季气温与积雪实时看板</h1>
+    <p id="subtitle" class="subtitle">札幌 · 函馆 · 稚内 · 旭川 · 登别(197m) · 加载中…</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="../japan-2027/">❄️ 12天行程攻略</a>
+      <button id="refresh-btn" class="btn btn-ghost" type="button" title="浏览器直连拉取 Open-Meteo / JMA 实时数据并做 Delta 锚定，离线回退 data/latest.json">↻ 实时刷新</button>
+      <button id="theme-toggle" class="btn btn-ghost" type="button" title="切换明暗主题">🌓 主题</button>
       <span id="status-pill" class="status-pill loading" title="点击重新加载聚合数据">
         <span class="status-dot"></span>
         <span id="status-text">初始化…</span>
       </span>
-      <button id="refresh-btn" class="btn" type="button" title="浏览器直连拉取 Open-Meteo / JMA 实时数据并做 Delta 锚定，离线回退 data/latest.json">↻ 实时刷新</button>
-      <button id="theme-toggle" class="btn" type="button" title="切换明暗主题">🌓 主题</button>
     </div>
-  </header>
+  </div>
+</header>
+<div class="page">
 
   <section class="card">
     <div class="card-head">
@@ -441,8 +471,8 @@ function getCssColor(varOrHex) {
   const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   if (val) return val;
   const map = isDarkTheme()
-    ? { "--c1": "#60a5fa", "--c2": "#34d399", "--c3": "#a78bfa", "--c4": "#fbbf24", "--c5": "#f87171", "--fg": "#f1f5f9", "--muted": "#94a3b8", "--border": "#1f2937", "--border-strong": "#334155", "--card": "#111827", "--ok": "#34d399" }
-    : { "--c1": "#2563eb", "--c2": "#10b981", "--c3": "#8b5cf6", "--c4": "#f59e0b", "--c5": "#ef4444", "--fg": "#0f172a", "--muted": "#64748b", "--border": "#e2e8f0", "--border-strong": "#cbd5e1", "--card": "#ffffff", "--ok": "#10b981" };
+    ? { "--c1": "#38bdf8", "--c2": "#34d399", "--c3": "#a78bfa", "--c4": "#fbbf24", "--c5": "#f87171", "--fg": "#f1f5f9", "--muted": "#94a3b8", "--border": "#1f2937", "--border-strong": "#334155", "--card": "#111827", "--ok": "#34d399" }
+    : { "--c1": "#0284c7", "--c2": "#10b981", "--c3": "#8b5cf6", "--c4": "#f59e0b", "--c5": "#ef4444", "--fg": "#0f172a", "--muted": "#64748b", "--border": "#e2e8f0", "--border-strong": "#cbd5e1", "--card": "#ffffff", "--ok": "#10b981" };
   return map[name] || "#60a5fa";
 }
 
