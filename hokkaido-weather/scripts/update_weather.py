@@ -18,12 +18,17 @@ Zero third-party dependencies (Python 3.9+ stdlib only).
 """
 
 import argparse
+import gzip
+import http.client
 import json
 import math
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -34,10 +39,35 @@ JST = timezone(timedelta(hours=9))
 USER_AGENT = "hokkaido-weather-dashboard/2.0 (+https://github.com)"
 
 
-def http_get_text(url: str, timeout: int = 20) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+def http_get_text(url: str, timeout: int = 20, retries: int = 3) -> str:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept-Encoding": "gzip, deflate",
+    }
+    last_exc = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+                enc = (resp.headers.get("Content-Encoding") or "").lower().strip()
+                if "gzip" in enc or raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                elif "deflate" in enc:
+                    try:
+                        raw = zlib.decompress(raw)
+                    except zlib.error:
+                        raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+                return raw.decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in (408, 429) and exc.code < 500:
+                raise
+        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+        if attempt < retries:
+            time.sleep(1.5 * (2 ** attempt))
+    raise last_exc
 
 
 def http_get_json(url: str, timeout: int = 20):
@@ -123,7 +153,11 @@ def fetch_past_ground_obs(station: dict, dates_past: list, today_jst: date):
     months_needed = sorted({(int(d[:4]), int(d[5:7])) for d in dates_past})
     etrn_by_date = {}
     for y, m in months_needed:
-        mdata = fetch_etrn_month(station, y, m, delay=0.25)
+        try:
+            mdata = fetch_etrn_month(station, y, m, delay=0.25)
+        except Exception as exc:
+            print(f"[warn] [{station['id']}] ETRN {y:04d}-{m:02d} fetch failed (skipping): {exc}", file=sys.stderr)
+            continue
         for day_int, rec in mdata.items():
             etrn_by_date[f"{y:04d}-{m:02d}-{day_int:02d}"] = rec
 
@@ -187,6 +221,7 @@ def fetch_open_meteo_layers():
     ecmwf_list = ecmwf_raw if isinstance(ecmwf_raw, list) else [ecmwf_raw]
 
     # 2) ECMWF IFS 0.25° Ensemble (51 members, 15 days)
+    #    Batch first; on failure fall back to per-station requests; degrade missing stations to None.
     ecmwf_ens_url = (
         f"https://ensemble-api.open-meteo.com/v1/ensemble"
         f"?latitude={lats}&longitude={lons}"
@@ -194,8 +229,30 @@ def fetch_open_meteo_layers():
         f"&daily=temperature_2m_mean,snowfall_sum"
         f"&hourly=snow_depth&forecast_days=15&timezone=Asia/Tokyo"
     )
-    ecmwf_ens_raw = http_get_json(ecmwf_ens_url, timeout=30)
-    ecmwf_ens_list = ecmwf_ens_raw if isinstance(ecmwf_ens_raw, list) else [ecmwf_ens_raw]
+    ecmwf_ens_list = None
+    try:
+        ecmwf_ens_raw = http_get_json(ecmwf_ens_url, timeout=35)
+        parsed = ecmwf_ens_raw if isinstance(ecmwf_ens_raw, list) else [ecmwf_ens_raw]
+        if len(parsed) == len(STATIONS):
+            ecmwf_ens_list = parsed
+        else:
+            raise ValueError(f"Expected {len(STATIONS)} ensemble items, got {len(parsed)}")
+    except Exception as exc:
+        print(f"[warn] ECMWF 51m batch failed, falling back to per-station: {exc}", file=sys.stderr)
+        ecmwf_ens_list = []
+        for s in STATIONS:
+            single_url = (
+                f"https://ensemble-api.open-meteo.com/v1/ensemble"
+                f"?latitude={s['lat']:.4f}&longitude={s['lon']:.4f}"
+                f"&models=ecmwf_ifs025"
+                f"&daily=temperature_2m_mean,snowfall_sum"
+                f"&hourly=snow_depth&forecast_days=15&timezone=Asia/Tokyo"
+            )
+            try:
+                ecmwf_ens_list.append(http_get_json(single_url, timeout=30))
+            except Exception as s_exc:
+                print(f"[warn] [{s['id']}] ECMWF 51m degraded to None: {s_exc}", file=sys.stderr)
+                ecmwf_ens_list.append(None)
 
     # 3) Optional GEFS 0.5° Ensemble (35 days, coarse extended trend for Days 16-35)
     gefs_list, land_map = None, {}
@@ -369,29 +426,33 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
         }
     ec_sd = daily_max_depth_cm(ecmwf["hourly"]["time"], ecmwf["hourly"]["snow_depth"])
 
-    # Parse ECMWF 51-member ensemble
-    ens_daily_idx = {d: i for i, d in enumerate(ecmwf_ens["daily"]["time"])}
-    ens_tmean_keys = [k for k in ecmwf_ens["daily"] if k.startswith("temperature_2m_mean")]
-    ens_sf_keys = [k for k in ecmwf_ens["daily"] if k.startswith("snowfall_sum")]
-    ens_sd_keys = [k for k in ecmwf_ens["hourly"] if k.startswith("snow_depth")]
-    ens_mem_sd = [daily_max_depth_cm(ecmwf_ens["hourly"]["time"], ecmwf_ens["hourly"][k]) for k in ens_sd_keys]
-
+    # Parse ECMWF 51-member ensemble (gracefully handle None)
+    ens_daily_idx = {}
+    ens_tmean_keys, ens_sf_keys, ens_sd_keys, ens_mem_sd = [], [], [], []
     ec_ens_t_mean, ec_ens_t_p25, ec_ens_t_p75 = {}, {}, {}
     ec_ens_sd_mean, ec_ens_sd_p25, ec_ens_sd_p75 = {}, {}, {}
-    for i in range(today_idx, ecmwf_end_idx + 1):
-        d = dates[i]
-        di = ens_daily_idx.get(d)
-        if di is not None:
-            tv = [ecmwf_ens["daily"][k][di] for k in ens_tmean_keys if ecmwf_ens["daily"][k][di] is not None]
-            if tv:
-                ec_ens_t_mean[d] = avg(tv)
-                ec_ens_t_p25[d] = pct(tv, 25)
-                ec_ens_t_p75[d] = pct(tv, 75)
-        dv = [m[d] for m in ens_mem_sd if d in m]
-        if dv:
-            ec_ens_sd_mean[d] = avg(dv)
-            ec_ens_sd_p25[d] = pct(dv, 25)
-            ec_ens_sd_p75[d] = pct(dv, 75)
+    if ecmwf_ens and isinstance(ecmwf_ens.get("daily"), dict) and isinstance(ecmwf_ens.get("hourly"), dict):
+        ens_daily_idx = {d: i for i, d in enumerate(ecmwf_ens["daily"].get("time") or [])}
+        ens_tmean_keys = [k for k in ecmwf_ens["daily"] if k.startswith("temperature_2m_mean")]
+        ens_sf_keys = [k for k in ecmwf_ens["daily"] if k.startswith("snowfall_sum")]
+        ens_sd_keys = [k for k in ecmwf_ens["hourly"] if k.startswith("snow_depth")]
+        ens_times = ecmwf_ens["hourly"].get("time") or []
+        ens_mem_sd = [daily_max_depth_cm(ens_times, ecmwf_ens["hourly"][k]) for k in ens_sd_keys]
+
+        for i in range(today_idx, ecmwf_end_idx + 1):
+            d = dates[i]
+            di = ens_daily_idx.get(d)
+            if di is not None:
+                tv = [ecmwf_ens["daily"][k][di] for k in ens_tmean_keys if ecmwf_ens["daily"][k][di] is not None]
+                if tv:
+                    ec_ens_t_mean[d] = avg(tv)
+                    ec_ens_t_p25[d] = pct(tv, 25)
+                    ec_ens_t_p75[d] = pct(tv, 75)
+            dv = [m[d] for m in ens_mem_sd if d in m]
+            if dv:
+                ec_ens_sd_mean[d] = avg(dv)
+                ec_ens_sd_p25[d] = pct(dv, 25)
+                ec_ens_sd_p75[d] = pct(dv, 75)
 
     # Parse optional GEFS 16-35d coarse trend
     g_tmean, g_tmax, g_tmin, g_sf, g_sd, g_sd_p25, g_sd_p75 = {}, {}, {}, {}, {}, {}, {}
