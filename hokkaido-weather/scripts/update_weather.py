@@ -534,8 +534,12 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
             def ext_temp(key, g_map, prev_arr):
                 if d not in g_map:
                     return prev_arr[-1]
-                anchor_ec = ec_daily.get(splice_iso, {}).get(key, prev_arr[-1])
-                anchor_g = g_map.get(splice_iso, g_map[d])
+                anchor_ec = ec_daily.get(splice_iso, {}).get(key)
+                if anchor_ec is None:
+                    anchor_ec = prev_arr[-1]
+                anchor_g = g_map.get(splice_iso)
+                if anchor_g is None:
+                    anchor_g = g_map[d]
                 res = anchor_ec - (anchor_g + t_biases[key])
                 return g_map[d] + t_biases[key] + res * math.exp(-k / 2.5)
             v_mean = ext_temp("tmean", g_tmean, tmean)
