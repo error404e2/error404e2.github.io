@@ -310,6 +310,141 @@
       .summary { font-size: 11.5px; gap: 4px 10px; }
       .note { font-size: 11.5px; }
     }
+  
+    /* JMA Real-time Weather Warnings */
+    .warn-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .warn-city {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--border-strong);
+      text-decoration: none;
+      color: var(--fg);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .warn-city:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+    .warn-city.lvl-clear { border-left-color: var(--ok); }
+    .warn-city.lvl-advisory { border-left-color: #d97706; }
+    .warn-city.lvl-warning { border-left-color: #dc2626; }
+    .warn-city.lvl-emergency { border-left-color: #7e22ce; }
+    .warn-city-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .warn-city-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--fg);
+    }
+    .warn-city-region {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .warn-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .w-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .w-pill.clear {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+    }
+    .w-pill.advisory {
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+    }
+    .w-pill.warning {
+      background: rgba(239, 68, 68, 0.16);
+      color: #b91c1c;
+    }
+    .w-pill.emergency {
+      background: rgba(147, 51, 234, 0.18);
+      color: #6b21a8;
+    }
+    .w-pill.err {
+      background: var(--ext-bg);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .w-pill.clear { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; }
+      :root:not([data-theme="light"]) .w-pill.advisory { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+      :root:not([data-theme="light"]) .w-pill.warning { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+      :root:not([data-theme="light"]) .w-pill.emergency { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
+    }
+    :root[data-theme="dark"] .w-pill.clear { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; }
+    :root[data-theme="dark"] .w-pill.advisory { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+    :root[data-theme="dark"] .w-pill.warning { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+    :root[data-theme="dark"] .w-pill.emergency { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
+
+    .warn-headlines {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--card-sub);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.81rem;
+      color: var(--muted);
+      line-height: 1.55;
+      display: none;
+    }
+    .warn-headlines.show { display: block; }
+    .warn-headline-item { margin: 2px 0; }
+    .warn-headline-item strong { color: var(--fg); font-weight: 600; }
+    .warn-link {
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .warn-link:hover { text-decoration: underline; }
+    @media (max-width: 900px) {
+      .warn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .warn-grid { grid-template-columns: 1fr; gap: 8px; }
+      .warn-city {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 11px;
+      }
+      .warn-city-top {
+        flex-direction: column;
+        gap: 1px;
+        flex: 0 0 auto;
+      }
+      .warn-badges { justify-content: flex-end; }
+    }
+
   </style>
 </head>
 <body>
@@ -330,6 +465,18 @@
   </div>
 </header>
 <div class="page">
+
+  <section class="card" id="jma-warnings-card">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">⚠️ 日本气象厅（JMA）五城实时气象预警</h2>
+        <span id="jma-warn-meta" class="card-sub">直连 JMA 官方防灾接口 · 加载中…</span>
+      </div>
+      <a class="warn-link" href="https://www.jma.go.jp/bosai/warning/#area_type=offices&area_code=016000" target="_blank" rel="noopener noreferrer">JMA 官网详情 ↗</a>
+    </div>
+    <div id="jma-warn-grid" class="warn-grid"></div>
+    <div id="jma-warn-headlines" class="warn-headlines"></div>
+  </section>
 
   <section class="card">
     <div class="card-head">
@@ -443,11 +590,11 @@
 <script>
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CITIES = [
-  { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, amedas_id: "14163", alt_m: 17, alt_note: "" },
-  { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, amedas_id: "23232", alt_m: 35, alt_note: "" },
-  { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, amedas_id: "11016", alt_m: 3, alt_note: "" },
-  { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, amedas_id: "12442", alt_m: 120, alt_note: "" },
-  { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, amedas_id: "21312", alt_m: 197, alt_note: "197m 温泉侧" }
+  { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, amedas_id: "14163", alt_m: 17, alt_note: "", jma_office: "016000", jma_class20: "0110000", jma_region: "石狩地方" },
+  { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, amedas_id: "23232", alt_m: 35, alt_note: "", jma_office: "017000", jma_class20: "0120200", jma_region: "渡岛地方" },
+  { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, amedas_id: "11016", alt_m: 3, alt_note: "", jma_office: "011000", jma_class20: "0121400", jma_region: "宗谷地方" },
+  { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, amedas_id: "12442", alt_m: 120, alt_note: "", jma_office: "012000", jma_class20: "0120400", jma_region: "上川地方" },
+  { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, amedas_id: "21312", alt_m: 197, alt_note: "197m 温泉侧", jma_office: "015000", jma_class20: "0123000", jma_region: "胆振地方" }
 ];
 const LIVE_CACHE_KEY = "hokkaido_weather_live_cache_v1";
 let BASE_LATEST = null;
@@ -1701,6 +1848,204 @@ async function liveRefresh() {
   }
 }
 
+
+/* ==================== JMA Official Weather Warnings ==================== */
+const JMA_WARN_CACHE_KEY = "hokkaido_jma_warnings_v1";
+const JMA_WARN_CODES = {
+  "32": { zh: "暴风雪特别警报", ja: "暴風雪特別警報", level: "emergency", rank: 3 },
+  "33": { zh: "大雨特别警报", ja: "大雨特別警報", level: "emergency", rank: 3 },
+  "35": { zh: "暴风特别警报", ja: "暴風特別警報", level: "emergency", rank: 3 },
+  "36": { zh: "大雪特别警报", ja: "大雪特別警報", level: "emergency", rank: 3 },
+  "37": { zh: "波浪特别警报", ja: "波浪特別警報", level: "emergency", rank: 3 },
+  "38": { zh: "风暴潮特别警报", ja: "高潮特別警報", level: "emergency", rank: 3 },
+  "02": { zh: "暴风雪警报", ja: "暴風雪警報", level: "warning", rank: 2 },
+  "03": { zh: "大雨警报", ja: "大雨警報", level: "warning", rank: 2 },
+  "04": { zh: "洪水警报", ja: "洪水警報", level: "warning", rank: 2 },
+  "05": { zh: "暴风警报", ja: "暴風警報", level: "warning", rank: 2 },
+  "06": { zh: "大雪警报", ja: "大雪警報", level: "warning", rank: 2 },
+  "07": { zh: "波浪警报", ja: "波浪警報", level: "warning", rank: 2 },
+  "08": { zh: "风暴潮警报", ja: "高潮警報", level: "warning", rank: 2 },
+  "10": { zh: "大雨注意报", ja: "大雨注意報", level: "advisory", rank: 1 },
+  "12": { zh: "大雪注意报", ja: "大雪注意報", level: "advisory", rank: 1 },
+  "13": { zh: "风雪注意报", ja: "風雪注意報", level: "advisory", rank: 1 },
+  "14": { zh: "雷电注意报", ja: "雷注意報", level: "advisory", rank: 1 },
+  "15": { zh: "强风注意报", ja: "強風注意報", level: "advisory", rank: 1 },
+  "16": { zh: "波浪注意报", ja: "波浪注意報", level: "advisory", rank: 1 },
+  "17": { zh: "融雪注意报", ja: "融雪注意報", level: "advisory", rank: 1 },
+  "18": { zh: "洪水注意报", ja: "洪水注意報", level: "advisory", rank: 1 },
+  "19": { zh: "风暴潮注意报", ja: "高潮注意報", level: "advisory", rank: 1 },
+  "20": { zh: "浓雾注意报", ja: "濃霧注意報", level: "advisory", rank: 1 },
+  "21": { zh: "干燥注意报", ja: "乾燥注意報", level: "advisory", rank: 1 },
+  "22": { zh: "雪崩注意报", ja: "なだれ注意報", level: "advisory", rank: 1 },
+  "23": { zh: "低温注意报", ja: "低温注意報", level: "advisory", rank: 1 },
+  "24": { zh: "霜冻注意报", ja: "霜注意報", level: "advisory", rank: 1 },
+  "25": { zh: "结冰注意报", ja: "着氷注意報", level: "advisory", rank: 1 },
+  "26": { zh: "积雪附着注意报", ja: "着雪注意報", level: "advisory", rank: 1 },
+  "27": { zh: "其他注意报", ja: "その他の注意報", level: "advisory", rank: 1 }
+};
+
+function parseCityWarnings(officeJson, city) {
+  const active = [];
+  if (!officeJson || !Array.isArray(officeJson.areaTypes)) return active;
+  let matchedArea = null;
+  for (const at of officeJson.areaTypes) {
+    if (!at || !Array.isArray(at.areas)) continue;
+    const found = at.areas.find(a => a.code === city.jma_class20);
+    if (found) { matchedArea = found; break; }
+  }
+  if (!matchedArea || !Array.isArray(matchedArea.warnings)) return active;
+  for (const w of matchedArea.warnings) {
+    if (!w || !w.code) continue;
+    if (w.status !== "発表" && w.status !== "継続") continue;
+    const info = JMA_WARN_CODES[String(w.code)] || { zh: `预警(${w.code})`, ja: `コード${w.code}`, level: "advisory", rank: 1 };
+    active.push({ ...info, code: String(w.code), status: w.status });
+  }
+  active.sort((a, b) => b.rank - a.rank || a.code.localeCompare(b.code));
+  return active;
+}
+
+function fmtJmaTime(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    const parts = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Tokyo", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+    }).formatToParts(d);
+    const get = t => (parts.find(p => p.type === t) || {}).value || "";
+    return `${get("month")}/${get("day")} ${get("hour")}:${get("minute")} JST`;
+  } catch (_) {
+    return iso.slice(5, 16).replace("T", " ");
+  }
+}
+
+function renderJmaWarnings(resultsMap, fetchedAt) {
+  const grid = document.getElementById("jma-warn-grid");
+  const meta = document.getElementById("jma-warn-meta");
+  const hlBox = document.getElementById("jma-warn-headlines");
+  if (!grid || !meta) return;
+
+  let activeCities = 0;
+  let okCount = 0;
+  let latestReport = "";
+  const headlines = [];
+  const seenHl = new Set();
+
+  grid.innerHTML = "";
+  CITIES.forEach((city) => {
+    const res = resultsMap[city.id];
+    const a = document.createElement("a");
+    a.className = "warn-city";
+    a.href = `https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=${city.jma_class20}`;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+
+    const top = document.createElement("div");
+    top.className = "warn-city-top";
+    top.innerHTML = `<span class="warn-city-name">${city.name}</span><span class="warn-city-region">${city.jma_region}</span>`;
+
+    const badges = document.createElement("div");
+    badges.className = "warn-badges";
+
+    if (!res || res.error) {
+      badges.innerHTML = `<span class="w-pill err">暂未获取</span>`;
+    } else {
+      okCount++;
+      if (res.reportDatetime && res.reportDatetime > latestReport) latestReport = res.reportDatetime;
+      const list = res.warnings || [];
+      if (list.length === 0) {
+        a.classList.add("lvl-clear");
+        badges.innerHTML = `<span class="w-pill clear">✓ 无预警</span>`;
+      } else {
+        activeCities++;
+        const topLvl = list[0].level;
+        a.classList.add(`lvl-${topLvl}`);
+        list.forEach((w) => {
+          const sp = document.createElement("span");
+          sp.className = `w-pill ${w.level}`;
+          sp.title = `${w.ja}（${w.status}）`;
+          sp.textContent = w.zh;
+          badges.appendChild(sp);
+        });
+        if (res.headlineText && res.headlineText.trim()) {
+          const key = `${res.publishingOffice || city.name}:${res.headlineText.trim()}`;
+          if (!seenHl.has(key)) {
+            seenHl.add(key);
+            headlines.push({ office: res.publishingOffice || city.name, text: res.headlineText.trim() });
+          }
+        }
+      }
+    }
+
+    a.appendChild(top);
+    a.appendChild(badges);
+    grid.appendChild(a);
+  });
+
+  if (okCount === 0) {
+    meta.textContent = "JMA 预警接口暂时不可达 · 请点击右侧查看官网";
+  } else {
+    const timeLabel = latestReport ? fmtJmaTime(latestReport) : (fetchedAt ? fmtJmaTime(new Date(fetchedAt).toISOString()) : "");
+    const summary = activeCities > 0 ? `当前 ${activeCities}/5 城有生效预警` : "五城当前均无气象预警";
+    meta.textContent = `${summary}${timeLabel ? " · JMA 发布：" + timeLabel : ""} · 点击城市查详情`;
+  }
+
+  if (hlBox) {
+    if (headlines.length > 0) {
+      hlBox.innerHTML = headlines.map(h =>
+        `<div class="warn-headline-item"><strong>${h.office}</strong>：${h.text}</div>`
+      ).join("");
+      hlBox.classList.add("show");
+    } else {
+      hlBox.innerHTML = "";
+      hlBox.classList.remove("show");
+    }
+  }
+}
+
+async function loadJmaWarnings(forceLive = false) {
+  const meta = document.getElementById("jma-warn-meta");
+  if (!forceLive) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(JMA_WARN_CACHE_KEY) || "null");
+      if (cached && cached.data && (Date.now() - cached.saved_at) < 10 * 60 * 1000) {
+        renderJmaWarnings(cached.data, cached.saved_at);
+        return;
+      }
+    } catch (_) {}
+  }
+  if (meta) meta.textContent = "正在直连日本气象厅（JMA）拉取五城最新预警…";
+
+  const settled = await Promise.allSettled(
+    CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/warning/data/warning/${c.jma_office}.json`, 10000))
+  );
+  const resultsMap = {};
+  let anyOk = false;
+  CITIES.forEach((city, idx) => {
+    const r = settled[idx];
+    if (r && r.status === "fulfilled" && r.value) {
+      anyOk = true;
+      resultsMap[city.id] = {
+        reportDatetime: r.value.reportDatetime || "",
+        publishingOffice: r.value.publishingOffice || "",
+        headlineText: r.value.headlineText || "",
+        warnings: parseCityWarnings(r.value, city)
+      };
+    } else {
+      resultsMap[city.id] = { error: true };
+    }
+  });
+
+  if (anyOk) {
+    const nowTs = Date.now();
+    try {
+      localStorage.setItem(JMA_WARN_CACHE_KEY, JSON.stringify({ saved_at: nowTs, data: resultsMap }));
+    } catch (_) {}
+    renderJmaWarnings(resultsMap, nowTs);
+  } else {
+    renderJmaWarnings(resultsMap, null);
+  }
+}
+
 let lastMob = isMobile();
 function init() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -1709,7 +2054,7 @@ function init() {
     document.documentElement.setAttribute("data-theme", cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark"));
     renderAll();
   });
-  document.getElementById("refresh-btn").addEventListener("click", () => liveRefresh());
+  document.getElementById("refresh-btn").addEventListener("click", () => { liveRefresh(); loadJmaWarnings(true); });
   document.getElementById("status-pill").addEventListener("click", () => liveRefresh());
   document.getElementById("t-ext-toggle").addEventListener("click", () => {
     tState.showExt = !tState.showExt;
@@ -1732,6 +2077,7 @@ function init() {
   new ResizeObserver(() => { drawSnow(); }).observe(document.getElementById("s-wrap"));
 
   loadData(false);
+  loadJmaWarnings(false);
 }
 
 init();
