@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -176,6 +178,37 @@ def extract_day_block(sc_map: dict, ja_map: dict, day_key: str) -> dict:
     }
 
 
+def commit_if_needed(payload: dict) -> None:
+    rel_path = "hokkaido-weather/data/jr_status.json"
+    try:
+        old_raw = subprocess.check_output(
+            ["git", "show", f"HEAD:{rel_path}"], stderr=subprocess.DEVNULL
+        ).decode("utf-8")
+        old_data = json.loads(old_raw)
+    except Exception:
+        old_data = None
+
+    changed = (
+        old_data is None
+        or old_data.get("today") != payload.get("today")
+        or old_data.get("tomorrow") != payload.get("tomorrow")
+    )
+    is_hourly = datetime.now(timezone.utc).minute < 20
+    is_manual = os.environ.get("EVENT_NAME", "") == "workflow_dispatch"
+    if not (changed or is_hourly or is_manual):
+        print("No status change and not hourly heartbeat; skipping commit.")
+        return
+
+    print(f"Proceeding to commit (changed={changed}, is_hourly={is_hourly}, is_manual={is_manual}).")
+    subprocess.check_call(["git", "config", "user.name", "github-actions[bot]"])
+    subprocess.check_call(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
+    subprocess.check_call(["git", "add", rel_path])
+    diff = subprocess.run(["git", "diff", "--cached", "--quiet"])
+    if diff.returncode != 0:
+        subprocess.check_call(["git", "commit", "-m", "chore(jr-status): update JR Hokkaido operation status"])
+        subprocess.check_call(["git", "push"])
+
+
 def main() -> int:
     sc_map = {}
     ja_map = {}
@@ -216,6 +249,9 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {out_path} ({out_path.stat().st_size} bytes), jrh_time={jrh_time}")
+
+    if "--commit" in sys.argv[1:]:
+        commit_if_needed(payload)
     return 0
 
 
