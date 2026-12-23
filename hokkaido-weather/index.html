@@ -310,7 +310,7 @@
     </div>
     <div class="controls">
       <div id="t-city-tabs" class="tabs"></div>
-      <div id="t-mode-tabs" class="seg cols-2"></div>
+      <div id="t-mode-tabs" class="seg"></div>
     </div>
     <div id="t-legend" class="legend"></div>
     <div id="t-mob-readout" class="mob-readout">轻触或左右滑动图表查看当日气温数值</div>
@@ -718,7 +718,7 @@ function renderTemp() {
   tCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.city = b.dataset.id; tState.hover = null; renderTemp(); });
 
   if (tState.city === "all") {
-    tModeTabs.className = "seg cols-2";
+    tModeTabs.className = "seg";
     tModeTabs.innerHTML = T_METRICS.map(m => `<button class="tab-btn ${tState.metric === m.key ? "active" : ""}" data-m="${m.key}">${m.label}</button>`).join("");
     tModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.metric = b.dataset.m; renderTemp(); });
   } else {
