@@ -1,81 +1,15 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-24 02:31 JST",
-  "jrh_time": "2026年12月24日02点31分现在",
+  "fetched_at": "2026-12-24 07:08 JST",
+  "jrh_time": "2026年12月24日07点08分现在",
   "today": {
-    "date_text": "12/23",
-    "area_status": {
-      "spo": 2,
-      "doo": 2,
-      "donan": 2,
-      "dohoku": 2
-    },
-    "lines": [
-      {
-        "key": "express",
-        "name": "特急列车（北斗·宗谷·佐吕别）",
-        "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
-        "area_key": "doo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "soya",
-        "name": "宗谷线（旭川 ↔ 稚内）",
-        "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
-        "area_key": "dohoku",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "hakodate",
-        "name": "函馆线（函馆 ↔ 札幌 ↔ 旭川）",
-        "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
-        "area_key": "donan",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "muroran",
-        "name": "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）",
-        "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
-        "area_key": "doo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "hakochise",
-        "name": "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）",
-        "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
-        "area_key": "spo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "airport",
-        "name": "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）",
-        "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
-        "area_key": "spo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
-        "is_weather": false
-      }
-    ],
-    "notices": []
-  },
-  "tomorrow": {
     "date_text": "12/24",
     "area_status": {
       "spo": 1,
       "doo": 1,
-      "donan": 2,
-      "dohoku": 2
+      "donan": 0,
+      "dohoku": 0
     },
     "lines": [
       {
@@ -84,7 +18,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -93,7 +27,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -102,7 +36,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -111,7 +45,7 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -147,5 +81,71 @@
         "is_weather": false
       }
     ]
+  },
+  "tomorrow": {
+    "date_text": "12/25",
+    "area_status": {
+      "spo": 0,
+      "doo": 0,
+      "donan": 0,
+      "dohoku": 0
+    },
+    "lines": [
+      {
+        "key": "express",
+        "name": "特急列车（北斗·宗谷·佐吕别）",
+        "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
+        "area_key": "doo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "soya",
+        "name": "宗谷线（旭川 ↔ 稚内）",
+        "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
+        "area_key": "dohoku",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "hakodate",
+        "name": "函馆线（函馆 ↔ 札幌 ↔ 旭川）",
+        "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
+        "area_key": "donan",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "muroran",
+        "name": "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）",
+        "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
+        "area_key": "doo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "hakochise",
+        "name": "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）",
+        "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
+        "area_key": "spo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "airport",
+        "name": "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）",
+        "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
+        "area_key": "spo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+        "status": 0,
+        "is_weather": false
+      }
+    ],
+    "notices": []
   }
 }
