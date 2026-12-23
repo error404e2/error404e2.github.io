@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>2027年1月 日本关东 × 北海道 12天11晚行程表</title>
   <style>
     :root {
@@ -35,7 +35,7 @@
     .hero {
       background: linear-gradient(135deg, #0f3460 0%, #165a8a 55%, #2b8cbe 100%);
       color: #fff;
-      padding: 28px 20px 24px;
+      padding: calc(28px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 24px calc(20px + env(safe-area-inset-left));
     }
     .hero-inner {
       max-width: 1020px;
@@ -80,10 +80,35 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255,255,255,0.92);
+      background: rgba(255,255,255,0.94);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
+    .nav-wrap::before,
+    .nav-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 2;
+    }
+    .nav-wrap::before {
+      left: 0;
+      background: linear-gradient(to right, rgba(255,255,255,0.96), rgba(255,255,255,0));
+    }
+    .nav-wrap::after {
+      right: 0;
+      background: linear-gradient(to left, rgba(255,255,255,0.96), rgba(255,255,255,0));
+    }
+    .nav-wrap.can-scroll-left::before { opacity: 1; }
+    .nav-wrap.can-scroll-right::after { opacity: 1; }
     .nav-bar {
       max-width: 1020px;
       margin: 0 auto;
@@ -92,26 +117,37 @@
       gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
     }
     .nav-bar::-webkit-scrollbar { display: none; }
     .nav-pill {
       flex: 0 0 auto;
-      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       font-weight: 500;
       color: var(--text);
       background: var(--tag-bg);
       text-decoration: none;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .nav-pill:hover { background: var(--primary-light); color: var(--primary); }
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+    }
 
     .container {
       max-width: 1020px;
       margin: 20px auto 48px;
-      padding: 0 16px;
+      padding: 0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
     }
 
     .card {
@@ -121,7 +157,7 @@
       padding: 20px;
       margin-bottom: 18px;
       box-shadow: var(--shadow);
-      scroll-margin-top: 64px;
+      scroll-margin-top: var(--sticky-nav-h, 72px);
     }
 
     .card-header {
@@ -280,18 +316,113 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.82rem;
-      padding: 16px;
+      padding: 16px calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     }
 
-    @media (max-width: 640px) {
-      .card { padding: 15px 14px; }
-      table { min-width: 560px; font-size: 0.84rem; }
-      th, td { padding: 8px 8px; }
+    .back-to-top {
+      position: fixed;
+      right: calc(16px + env(safe-area-inset-right));
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      z-index: 60;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 76, 129, 0.18);
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(15, 76, 129, 0.28);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .back-to-top.show {
+      opacity: 0.94;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .back-to-top:active { transform: scale(0.94); }
+
+    @media (max-width: 720px) {
+      .hero-actions { gap: 8px; }
+      .btn { min-height: 42px; padding: 10px 14px; font-size: 0.9rem; }
+      .nav-bar { padding: 9px 14px; gap: 7px; }
+      .nav-pill { min-height: 40px; padding: 8px 14px; font-size: 0.88rem; }
+      .card { padding: 15px 13px; border-radius: 12px; }
+      .card-title { font-size: 1.06rem; }
+
+      .checklist li { padding: 12px 10px; gap: 12px; font-size: 0.94rem; }
+      .checklist input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; }
+      .checklist label { display: block; flex: 1 1 auto; }
+
+      .table-wrap { overflow-x: visible; }
+      table { min-width: 0; font-size: 0.88rem; display: block; width: 100%; }
+      thead { display: none; }
+      tbody { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+      tbody tr {
+        display: block;
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 10px 12px;
+      }
+      tbody tr.total-row {
+        background: #f0f9ff;
+        border: 1.5px solid #7dd3fc;
+      }
+      tbody tr.total-row td {
+        background: transparent;
+        border-top: none;
+      }
+      tbody td {
+        display: grid;
+        grid-template-columns: minmax(76px, 28%) 1fr;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px dashed #e2e8f0;
+        text-align: left !important;
+        white-space: normal !important;
+        width: auto;
+      }
+      tbody td:last-child { border-bottom: none; padding-bottom: 2px; }
+      tbody td.cell-empty { display: none !important; }
+      tbody td::before {
+        content: attr(data-label);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted);
+        padding-top: 1px;
+      }
+      tbody td.time-col {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0 0 7px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.92rem;
+        color: var(--primary);
+      }
+      tbody td.time-col::before {
+        font-weight: 500;
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      tbody td.num { font-variant-numeric: tabular-nums; }
     }
 
     @media print {
       body { background: #fff; font-size: 11px; }
-      .nav-wrap, .hero-actions { display: none !important; }
+      .nav-wrap, .hero-actions, .back-to-top { display: none !important; }
       .hero { background: #0f4c81 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 16px; }
       .container { margin: 10px auto; padding: 0; max-width: 100%; }
       .card { box-shadow: none; break-inside: avoid; margin-bottom: 12px; padding: 12px; }
@@ -751,6 +882,106 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     });
   });
+
+  // 1) Auto-populate data-label on all table cells and hide empty cells on mobile
+  document.querySelectorAll('table').forEach((table) => {
+    const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+    if (!headers.length) return;
+    table.querySelectorAll('tbody tr').forEach((tr) => {
+      Array.from(tr.children).forEach((td, idx) => {
+        if (td.tagName !== 'TD') return;
+        const label = headers[idx] || '';
+        td.setAttribute('data-label', label);
+        if (td.textContent.trim() === '') {
+          td.classList.add('cell-empty');
+        }
+      });
+    });
+  });
+
+  // 2) Sticky nav dynamic scroll-margin-top + left/right fade hints
+  const navWrap = document.querySelector('.nav-wrap');
+  const navBar = document.querySelector('.nav-bar');
+  const navPills = Array.from(document.querySelectorAll('.nav-pill'));
+  const sections = navPills
+    .map((pill) => document.querySelector(pill.getAttribute('href')))
+    .filter(Boolean);
+
+  function updateNavHeight() {
+    if (!navWrap) return;
+    const h = Math.ceil(navWrap.getBoundingClientRect().height) + 12;
+    document.documentElement.style.setProperty('--sticky-nav-h', h + 'px');
+  }
+
+  function updateNavFades() {
+    if (!navWrap || !navBar) return;
+    const maxScroll = navBar.scrollWidth - navBar.clientWidth;
+    navWrap.classList.toggle('can-scroll-left', navBar.scrollLeft > 4);
+    navWrap.classList.toggle('can-scroll-right', maxScroll > 4 && navBar.scrollLeft < maxScroll - 4);
+  }
+
+  // 3) ScrollSpy active section highlight & auto-center pill
+  let lastActiveId = null;
+  function setActivePill(id) {
+    if (!id || id === lastActiveId) return;
+    lastActiveId = id;
+    navPills.forEach((pill) => {
+      const isActive = pill.getAttribute('href') === '#' + id;
+      pill.classList.toggle('active', isActive);
+      if (isActive && navBar) {
+        const pillLeft = pill.offsetLeft;
+        const targetScroll = pillLeft - (navBar.clientWidth / 2) + (pill.offsetWidth / 2);
+        navBar.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+      }
+    });
+  }
+
+  function updateScrollSpy() {
+    if (!sections.length) return;
+    const offset = (navWrap ? navWrap.getBoundingClientRect().height : 60) + 40;
+    let current = sections[0].id;
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= offset) {
+        current = sec.id;
+      } else {
+        break;
+      }
+    }
+    if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40)) {
+      current = sections[sections.length - 1].id;
+    }
+    setActivePill(current);
+  }
+
+  // 4) Back-to-top button
+  const backBtn = document.createElement('button');
+  backBtn.id = 'back-to-top';
+  backBtn.className = 'back-to-top';
+  backBtn.type = 'button';
+  backBtn.setAttribute('aria-label', '回到顶部');
+  backBtn.title = '回到顶部';
+  backBtn.textContent = '↑';
+  document.body.appendChild(backBtn);
+  backBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function onScroll() {
+    backBtn.classList.toggle('show', window.scrollY > 320);
+    updateScrollSpy();
+  }
+
+  if (navBar) navBar.addEventListener('scroll', updateNavFades, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    updateNavHeight();
+    updateNavFades();
+    updateScrollSpy();
+  }, { passive: true });
+
+  updateNavHeight();
+  updateNavFades();
+  onScroll();
 </script>
 </body>
 </html>
