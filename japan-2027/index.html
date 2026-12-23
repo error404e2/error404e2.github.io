@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027年1月 日本关东 × 北海道 12天11晚行程表</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --accent: #0284c7;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --tag-bg: #f1f5f9;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f3460 0%, #165a8a 55%, #2b8cbe 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+    }
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      letter-spacing: 0.3px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.92rem;
+      opacity: 0.92;
+      margin-bottom: 16px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.32); }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--tag-bg);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { background: var(--primary-light); color: var(--primary); }
+
+    .container {
+      max-width: 1020px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 64px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .day-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .date-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .alert-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .alert-box li { margin-bottom: 4px; }
+
+    .note-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      min-width: 640px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .time-col {
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      width: 108px;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .total-row td {
+      background: #f0f9ff;
+      font-weight: 700;
+      color: var(--primary);
+      border-top: 2px solid #bae6fd;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--tag-bg);
+      color: #475569;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .tag-blue { background: #e0f2fe; color: #0369a1; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+    .mini-card h4 { margin: 0 0 6px; color: var(--primary); font-size: 0.92rem; }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 8px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist input[type="checkbox"] {
+      margin-top: 4px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .checklist li.done label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .checklist label { cursor: pointer; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 15px 14px; }
+      table { min-width: 560px; font-size: 0.84rem; }
+      th, td { padding: 8px 8px; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 11px; }
+      .nav-wrap, .hero-actions { display: none !important; }
+      .hero { background: #0f4c81 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 16px; }
+      .container { margin: 10px auto; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; break-inside: avoid; margin-bottom: 12px; padding: 12px; }
+      table { min-width: 0; font-size: 10.5px; }
+      th, td { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>❄️ 2027年1月 日本关东 × 北海道 12天11晚日程表</h1>
+    <div class="hero-meta">
+      <span>📅 2027/01/10（周日）— 01/21（周四）</span>
+      <span>👥 3位成人同行</span>
+      <span>🚆 JR北海道7日券：1/13 — 1/19</span>
+      <span>💱 参考汇率：1 CNY ≈ 24.11 JPY</span>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-light" onclick="window.print()">🖨️ 导出 / 打印 PDF</button>
+      <a class="btn btn-ghost" href="../hokkaido-weather/">🌡️ 北海道天气看板</a>
+      <a class="btn btn-ghost" href="#checklist">✅ 行前防踩坑清单</a>
+      <a class="btn btn-ghost" href="#budget">💴 现场费用预算</a>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-wrap" aria-label="行程快速导航">
+  <div class="nav-bar">
+    <a class="nav-pill" href="#overview">概览与机酒</a>
+    <a class="nav-pill" href="#day1">D1 1/10 抵东京</a>
+    <a class="nav-pill" href="#day2">D2 1/11 江之岛→函馆</a>
+    <a class="nav-pill" href="#day3">D3 1/12 函馆</a>
+    <a class="nav-pill" href="#day4">D4 1/13 登别/竹浦</a>
+    <a class="nav-pill" href="#day5">D5 1/14 札幌初探</a>
+    <a class="nav-pill" href="#day6">D6 1/15 小樽</a>
+    <a class="nav-pill" href="#day7">D7 1/16 札幌深度</a>
+    <a class="nav-pill" href="#day8">D8 1/17 稚内</a>
+    <a class="nav-pill" href="#day9">D9 1/18 宗谷岬→旭川</a>
+    <a class="nav-pill" href="#day10">D10 1/19 旭川+青池</a>
+    <a class="nav-pill" href="#day11">D11 1/20 回东京/秋叶原</a>
+    <a class="nav-pill" href="#day12">D12 1/21 返深</a>
+    <a class="nav-pill" href="#checklist">行前清单</a>
+    <a class="nav-pill" href="#budget">费用预算</a>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- Overview -->
+  <section id="overview" class="card">
+    <div class="card-header">
+      <h2 class="card-title">✈️ 航班、住宿与季节提示总览</h2>
+      <span class="date-sub">公开页面已隐去姓名与订单号等隐私信息</span>
+    </div>
+
+    <div class="alert-box">
+      <strong>1 月冬季假日与季节重要提示：</strong>
+      <ul>
+        <li><strong>法定假日</strong>：<strong>1 月 11 日（周一）为日本「成人の日」</strong>，1/9–1/11 三连休，江之岛白天客流明显偏高。</li>
+        <li><strong>气温与日落</strong>：东京 2.9°C～11.8°C（日落约 16:43）；函馆 -6.0°C～0.9°C（16:29）；札幌 -4.9°C～1.1°C（16:17～16:35）；稚内 -9°C～-2°C 海风极强（16:15～16:25）；旭川 -13°C～-4°C（16:15）。</li>
+        <li><strong>冬季停办 / 闭馆核验</strong>：札幌白色灯树节大通公园主会场已于 12/25 结束（但<strong>站前通至 2/11</strong>、<strong>南一条通/北三条广场/札幌站南口至 3/14</strong>、<strong>中岛公园 1 月</strong>正常亮灯）；<strong>稚内野寒布岬水族馆 12/1–1/31 维护闭馆</strong>；<strong>札幌啤酒园ポプラ馆 11/1–1/31 改装休馆</strong>；<strong>小樽音乐盒堂手作体验 12/20–1/15 停办</strong>。</li>
+      </ul>
+    </div>
+
+    <h3 style="margin: 14px 0 8px; font-size: 0.98rem; color: var(--primary);">航班信息（全日空 ANA，3 位成人）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>日期</th><th>航段</th><th>航班号</th><th>当地时间</th><th>行李与餐食备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 月 10 日（日）</td><td>深圳宝安 (SZX) → 羽田 T2 (HND)</td><td><strong>NH966</strong></td><td>17:25 → 22:20</td><td>经济舱含餐；每人 2 件 23kg 托运</td></tr>
+          <tr><td>1 月 11 日（一）</td><td>羽田 T2 (HND) → 函馆 (HKD)</td><td><strong>NH559</strong></td><td>18:25 → 19:45</td><td>经济舱无餐；每人 2 件 23kg 托运</td></tr>
+          <tr><td>1 月 20 日（三）</td><td>旭川 (AKJ) → 羽田 T2 (HND)</td><td><strong>NH4782</strong> (Air Do HD082)</td><td>09:25 → 11:10</td><td>经济舱无餐；每人 2 件 23kg 托运</td></tr>
+          <tr><td>1 月 21 日（四）</td><td>羽田 T2 (HND) → 深圳宝安 (SZX)</td><td><strong>NH965</strong></td><td>11:00 → 15:30</td><td>经济舱含餐；每人 2 件 23kg 托运</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin: 18px 0 8px; font-size: 0.98rem; color: var(--primary);">住宿与核心通票</h3>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>🏨 住宿安排（11 晚）</h4>
+        <div>• <strong>1/10–1/11（1晚）</strong>：东京民宿（Airbnb）</div>
+        <div>• <strong>1/11–1/13（2晚）</strong>：函馆酒店（去哪儿）</div>
+        <div>• <strong>1/13–1/14（1晚）</strong>：登别 / 竹浦民宿（Airbnb）</div>
+        <div>• <strong>1/14–1/17（3晚）</strong>：札幌民宿（Airbnb）</div>
+        <div>• <strong>1/17–1/18（1晚）</strong>：稚内酒店（美团）</div>
+        <div>• <strong>1/18–1/20（2晚）</strong>：旭川 Hotel Crescent Asahikawa（三人间禁烟；1/16 00:00 前免费取消）</div>
+        <div>• <strong>1/20–1/21（1晚）</strong>：东京 蒲田知乡酒店 / Chisun Hotel Kamata（高级三人房禁烟；1/19 23:59 前免费取消，需线上预登记）</div>
+      </div>
+      <div class="mini-card">
+        <h4>🎫 核心通票与节点</h4>
+        <div>• <strong>JR 北海道 7 日周游券</strong>：计划 <strong>1/13 – 1/19</strong> 连续 7 天激活。2026/3/14 起全车指定席，务必在函馆站一次划齐长途座位。</div>
+        <div style="margin-top:6px;">• <strong>函馆游览特别套票 2026</strong>：已购 2 份成人票（需 1/12 在函馆站观光案内所凭 QR 兑换纸本票），请确认第 3 人是否现场补购（¥3,700）。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Day 1 -->
+  <section id="day1" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 1</span> 深圳飞抵东京 · 羽田寄存行李入住</h2>
+      <span class="date-sub">2027 年 1 月 10 日（周日）</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">14:00–14:30</td><td>抵达深圳宝安国际机场</td><td>建议起飞前 3 小时到达</td><td>NH966 含餐；每人 2×23kg 托运</td><td>随身备齐 1/10 当晚过夜衣物（大箱将寄存羽田）</td></tr>
+          <tr><td class="time-col">17:25–22:20</td><td>飞往羽田机场 T2 (HND)</td><td>当地时间 JST（快 1 小时）</td><td>已出票</td><td>入境通关与取行李预留约 45–60 分钟</td></tr>
+          <tr><td class="time-col">23:00–23:25</td><td><strong>羽田寄存大件行李</strong></td><td>T2 航站楼内步行</td><td>T2 人工寄存 19:30 已关；<strong>直接使用 T2 投币储物柜</strong>（S ¥400 / M ¥500 / L ¥600 / XL ¥1,000–¥1,500 / 24h）</td><td>若柜满可搭免费摆渡车至 T3 2F 抵达大厅 <strong>24 小时人工寄存</strong>（S ¥800 / M ¥1,000 / L ¥2,000）</td></tr>
+          <tr><td class="time-col">23:25–00:10</td><td>前往东京民宿办理入住</td><td>京急线/单轨约 20–45 分钟（估算 ¥500–¥1,000/人）</td><td>深夜抵达</td><td>提前确认自助入住密码与末班车；夜宵可在周边便利店解决</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 2 -->
+  <section id="day2" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 2</span> 江之岛轻装一日游 → 飞抵函馆</h2>
+      <span class="date-sub">2027 年 1 月 11 日（周一・成人の日）</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">08:00–09:30</td><td>早餐后轻装前往江之岛</td><td>市区经品川/藤泽转小田急/江之电，约 60–80 分钟（估算 ¥1,000–¥1,500/人）</td><td>三连休最后一天，建议 09:30 前过桥</td><td>大箱留羽田，直接刷 Suica 出行</td></tr>
+          <tr><td class="time-col">09:45–12:00</td><td>参道上山 · 展望区 · 江之岛海蜡烛展望灯塔</td><td>岛上步行 + 扶梯 Escar</td><td>展望塔 09:00–20:00；日间套票含岩屋 <strong>¥1,550/人</strong>，不含岩屋 <strong>¥1,100/人</strong></td><td>天气晴朗可远眺富士山；人多优先坐扶梯省力</td></tr>
+          <tr><td class="time-col">12:00–13:15</td><td><strong>午餐</strong>：弁财天仲见世通 / 渔港周边</td><td>岛内步行 5–10 分钟</td><td>约 ¥1,500–¥2,500/人（吻仔鱼盖饭/海鲜简餐）</td><td>节假日等位久，建议 12 点前落座</td></tr>
+          <tr><td class="time-col">13:15–14:30</td><td>岩屋海蚀洞（可选）+ 自由咖啡休整</td><td>步行往返约 25 分钟</td><td>岩屋冬季约 09:00–17:00（单买 ¥500/人）</td><td>洞内潮湿且折返台阶多，若风大改为岛上自由活动</td></tr>
+          <tr><td class="time-col">14:45–16:40</td><td>返羽田 T2 <strong>提取寄存行李</strong> + 值机托运</td><td>约 80–95 分钟（估算 ¥1,000–¥1,500/人）</td><td>国内线建议 16:55 前到 T2</td><td><strong>务必 14:45 前离开江之岛</strong>；NH559 无餐，候机可买便当</td></tr>
+          <tr><td class="time-col">18:25–19:45</td><td>羽田 T2 飞往函馆机场 (HKD)</td><td>航程 1 小时 20 分钟</td><td>NH559 已出票（无餐）</td><td>函馆夜间约 -5°C，出舱前穿好羽绒与防滑靴</td></tr>
+          <tr><td class="time-col">20:05–21:00</td><td>机场巴士至函馆站方向 → 入住 & 晚餐</td><td>20:20 机场发 → 20:40 抵函馆站（<strong>¥700/人</strong>）</td><td>站前盐拉面 / 幸运小丑汉堡站前店（08:00–22:00，约 ¥1,000–¥1,800/人）</td><td>观光案内所 18:00 已关，函馆套票留待明早兑换</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 3 -->
+  <section id="day3" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 3</span> 函馆全天（换套票 · 朝市 · 五稜郭 · 元町 · 夜景）</h2>
+      <span class="date-sub">2027 年 1 月 12 日（周二）</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">08:00–09:00</td><td><strong>早餐</strong>：函馆朝市广场</td><td>函馆站旁步行 3–5 分钟</td><td>06:00–15:00（多数店铺至 14:00），约 ¥2,000–¥3,500/人</td><td>海鲜丼/烤帆贝，可视供应体验钓乌贼</td></tr>
+          <tr><td class="time-col">09:00–09:20</td><td><strong>兑换「函馆游览特别套票 2026」</strong></td><td>函馆站内观光案内所</td><td>09:00–18:00；已购 2 册，第 3 人现场补购 ¥3,700 或单买 ¥4,100</td><td><strong>12 点黄金用法</strong>：函馆山缆车 7 点 + 五稜郭塔 4 点 + 旧公会堂 1 点 = 12 点</td></tr>
+          <tr><td class="time-col">09:30–11:30</td><td>五稜郭塔 + 五稜郭公园漫步</td><td>市电至「五稜郭公園前」17 分钟 + 步行 10 分钟（用市电 1 日券）</td><td>09:00–18:00（售票截止 17:50）；普通票 ¥1,200（套票抵 4 点）</td><td>公园石墙修缮中；日落后至 19:00 有护城河冬灯</td></tr>
+          <tr><td class="time-col">11:45–13:00</td><td><strong>午餐</strong>：五稜郭商圈</td><td>步行 5 分钟</td><td>盐拉面/洋食咖喱约 ¥1,200–¥2,000/人</td><td>注意部分老店周二公休</td></tr>
+          <tr><td class="time-col">13:20–15:15</td><td>金森红砖仓库 + 元町坡道散步</td><td>市电至「十字街」约 25 分钟 + 步行 5 分钟</td><td>仓库 09:30–19:00，免费进入</td><td>自由选购，元町上坡注意雪地防滑</td></tr>
+          <tr><td class="time-col">15:15–16:15</td><td>旧函馆区公会堂</td><td>步行上坡约 10–12 分钟</td><td>冬季 09:00–17:00，门票 ¥300（套票抵 1 点）</td><td>西式复古阳台俯瞰港湾，室内暖气足</td></tr>
+          <tr><td class="time-col">16:15–17:45</td><td>函馆山缆车（日落 + 百万夜景）</td><td>公会堂步行 10 分钟至山麓站</td><td>冬季 10:00–21:00（末班上 20:30 / 下 21:00）；往返 ¥1,800（套票抵 7 点）</td><td>日落约 <strong>16:29</strong>，16:15 前上山收蓝调与夜景；山顶极风大备好防风帽手套</td></tr>
+          <tr><td class="time-col">18:30–20:00</td><td><strong>晚餐</strong>：函馆湾或站前大门横丁</td><td>市电返十字街/函馆站约 15 分钟</td><td>成吉思汗/海鲜居酒屋/盐拉面约 ¥2,500–¥4,500/人</td><td>回酒店休息，收拾次日退房行李</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 4 -->
+  <section id="day4" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 4</span> 启用 JR 7 日券 · 函馆 → 登别地狱谷 → 竹浦入住</h2>
+      <span class="date-sub">2027 年 1 月 13 日（周三）· JR 7 日券 Day 1</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">08:00–08:40</td><td>早餐 + 函馆站<strong>兑换 JR 7 日券并划齐指定席</strong></td><td>函馆站 JR 绿色窗口</td><td>全车指定席，必须先划座再上车</td><td>一次划齐：1/13 北斗号、1/14 札幌段、1/17 宗谷 1 号、1/18 Sarobetsu</td></tr>
+          <tr><td class="time-col">08:56–11:28</td><td><strong>JR 北斗 5 号</strong> 函馆 → 登别</td><td>2 小时 32 分钟直达（7 日券全含）</td><td>备选：10:05–12:41 北斗 7 号</td><td>右侧座位赏内浦湾雪景；到登别站先投币寄存行李</td></tr>
+          <tr><td class="time-col">11:45–13:00</td><td><strong>午餐</strong>：登别站前或登别温泉街</td><td>道南巴士 15–27 分钟（约 ¥350–¥400，JR 券不含）</td><td>约 ¥1,200–¥2,000/人</td><td>提前看好登别温泉回登别站/竹浦的巴士时刻</td></tr>
+          <tr><td class="time-col">13:15–15:30</td><td>登别地狱谷火山地貌徒步</td><td>温泉街步行约 10 分钟</td><td>全天 24 小时免费开放</td><td>冬季栈道易结冰，日落约 16:20 后极暗，建议 <strong>15:30 前</strong>完成核心步道；1 月无鬼花火</td></tr>
+          <tr><td class="time-col">15:30–17:00</td><td>自由缓冲：温泉街小店 / 日归温泉泡汤</td><td>温泉街内步行</td><td>日归温泉约 ¥1,000–¥2,000/人</td><td>天黑前返回取行李</td></tr>
+          <tr><td class="time-col">17:15–18:30</td><td>前往登别 / 竹浦民宿入住</td><td>JR 室兰本线普通车（7 日券含）或道南巴士约 10–15 分钟</td><td>晚餐约 ¥1,000–¥2,500/人</td><td><strong>提醒</strong>：竹浦一带夜间餐饮极少，建议提前在登别站或白老超市备好晚餐/次日早点</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 5 -->
+  <section id="day5" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 5</span> 竹浦出发 → 札幌市区初探 · 冬季灯饰</h2>
+      <span class="date-sub">2027 年 1 月 14 日（周四）· JR 7 日券 Day 2</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">08:30–10:30</td><td>从<strong>竹浦</strong>出发 → 札幌站</td><td>JR 普通车至登别/白老（10–15 分钟）转特急北斗/铃兰号至札幌（约 1 小时 10–30 分钟，7 日券全含）</td><td>竹浦无特急停靠，务必前一日核对普通车班次</td><td>抵札幌站先放行李至民宿或站内储物柜</td></tr>
+          <tr><td class="time-col">11:30–12:45</td><td><strong>午餐</strong>：札幌站地下街 / 拉面共和国 / 汤咖喱</td><td>站内步行</td><td>约 ¥1,500–¥2,200/人</td><td>饭后暖身再展开市内漫步</td></tr>
+          <tr><td class="time-col">13:30–14:45</td><td>札幌市时计台（可选入内）</td><td>札幌站南口步行约 10 分钟</td><td>08:45–17:10；推荐买<strong>电视塔+时计台联票 ¥1,300/人</strong>（省 ¥250）</td><td>约 30–45 分钟逛完</td></tr>
+          <tr><td class="time-col">15:00–16:00</td><td>自由活动 / 地下步行空间躲雪取暖</td><td>步行 5–10 分钟</td><td>自由安排</td><td>札幌站—大通—薄野地下通道全程贯通</td></tr>
+          <tr><td class="time-col">16:15–17:45</td><td>札幌电视塔日落城景 + 冬季灯饰步行</td><td>步行 5 分钟</td><td>09:00–22:00（末次入场 21:50）；单票 ¥1,200（已含联票）</td><td>大通会场 12/25 已结束，顺着<strong>站前通（至 2/11）</strong>与<strong>南一条通/北三条广场（至 3/14）</strong>赏灯</td></tr>
+          <tr><td class="time-col">18:30–20:30</td><td><strong>晚餐</strong>：薄野 / 狸小路商圈</td><td>地下街步行约 10 分钟</td><td>成吉思汗烤肉/味噌拉面约 ¥2,500–¥4,500/人</td><td>可顺便步行至中岛公园看 1 月限定灯饰</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 6 -->
+  <section id="day6" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 6</span> 小樽运河与音乐盒堂一日往返</h2>
+      <span class="date-sub">2027 年 1 月 15 日（周五）· JR 7 日券 Day 3</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">09:15–10:00</td><td>札幌站 → JR 小樽站</td><td>快速 Airport/普通车约 35 分钟（<strong>7 日券全含，无需划座</strong>）</td><td>约每 15–20 分钟一班</td><td>选周五避开周末高峰；靠右侧赏海岸雪景</td></tr>
+          <tr><td class="time-col">10:15–11:30</td><td>小樽运河雪景漫步 & 仓库群</td><td>小樽站步行约 10 分钟</td><td>全天 24 小时免费开放</td><td>桥栏积雪湿滑注意安全；游览船视当日冰情现场看</td></tr>
+          <tr><td class="time-col">11:45–13:15</td><td><strong>午餐</strong>：堺町通或寿司街周边</td><td>步行 8–10 分钟</td><td>海鲜/寿司约 ¥2,500–¥4,500/人</td><td>饭后可品尝甜品、逛北一硝子玻璃店</td></tr>
+          <tr><td class="time-col">13:30–15:30</td><td>堺町通 → 小樽音乐盒堂本馆（整点蒸汽钟）</td><td>单向向南小樽方向步行，不走回头路</td><td>09:00–18:00 免费；<strong>注意：手作体验 12/20–1/15 停办</strong></td><td>逛完直接步行 7 分钟至 <strong>JR 南小樽站</strong>乘车回札幌，免折返</td></tr>
+          <tr><td class="time-col">16:00–17:00</td><td>南小樽返札幌 + 站区自由补逛</td><td>JR 南小樽 → 札幌约 35–40 分钟（7 日券全含）</td><td>自由活动</td><td>百货/药妆店补冬装与暖贴</td></tr>
+          <tr><td class="time-col">18:30–20:30</td><td><strong>晚餐</strong>：札幌站或薄野商圈</td><td>站内/地铁步行</td><td>汤咖喱/居酒屋/海鲜约 ¥2,000–¥4,000/人</td><td>次日仍住札幌，节奏轻松</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 7 -->
+  <section id="day7" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 7</span> 札幌深度（北海道神宫 · 白色恋人 · 札幌啤酒博物馆）</h2>
+      <span class="date-sub">2027 年 1 月 16 日（周六）· JR 7 日券 Day 4</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">08:30–09:45</td><td>北海道神宫冬季参拜（雪中林道）</td><td>地铁东西线至「圆山公园」站 + 步行 15 分钟（地铁约 ¥250，JR 券不含）</td><td>07:00–16:00 免费；1/16 起恢复手写朱印</td><td>上午光线通透人少，参道结冰注意防滑</td></tr>
+          <tr><td class="time-col">10:00–12:00</td><td>白色恋人公园</td><td>东西线至「宫之泽」站 10 分钟 + 步行 7 分钟</td><td>冬季 10:00–19:00；付费参观区 <strong>¥1,200/人</strong></td><td>巧克力工坊见学 + 欧风中庭雪景</td></tr>
+          <tr><td class="time-col">12:15–13:30</td><td><strong>午餐</strong>：宫之泽或返市中心用餐</td><td>地铁约 20–25 分钟</td><td>约 ¥1,200–¥2,200/人</td><td>下午回札幌站北口换乘巴士</td></tr>
+          <tr><td class="time-col">14:00–15:30</td><td>自由活动 / 札幌站采买补给</td><td>札幌站周边</td><td>自由安排</td><td>提前备好次日 5 小时北上长途列车的零食饮水</td></tr>
+          <tr><td class="time-col">16:00–17:30</td><td>札幌啤酒博物馆（雪夜红砖亮灯）</td><td>札幌站北口 2 号站台 188 路直达巴士约 10 分钟（约 ¥240，可刷 IC）</td><td>11:00–18:00（最晚入馆 <strong>17:30</strong>）；<strong>自由参观 ¥1,000/人</strong>（2026/7 新规已收费），导览团含 2 杯试饮 ¥2,000（需前一天 15:00 前预约）</td><td>16:30 后外墙点灯最美；带好护照备查饮酒年龄（日本法定 20 岁）</td></tr>
+          <tr><td class="time-col">17:45–19:45</td><td><strong>晚餐</strong>：札幌啤酒园（开拓使馆 / Lilac）或札幌站</td><td>园区内步行</td><td>约 ¥3,500–¥5,500/人（<strong>避开改装中的ポプラ馆，至 1/31</strong>）</td><td>晚间确认次日 07:30 宗谷号运行状态，早点休息</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 8 -->
+  <section id="day8" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 8</span> 日本最北铁路纵贯 · 札幌 → 稚内（防波堤 & 野寒布岬）</h2>
+      <span class="date-sub">2027 年 1 月 17 日（周日）· JR 7 日券 Day 5</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">07:30–12:42</td><td><strong>JR 特急宗谷号 (SOYA)</strong> 札幌 → 稚内</td><td><strong>5 小时 12 分钟</strong>直达（7 日券全含，全席指定席）</td><td>提前在札幌站买好火车便当与热饮</td><td><strong>暴雪预警</strong>：若宗谷线停运，立启备选——改搭高速巴士或直接南下旭川</td></tr>
+          <tr><td class="time-col">12:55–13:45</td><td>稚内站放行李 / 简餐补给</td><td>站前步行 5 分钟</td><td>站内或港口简餐约 ¥1,200–¥2,000/人</td><td>海风极冷，戴好防风面罩/围巾</td></tr>
+          <tr><td class="time-col">14:00–14:40</td><td>稚内港北防波堤穹顶</td><td>稚内站步行约 5 分钟</td><td>全天 24 小时免费开放</td><td>古罗马廊柱配冬季冰柱积雪，风大拍完快撤</td></tr>
+          <tr><td class="time-col">14:55–16:35</td><td>野寒布岬眺望礼文/利尻岛与夕阳</td><td>站前宗谷巴士约 15 分钟 + 步行 5 分钟（单程约 ¥250–¥350）</td><td>岬角免费；<strong>野寒布岬水族馆 12/1–1/31 闭馆</strong></td><td>日落约 <strong>16:15–16:25</strong>，风雪过大可提前搭巴士返站</td></tr>
+          <tr><td class="time-col">17:00–18:00</td><td>入住稚内酒店 · 暖身休整</td><td>巴士返稚内站周边</td><td>自由休整</td><td>确认次日天气与宗谷岬巴士运行情况</td></tr>
+          <tr><td class="time-col">18:15–20:00</td><td><strong>晚餐</strong>：稚内当地海鲜 / 帆立贝拉面 / 居酒屋</td><td>站前及中央商店街步行</td><td>约 ¥2,000–¥3,800/人</td><td>稚内餐饮打烊早，建议 <strong>19:00 前</strong>入座</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 9 -->
+  <section id="day9" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 9</span> 日本最北端宗谷岬 → JR 南下旭川</h2>
+      <span class="date-sub">2027 年 1 月 18 日（周一）· JR 7 日券 Day 6</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">08:00–09:00</td><td>早餐、退房并寄存行李（酒店或稚内站）</td><td>步行 5 分钟</td><td>09:30 前抵达稚内站前巴士总站</td><td>确认取箱路线以利中午快速登车</td></tr>
+          <tr><td class="time-col">09:30–11:50</td><td>往返宗谷岬（日本最北端纪念碑）</td><td>宗谷巴士 09:30 发 → 10:20 抵（单程约 50 分钟，车资约 ¥800–¥1,400）</td><td>全天 24 小时免费</td><td><strong>务必上车前核实 10:30–11:20 返程班次</strong>，确保 12:30 前回站；若暴雪/衔接不上 13:01 列车则改逛站旁副港市场</td></tr>
+          <tr><td class="time-col">12:15–12:55</td><td><strong>午餐</strong>：稚内站内购便当或简餐</td><td>步行 3 分钟（含 15 分钟取箱缓冲）</td><td>约 ¥1,000–¥1,800/人</td><td>12:45 前持指定席票进站</td></tr>
+          <tr><td class="time-col">13:01–16:45</td><td><strong>JR 特急 Sarobetsu</strong> 稚内 → 旭川</td><td><strong>3 小时 44 分钟</strong>直达（7 日券全含，全席指定席）</td><td>以当日 JR 北海道公告为准</td><td>穿越宗谷雪原抵达旭川</td></tr>
+          <tr><td class="time-col">17:00–18:00</td><td>入住 Hotel Crescent Asahikawa</td><td>旭川站步行约 8–10 分钟（雪厚可 3 人打车起步价）</td><td>已确认（15:00 后入住）</td><td>放箱暖身休整 1 小时</td></tr>
+          <tr><td class="time-col">18:30–20:30</td><td><strong>晚餐</strong>：旭川站前 / 绿桥通・さんろく街</td><td>酒店步行 5–10 分钟</td><td>旭川酱油拉面/新子烧/成吉思汗约 ¥2,000–¥4,000/人</td><td>夜间低温可达 -13°C，注意保暖防滑</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 10 -->
+  <section id="day10" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 10</span> 旭川市人文 + 美瑛白金青池冬季点灯 <span class="tag tag-blue">已更新 · 不去动物园</span></h2>
+      <span class="date-sub">2027 年 1 月 19 日（周二）· JR 7 日券最后一天</span>
+    </div>
+    <div class="note-box">
+      <strong>本天弹性说明</strong>：上午松弛逛永山酒造与拉面村；下午用好 JR 7 日券最后一天往返美瑛看冬季青池点灯。若当天严寒或不想户外等待点灯，可直接跳过美瑛，全程留给常磐公园美术馆 + 平和通买物公园 + 旭川站 Aeon Mall 休闲购物。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">09:10–10:45</td><td>男山酒造资料馆（男山 Sake Park）</td><td>旭川站搭道北巴士约 20 分钟（约 ¥280–¥350，<strong>不收 Suica，备现金</strong>）</td><td>09:00–17:00 <strong>免费入馆</strong></td><td>冬季酿酒季，可试饮与购伴手礼（带好护照备查年龄）</td></tr>
+          <tr><td class="time-col">11:00–12:15</td><td><strong>午餐</strong>：旭川拉面村（Powers 购物中心内）</td><td>男山打车 5–10 分钟或搭巴士至永山 11 条 4 丁目</td><td>11:00–20:00 免费入场；拉面约 <strong>¥850–¥1,250/碗</strong></td><td><strong>建议 11:00 开门就到</strong>避开团队高峰；旁有 Uniqlo / GU / ABC-Mart</td></tr>
+          <tr><td class="time-col">12:30–14:15</td><td>返回市区 · 自由活动 / 北海道立旭川美术馆</td><td>永山 6 条 4 丁目搭道北巴士 62/63/663 路返旭川站（22–25 分钟，¥330；或南永山站刷 JR 7 日券约 10 分钟）</td><td>美术馆周二正常开放 09:30–17:00（末次 16:30），常设展 <strong>¥260/人</strong></td><td>就在酒店旁的常磐公园内；也可改去旭川站 Aeon Mall 喝咖啡休整</td></tr>
+          <tr><td class="time-col">14:35–15:08</td><td><strong>JR 富良野线</strong> 旭川站 → 美瑛站</td><td>33 分钟（<strong>JR 7 日券全含</strong>，普通车免划座）</td><td>提前 15 分钟回旭川站候车</td><td>如放弃美瑛，下午起自由留旭川市区</td></tr>
+          <tr><td class="time-col">15:34–15:56</td><td><strong>道北巴士 39/42 路</strong> 美瑛站 → 白金青池入口</td><td>约 22 分钟，单程 <strong>¥800/人</strong>（请备现金）</td><td>冬季班次稀疏，务必核对当日站牌</td><td>下车步行约 5 分钟至观景步道</td></tr>
+          <tr><td class="time-col">16:00–17:50</td><td>美瑛白金青池（冬季点灯）</td><td>步道步行（注意结冰防滑）</td><td><strong>免费免预约</strong>；1 月固定 <strong>17:00 亮灯</strong>至 21:00（约 15 分钟循环）</td><td>15:56 抵达至 17:00 亮灯需在 -10°C 户外等约 1 小时，备足暖贴与保温杯热饮</td></tr>
+          <tr><td class="time-col">18:05–18:30</td><td><strong>道北巴士 42 路（末班）</strong> 白金青池入口 → 美瑛站</td><td>约 20–25 分钟，单程 <strong>¥800/人</strong></td><td><strong>务必 17:50 前</strong>回站牌候车</td><td>若遇暴雪，出行前确认点灯与巴士是否停运</td></tr>
+          <tr><td class="time-col">18:40–19:13</td><td><strong>JR 富良野线</strong> 美瑛站 → 旭川站</td><td>33 分钟（JR 7 日券全含）</td><td>备选晚一班：19:54 → 20:27</td><td><strong>JR 7 日券今晚到期</strong></td></tr>
+          <tr><td class="time-col">19:25–20:45</td><td><strong>晚餐</strong>：旭川站前 / さんろく街</td><td>步行 5–10 分钟</td><td>约 ¥2,000–¥4,000/人</td><td>确认次日 <strong>07:06</strong> 机场巴士（旭川站 9 号站台，¥1,000 现金），完成蒲田酒店<strong>线上预登记</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 11 -->
+  <section id="day11" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 11</span> 飞回东京 · 蒲田寄存 · 机动自由行（拟逛秋叶原） <span class="tag tag-blue">已更新 · 弹性安排</span></h2>
+      <span class="date-sub">2027 年 1 月 20 日（周三）</span>
+    </div>
+    <div class="note-box">
+      <strong>本天弹性说明</strong>：已取消明治神宫与 Shibuya Sky 固定场次，无需抢票。JR 京滨东北线可从蒲田<strong>一站直达秋叶原</strong>，也可同线顺逛上野阿美横丁、东京站一番街或银座，随到随走。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">06:40–07:50</td><td>退房 → 旭川站 9 号站台机场巴士 → 旭川机场</td><td><strong>07:06 → 07:50</strong>（<strong>¥1,000/人</strong>，不收 Suica 备现金）</td><td>衔接 09:25 航班</td><td>大雪备选打车约 ¥5,600–¥7,200/车；早餐可在机场简餐</td></tr>
+          <tr><td class="time-col">09:25–11:10</td><td>旭川机场 → 羽田机场 T2（NH4782 / HD082）</td><td>航程 1 小时 45 分钟</td><td>已出票（无餐，2×23kg 托运）</td><td>取箱后直奔蒲田酒店寄存</td></tr>
+          <tr><td class="time-col">11:45–12:30</td><td>蒲田知乡酒店（Chisun Hotel Kamata）寄存行李</td><td>羽田 T2 → 蒲田约 20–30 分钟（¥300–¥500/人）</td><td>入住 15:00–00:00；退房 10:00 前</td><td>请确认已完成邮件要求的<strong>线上预登记</strong></td></tr>
+          <tr><td class="time-col">12:30–13:30</td><td><strong>午餐</strong>：蒲田站周边</td><td>步行 5–10 分钟</td><td>炸猪排 / 羽根饺子 / 拉面约 ¥1,200–¥2,000/人</td><td>饭后视体力决定下午逛街方向</td></tr>
+          <tr><td class="time-col">13:30–18:30</td><td><strong>【机动自由行】主力推荐：秋叶原自由逛</strong></td><td><strong>JR 京滨东北线直达</strong>（蒲田→秋叶原约 24–27 分钟，IC ¥341 / 纸票 ¥350）</td><td>周三常规营业：<br>• <strong>Yostar Official Shop JR 秋叶原站店</strong>：11:00–21:00（饮品区 12:00–20:00）<br>• <strong>秋叶原无线电会馆</strong>：10:00–20:00（4F AmiAmi 11:00–20:00）<br>• <strong>寿屋秋叶原馆</strong>：12:00–20:00<br>• <strong>Yodobashi Akiba</strong>：09:30–22:00</td><td>• 2026/11/1 起日本免税改为先付含税全款后退税，<strong>大额采购务必随身带护照</strong><br>• 备选：同线多坐 2 站逛上野阿美横丁，或东京站一番街 / 银座</td></tr>
+          <tr><td class="time-col">18:30–20:30</td><td><strong>晚餐</strong>：Yodobashi Akiba 8F 餐厅层 / 秋叶原或蒲田</td><td>8F 营业 11:00–23:00；JR 直达返蒲田约 26 分钟</td><td>约 ¥2,000–¥4,000/人</td><td>回酒店整理打包 2×23kg 托运行李，准备次日早班机</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Day 12 -->
+  <section id="day12" class="card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="day-badge">DAY 12</span> 羽田直飞返回深圳</h2>
+      <span class="date-sub">2027 年 1 月 21 日（周四）</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>行程与地点</th><th>接驳 / 耗时</th><th>营业时间与费用</th><th>备注与弹性安排</th></tr></thead>
+        <tbody>
+          <tr><td class="time-col">06:45–07:20</td><td>起床简餐、退房</td><td>蒲田知乡酒店前台/自助退房</td><td>10:00 前退房</td><td>核查护照、退税单据、充电宝（<strong>严禁托运</strong>）</td></tr>
+          <tr><td class="time-col">07:20–08:00</td><td>蒲田 → 羽田机场 T2</td><td>京急巴士或电车经京急蒲田换乘，约 25–35 分钟（¥300–¥500/人）</td><td>建议国际线起飞前 3 小时（08:00）抵达</td><td>预留托运、出境安检与免税店采购时间（机场早餐约 ¥800–¥1,500/人）</td></tr>
+          <tr><td class="time-col">11:00–15:30</td><td><strong>NH965</strong> 羽田 T2 → 深圳宝安国际机场 (SZX)</td><td>当地时间 15:30 抵达（慢于日本 1 小时）</td><td>已出票（含餐，2×23kg 托运）</td><td>行程圆满结束 🎉</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Checklist -->
+  <section id="checklist" class="card">
+    <div class="card-header">
+      <h2 class="card-title">✅ 提前预约与防踩坑清单（可勾选 · 自动保存进度）</h2>
+      <span class="date-sub">点击条目即可打勾</span>
+    </div>
+    <ul class="checklist" id="todo-list">
+      <li>
+        <input type="checkbox" id="c1" />
+        <label for="c1"><strong>JR 北海道全车指定席划座（1/13–1/19）</strong>：2026/3/14 起全线特急无自由席。1/13 函馆站兑 7 日券时务必一次划齐北斗号、札幌段、<strong>1/17 宗谷 1 号 (07:30)</strong> 与 <strong>1/18 Sarobetsu (13:01)</strong>；1/19 旭川↔美瑛为普通车免划座。</label>
+      </li>
+      <li>
+        <input type="checkbox" id="c2" />
+        <label for="c2"><strong>「函馆游览特别套票 2026」第 3 人确认</strong>：现有订单为成人 × 2，请确认第 3 人是否 1/12 09:00 后在 JR 函馆站内观光案内所现场补购（¥3,700）或单买；仅此窗口支持 QR 兑换纸本票。</label>
+      </li>
+      <li>
+        <input type="checkbox" id="c3" />
+        <label for="c3"><strong>札幌啤酒博物馆导览团（可选，1/16）</strong>：如需参加含 2 杯试饮的日文导览（¥2,000），最晚前一天 15:00 JST 官网预约；否则现场购自由参观票（¥1,000）。</label>
+      </li>
+      <li>
+        <input type="checkbox" id="c4" />
+        <label for="c4"><strong>酒店免费取消与线上预登记节点</strong>：旭川 Hotel Crescent Asahikawa 为 <strong>2027/1/16 00:00 前</strong>免费取消；东京蒲田知乡酒店为 <strong>2027/1/19 23:59 前</strong>免费取消，且<strong>必须提前完成线上预登记（online pre-check-in）</strong>。</label>
+      </li>
+      <li>
+        <input type="checkbox" id="c5" />
+        <label for="c5"><strong>日元现金与零钱准备</strong>：旭川市/永山路线巴士、美瑛道北巴士、旭川机场巴士（¥1,000）及部分道南/宗谷地方巴士均<strong>不支持 Suica/Kitaca</strong>，每人务必随身备足日元现金。</label>
+      </li>
+      <li>
+        <input type="checkbox" id="c6" />
+        <label for="c6"><strong>1/10 羽田过夜分装</strong>：在深圳打包时把 1/10 当晚过夜物品装入随身背包，落地羽田 T2 后直接将大行李箱存入储物柜，次日轻装去江之岛。</label>
+      </li>
+      <li>
+        <input type="checkbox" id="c7" />
+        <label for="c7"><strong>冬季装备与防暴雪预案</strong>：稚内、旭川与美瑛体感常低至 -10°C 以下，备好防滑靴/简易冰爪、防风帽、手套与暖贴；1/17–1/18 密切关注 JR 宗谷线运行公告。</label>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Budget -->
+  <section id="budget" class="card">
+    <div class="card-header">
+      <h2 class="card-title">💴 现场新增活动与当地交通预算表</h2>
+      <span class="date-sub">不含已付机票 / 住宿 / JR 7 日券 / 已购 2 份函馆套票 · 1 CNY ≈ 24.11 JPY</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>项目</th><th>日期</th><th class="num">3 人合计 (JPY)</th><th class="num">人均折算 (JPY)</th><th>备注 / 依据</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>羽田行李寄存（18–20h）</td><td>1/10–1/11</td><td class="num">¥1,800 – ¥6,000</td><td class="num">¥600 – ¥2,000</td><td>T2 柜 ¥600–¥1,500 或 T3 人工 ¥1,000–¥2,000</td></tr>
+          <tr><td>东京机场及江之岛电车</td><td>1/10–1/11</td><td class="num">¥8,400 – ¥13,200</td><td class="num">¥2,800 – ¥4,400</td><td>估算</td></tr>
+          <tr><td>江之岛景点套票</td><td>1/11</td><td class="num">¥3,300 – ¥4,650</td><td class="num">¥1,100 – ¥1,550</td><td>官方日间套票（含/不含岩屋）</td></tr>
+          <tr><td>函馆机场巴士 → 函馆站</td><td>1/11</td><td class="num">¥1,500 – ¥2,100</td><td class="num">¥500 – ¥700</td><td>空港巴士 ¥700 / 路线巴士 ¥500</td></tr>
+          <tr><td>函馆第 3 人票券补购</td><td>1/12</td><td class="num">¥3,700 – ¥4,100</td><td class="num">¥1,233 – ¥1,367</td><td>补购 1 册 ¥3,700 或单买 ¥4,100</td></tr>
+          <tr><td>登别 / 竹浦地方巴士</td><td>1/13</td><td class="num">¥2,100 – ¥4,500</td><td class="num">¥700 – ¥1,500</td><td>估算（JR 券不含）</td></tr>
+          <tr><td>札幌市内地铁 / 巴士（3 天）</td><td>1/14–1/16</td><td class="num">¥3,000 – ¥6,000</td><td class="num">¥1,000 – ¥2,000</td><td>估算（JR 券不含）</td></tr>
+          <tr><td>札幌景点门票（白色恋人+啤酒+电视塔）</td><td>1/14–1/16</td><td class="num">¥10,200 – ¥13,500</td><td class="num">¥3,400 – ¥4,500</td><td>自由参观 vs 导览团 + 联票</td></tr>
+          <tr><td>稚内地方巴士（野寒布岬+宗谷岬）</td><td>1/17–1/18</td><td class="num">¥6,300 – ¥10,500</td><td class="num">¥2,100 – ¥3,500</td><td>估算（JR 券不含）</td></tr>
+          <tr><td>旭川市区巴士 + 美瑛青池巴士（+可选美术馆）</td><td>1/19</td><td class="num">¥6,600 – ¥8,580</td><td class="num">¥2,200 – ¥2,860</td><td>市区巴士 ¥600–¥1,000 + 青池往返 ¥1,600（+美术馆 ¥260）</td></tr>
+          <tr><td>旭川站 → 旭川机场巴士</td><td>1/20</td><td class="num">¥3,000 – ¥3,000</td><td class="num">¥1,000 – ¥1,000</td><td>2026/12/1 调价后 ¥1,000/人（现金）</td></tr>
+          <tr><td>东京交通（羽田→蒲田 + 蒲田↔秋叶原）</td><td>1/20</td><td class="num">¥2,946 – ¥3,600</td><td class="num">¥982 – ¥1,200</td><td>羽田→蒲田 ¥300–¥500 + JR 往返 IC ¥682 / 纸票 ¥700</td></tr>
+          <tr><td>蒲田 → 羽田机场 T2</td><td>1/21</td><td class="num">¥900 – ¥1,500</td><td class="num">¥300 – ¥500</td><td>估算</td></tr>
+          <tr><td>现场城市住宿税（若适用）</td><td>1/18–1/20</td><td class="num">¥0 – ¥1,800</td><td class="num">¥0 – ¥600</td><td>估算</td></tr>
+          <tr class="total-row">
+            <td>活动与当地交通总计</td>
+            <td>全程</td>
+            <td class="num">¥53,746 – ¥83,030</td>
+            <td class="num">¥17,915 – ¥27,677</td>
+            <td>折合人民币：3 人约 ¥2,229 – ¥3,444（人均约 ¥743 – ¥1,148）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin: 12px 0 0; font-size: 0.86rem; color: var(--muted);">
+      <strong>额外餐饮预算参考（另计）</strong>：按每人每天 ¥4,500–¥7,500（约 11 个完整餐饮日）估算，人均约 ¥49,500–¥82,500（折合约 ¥2,053–¥3,422 CNY/人）。
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  2027 日本关东 × 北海道旅行日程表 · 可点击顶部「导出 / 打印 PDF」保存离线版
+</footer>
+
+<script>
+  const STORAGE_KEY = 'jp_2027_checklist_v1';
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  document.querySelectorAll('#todo-list input[type="checkbox"]').forEach((cb) => {
+    if (saved[cb.id]) {
+      cb.checked = true;
+      cb.closest('li').classList.add('done');
+    }
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      cb.closest('li').classList.toggle('done', cb.checked);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    });
+  });
+</script>
+</body>
+</html>
