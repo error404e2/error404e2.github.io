@@ -682,7 +682,7 @@
       <span>📅 2027/01/10（周日）— 01/21（周四）</span>
       <span>👥 3位成人同行</span>
       <span>🚆 JR北海道7日券：1/13 — 1/19</span>
-      <span>💱 参考汇率：1 CNY ≈ 24.11 JPY</span>
+      <span id="fx-hero">💱 参考汇率：1 CNY ≈ 24.11 JPY</span>
     </div>
     <div class="hero-actions">
       <button class="btn btn-light" onclick="window.print()">🖨️ 导出 / 打印 PDF</button>
@@ -1087,7 +1087,7 @@
   <section id="budget" class="card">
     <div class="card-header">
       <h2 class="card-title">💴 现场新增活动与当地交通预算表</h2>
-      <span class="date-sub">不含已付机票 / 住宿 / JR 7 日券 / 已购 2 份函馆套票 · 1 CNY ≈ 24.11 JPY</span>
+      <span class="date-sub" id="fx-budget-sub">不含已付机票 / 住宿 / JR 7 日券 / 已购 2 份函馆套票 · 1 CNY ≈ 24.11 JPY</span>
     </div>
     <div class="table-wrap">
       <table>
@@ -1114,13 +1114,13 @@
             <td>全程</td>
             <td class="num">¥53,746 – ¥83,030</td>
             <td class="num">¥17,915 – ¥27,677</td>
-            <td>折合人民币：3 人约 ¥2,229 – ¥3,444（人均约 ¥743 – ¥1,148）</td>
+            <td id="fx-budget-total-cny">折合人民币：3 人约 ¥2,229 – ¥3,444（人均约 ¥743 – ¥1,148）</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p style="margin: 12px 0 0; font-size: 0.86rem; color: var(--muted);">
-      <strong>额外餐饮预算参考（另计）</strong>：按每人每天 ¥4,500–¥7,500（约 11 个完整餐饮日）估算，人均约 ¥49,500–¥82,500（折合约 ¥2,053–¥3,422 CNY/人）。
+      <strong>额外餐饮预算参考（另计）</strong>：按每人每天 ¥4,500–¥7,500（约 11 个完整餐饮日）估算，人均约 ¥49,500–¥82,500<span id="fx-dining-cny">（折合约 ¥2,053–¥3,422 CNY/人）</span>。
     </p>
   </section>
 
@@ -1300,6 +1300,89 @@
       }, 1500);
     });
   });
+
+  // 6) Live CNY -> JPY exchange rate (with 6h localStorage cache & fallback to 24.11)
+  (function initLiveFx() {
+    const FX_CACHE_KEY = 'jp_2027_fx_cny_jpy_v1';
+    const FX_TTL_MS = 6 * 60 * 60 * 1000;
+    const FALLBACK_RATE = 24.11;
+
+    function fmtNum(n) {
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    function applyFxRate(rate, isLive) {
+      if (!rate || !isFinite(rate) || rate <= 0) return;
+      const rateStr = rate.toFixed(2);
+      const label = isLive ? '实时汇率' : '参考汇率';
+
+      const heroEl = document.getElementById('fx-hero');
+      if (heroEl) heroEl.textContent = `💱 ${label}：1 CNY ≈ ${rateStr} JPY`;
+
+      const subEl = document.getElementById('fx-budget-sub');
+      if (subEl) {
+        subEl.textContent = `不含已付机票 / 住宿 / JR 7 日券 / 已购 2 份函馆套票 · 1 CNY ≈ ${rateStr} JPY${isLive ? '（实时）' : ''}`;
+      }
+
+      const totalEl = document.getElementById('fx-budget-total-cny');
+      if (totalEl) {
+        const min3 = fmtNum(53746 / rate);
+        const max3 = fmtNum(83030 / rate);
+        const min1 = fmtNum(53746 / 3 / rate);
+        const max1 = fmtNum(83030 / 3 / rate);
+        totalEl.textContent = `折合人民币：3 人约 ¥${min3} – ¥${max3}（人均约 ¥${min1} – ¥${max1}）`;
+      }
+
+      const diningEl = document.getElementById('fx-dining-cny');
+      if (diningEl) {
+        const dMin = fmtNum(49500 / rate);
+        const dMax = fmtNum(82500 / rate);
+        diningEl.textContent = `（折合约 ¥${dMin}–¥${dMax} CNY/人）`;
+      }
+    }
+
+    // Read valid cache first for instant paint
+    try {
+      const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+      if (cached && cached.rate && (Date.now() - cached.ts) < FX_TTL_MS) {
+        applyFxRate(cached.rate, true);
+        return;
+      }
+    } catch (e) {}
+
+    async function fetchRate() {
+      const sources = [
+        async () => {
+          const r = await fetch('https://open.er-api.com/v6/latest/CNY', { cache: 'no-store' });
+          if (!r.ok) throw new Error('er-api failed');
+          const d = await r.json();
+          return d && d.rates && Number(d.rates.JPY);
+        },
+        async () => {
+          const r = await fetch('https://api.frankfurter.dev/v1/latest?base=CNY&symbols=JPY', { cache: 'no-store' });
+          if (!r.ok) throw new Error('frankfurter failed');
+          const d = await r.json();
+          return d && d.rates && Number(d.rates.JPY);
+        }
+      ];
+
+      for (const get of sources) {
+        try {
+          const rate = await get();
+          if (rate && isFinite(rate) && rate > 5 && rate < 100) {
+            applyFxRate(rate, true);
+            try {
+              localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate, ts: Date.now() }));
+            } catch (e) {}
+            return;
+          }
+        } catch (e) {}
+      }
+      applyFxRate(FALLBACK_RATE, false);
+    }
+
+    fetchRate();
+  })();
 
   updateNavHeight();
   updateNavFades();
