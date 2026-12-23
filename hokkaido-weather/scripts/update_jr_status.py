@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -76,11 +78,96 @@ WEATHER_KEYWORDS = (
     "暴风雪", "强风", "降雪", "恶劣天气", "天气", "大风", "雷电", "浓雾", "结冰",
 )
 
+JR_JA_ZH_RULES = [
+    ("車両不具合が発生した影響により、", "受车辆故障影响，"),
+    ("車両不具合の影響により、", "受车辆故障影响，"),
+    ("大雪の影響により、", "受大雪影响，"),
+    ("暴風雪の影響により、", "受暴风雪影响，"),
+    ("悪天候の影響により、", "受恶劣天气影响，"),
+    ("強風の影響により、", "受强风影响，"),
+    ("除雪作業のため、", "因除雪作业，"),
+    ("除雪作業の影響により、", "受除雪作业影响，"),
+    ("線路点検の影響により、", "受线路检查影响，"),
+    ("信号設備点検の影響により、", "受信号设备检修影响，"),
+    ("ポイント点検の影響により、", "受道岔检修影响，"),
+    ("鹿と衝突した影響により、", "受列车撞鹿影响，"),
+    ("エゾシカと衝突した影響により、", "受列车撞鹿影响，"),
+    ("一部列車に運休または遅れが発生しています。", "部分列车出现停运或延误。"),
+    ("一部列車に運休や遅れが発生しています。", "部分列车出现停运或延误。"),
+    ("一部の列車に運休または遅れが発生しています。", "部分列车出现停运或延误。"),
+    ("一部の列車に運休や遅れが発生しています。", "部分列车出现停运或延误。"),
+    ("一部列車に遅れが発生しています。", "部分列车出现延误。"),
+    ("一部列車に運休が発生しています。", "部分列车停运。"),
+    ("運転を見合わせています。", "目前暂停运行。"),
+    ("終日運転を見合わせます。", "全天暂停运行。"),
+    ("運休が決定しています。", "已确定停运。"),
+    ("運休および遅れ", "停运及延误"),
+    ("運休または遅れ", "停运或延误"),
+    ("運休や遅れ", "停运或延误"),
+    ("運転見合わせ", "暂停运行"),
+    ("区間運休", "区间停运"),
+    ("終日運休", "全天停运"),
+    ("部分運休", "部分停运"),
+    ("運休", "停运"),
+    ("遅れ", "延误"),
+    ("列車への影響について", "对列车运行的影响"),
+    ("による", "导致的"),
+    ("車両不具合", "车辆故障"),
+    ("暴風雪", "暴风雪"),
+    ("悪天候", "恶劣天气"),
+    ("強風", "强风"),
+    ("除雪作業", "除雪作业"),
+    ("線路点検", "线路检查"),
+    ("信号トラブル", "信号故障"),
+    ("列車", "列车"),
+    ("特急", "特急"),
+    ("快速エアポート", "快速 Airport"),
+    ("函館線", "函馆线"),
+    ("室蘭線", "室兰线"),
+    ("千歳線", "千岁线"),
+    ("宗谷線", "宗谷线"),
+    ("札幌", "札幌"),
+    ("函館", "函馆"),
+    ("旭川", "旭川"),
+    ("稚内", "稚内"),
+    ("登別", "登别"),
+    ("小樽", "小樽"),
+    ("新千歳空港", "新千岁机场"),
+]
+
 
 def fetch_json(url: str, timeout: int = 15) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8-sig"))
+
+
+def translate_ja_to_zh_rules(text: str) -> str:
+    if not text:
+        return ""
+    out = text.strip()
+    for src, dst in JR_JA_ZH_RULES:
+        out = out.replace(src, dst)
+    return out
+
+
+def translate_ja_to_zh(text: str) -> str:
+    if not text or not text.strip():
+        return ""
+    # Try fast free Google Translate endpoint first (works on GitHub Actions); fallback to deterministic rules
+    try:
+        q = urllib.parse.urlencode({"client": "gtx", "sl": "ja", "tl": "zh-CN", "dt": "t", "q": text.strip()})
+        url = f"https://translate.googleapis.com/translate_a/single?{q}"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if isinstance(data, list) and data and isinstance(data[0], list):
+            joined = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0])
+            if joined.strip():
+                return joined.strip()
+    except Exception:
+        pass
+    return translate_ja_to_zh_rules(text)
 
 
 def is_weather_related(text: str) -> bool:
@@ -144,10 +231,13 @@ def extract_day_block(sc_map: dict, ja_map: dict, day_key: str) -> dict:
             if dedup_key in seen_notices:
                 continue
             seen_notices.add(dedup_key)
+            body_zh = sc_body or translate_ja_to_zh(ja_body)
+            title_zh = sc_title or translate_ja_to_zh(ja_title)
             notices.append({
                 "time": n_time,
-                "title_sc": sc_title,
+                "title_sc": title_zh,
                 "title_ja": ja_title,
+                "body_zh": body_zh,
                 "body_ja": ja_body,
                 "affected_areas": affected_areas,
                 "is_weather": is_weather_related(combined),

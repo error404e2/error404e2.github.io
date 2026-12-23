@@ -519,6 +519,30 @@
     .jr-notice-item strong { color: var(--fg); font-weight: 600; }
     .jr-notice-body { color: var(--muted); }
     .jr-notice-time { font-size: 0.73rem; color: var(--muted); opacity: 0.85; }
+    .orig-toggle {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      vertical-align: baseline;
+    }
+    .orig-toggle summary {
+      cursor: pointer;
+      list-style: none;
+      display: inline;
+      color: var(--accent);
+      opacity: 0.85;
+      user-select: none;
+    }
+    .orig-toggle summary::-webkit-details-marker { display: none; }
+    .orig-toggle summary:hover { text-decoration: underline; opacity: 1; }
+    .orig-text {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      opacity: 0.88;
+    }
     @media (max-width: 860px) {
       .jr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -2057,6 +2081,182 @@ function fmtJmaTime(iso) {
   }
 }
 
+const JMA_OFFICE_ZH = {
+  "札幌管区気象台": "札幌管区气象台",
+  "函館地方気象台": "函馆地方气象台",
+  "稚内地方気象台": "稚内地方气象台",
+  "旭川地方気象台": "旭川地方气象台",
+  "室蘭地方気象台": "室兰地方气象台",
+  "釧路地方気象台": "钏路地方气象台",
+  "帯広測候所": "带广测候所",
+  "網走地方気象台": "网走地方气象台"
+};
+
+function translateJmaOffice(office) {
+  if (!office) return "";
+  return JMA_OFFICE_ZH[office] || office
+    .replace(/気象台/g, "气象台")
+    .replace(/測候所/g, "测候所")
+    .replace(/函館/g, "函馆")
+    .replace(/室蘭/g, "室兰")
+    .replace(/釧路/g, "钏路")
+    .replace(/帯広/g, "带广")
+    .replace(/網走/g, "网走");
+}
+
+function translateJmaHeadlineJa(text) {
+  if (!text || !text.trim()) return "";
+  const sentences = text.trim().split(/(?<=。)/).map(s => s.trim()).filter(Boolean);
+  const translated = sentences.map(raw => {
+    let s = raw;
+    // Normalize full-width spaces
+    s = s.replace(/\u3000+/g, " ");
+    // Handle "<region>では、<body...>に(厳重に警戒|警戒|注意)してください。"
+    const m = s.match(/^(.+?)では、(.+?)に(厳重に警戒|警戒|注意)してください。?$/);
+    let prefix = "";
+    let verb = "";
+    let body = s;
+    if (m) {
+      prefix = m[1];
+      body = m[2];
+      verb = m[3] === "厳重に警戒" ? "严加防范" : m[3] === "警戒" ? "警惕" : "注意";
+    }
+
+    const regionMap = [
+      ["石狩・空知・後志地方", "石狩、空知、后志地区"],
+      ["渡島・檜山地方", "渡岛、桧山地区"],
+      ["上川・留萌地方", "上川、留萌地区"],
+      ["胆振・日高地方", "胆振、日高地区"],
+      ["網走・北見・紋別地方", "网走、北见、纹别地区"],
+      ["釧路・根室地方", "钏路、根室地区"],
+      ["宗谷地方", "宗谷地区"],
+      ["十勝地方", "十胜地区"],
+      ["後志", "后志"], ["渡島", "渡岛"], ["檜山", "桧山"],
+      ["網走", "网走"], ["紋別", "纹别"], ["釧路", "钏路"], ["十勝", "十胜"],
+      ["地方", "地区"], ["北部", "北部"], ["南部", "南部"], ["東部", "东部"], ["西部", "西部"],
+      ["沿岸", "沿海"]
+    ];
+    for (const [a, b] of regionMap) {
+      prefix = prefix.split(a).join(b);
+      body = body.split(a).join(b);
+    }
+
+    // Time expressions
+    body = body
+      .replace(/(\d+)日明け方まで/g, "$1日凌晨前")
+      .replace(/(\d+)日朝まで/g, "$1日早晨前")
+      .replace(/(\d+)日昼前まで/g, "$1日中午前")
+      .replace(/(\d+)日昼過ぎまで/g, "$1日午后前")
+      .replace(/(\d+)日夕方まで/g, "$1日傍晚前")
+      .replace(/(\d+)日夜のはじめ頃まで/g, "$1日入夜前")
+      .replace(/(\d+)日夜遅くまで/g, "$1日深夜前")
+      .replace(/(\d+)日夜まで/g, "$1日夜间前")
+      .replace(/明け方まで/g, "至凌晨")
+      .replace(/朝まで/g, "至早晨")
+      .replace(/昼前まで/g, "至中午前")
+      .replace(/昼過ぎまで/g, "至午后")
+      .replace(/夕方まで/g, "至傍晚")
+      .replace(/夜のはじめ頃まで/g, "至入夜")
+      .replace(/夜遅くまで/g, "至深夜")
+      .replace(/にかけて/g, "期间");
+
+    // Weather hazard phrases (ordered longest first)
+    const phraseMap = [
+      ["猛ふぶきや吹きだまりによる交通障害", "强暴风雪及积雪堆造成的交通受阻"],
+      ["ふぶきや吹きだまりによる交通障害", "暴风雪及积雪堆造成的交通受阻"],
+      ["吹きだまりによる交通障害", "风吹积雪堆造成的交通受阻"],
+      ["大雪による交通障害", "大雪造成的交通受阻"],
+      ["大雪や電線等への着雪", "大雪及电线等积雪附着"],
+      ["電線等への着雪", "电线等积雪附着"],
+      ["農作物や農業施設の管理", "农作物及农业设施防护"],
+      ["濃霧による視程障害", "浓雾导致的能见度下降"],
+      ["視程障害", "能见度下降"],
+      ["竜巻などの激しい突風", "龙卷风等剧烈阵风"],
+      ["急な強い雨", "突发性强降雨"],
+      ["落雷", "雷电"],
+      ["ひょう", "冰雹"],
+      ["暴風雪", "暴风雪"],
+      ["暴風", "暴风"],
+      ["強風", "强风"],
+      ["風雪", "风雪"],
+      ["大雪", "大雪"],
+      ["着雪", "积雪附着"],
+      ["着氷", "结冰"],
+      ["なだれ", "雪崩"],
+      ["融雪による土砂災害", "融雪引发的地质灾害"],
+      ["融雪", "融雪"],
+      ["土砂災害", "地质灾害"],
+      ["低い土地の浸水", "低洼地区积水"],
+      ["河川の増水", "河水上涨"],
+      ["高波", "大浪"],
+      ["高潮", "风暴潮"],
+      ["低温", "低温"],
+      ["水道管の凍結", "水管结冰"],
+      ["路面の凍結", "路面结冰"],
+      ["凍結", "结冰"],
+      ["空気の乾燥による火の取り扱い", "空气干燥引发的用火安全"],
+      ["乾燥", "空气干燥"],
+      ["霜", "霜冻"],
+      ["大雨", "大雨"],
+      ["、また、", "；此外，"],
+      ["また、", "此外，"],
+      ["による", "导致的"],
+      ["や", "、"],
+      ["に注意してください。", "请注意。"],
+      ["に警戒してください。", "请警惕。"],
+      ["に厳重に警戒してください。", "请严加防范。"],
+      ["では、", "："]
+    ];
+    for (const [a, b] of phraseMap) {
+      body = body.split(a).join(b);
+    }
+    body = body.replace(/雷(?!电)/g, "雷电").replace(/、{2,}/g, "、").replace(/は、/g, "，");
+    if (m) {
+      return `${prefix}请${verb}${body}。`;
+    }
+    return body;
+  });
+  return translated.join(" ");
+}
+
+function translateJrNoticeJa(text) {
+  if (!text || !text.trim()) return "";
+  const rules = [
+    ["車両不具合が発生した影響により、", "受车辆故障影响，"],
+    ["車両不具合の影響により、", "受车辆故障影响，"],
+    ["大雪の影響により、", "受大雪影响，"],
+    ["暴風雪の影響により、", "受暴风雪影响，"],
+    ["悪天候の影響により、", "受恶劣天气影响，"],
+    ["強風の影響により、", "受强风影响，"],
+    ["除雪作業のため、", "因除雪作业，"],
+    ["除雪作業の影響により、", "受除雪作业影响，"],
+    ["線路点検の影響により、", "受线路检查影响，"],
+    ["信号設備点検の影響により、", "受信号设备检修影响，"],
+    ["鹿と衝突した影響により、", "受列车撞鹿影响，"],
+    ["一部列車に運休または遅れが発生しています。", "部分列车出现停运或延误。"],
+    ["一部列車に運休や遅れが発生しています。", "部分列车出现停运或延误。"],
+    ["一部の列車に運休または遅れが発生しています。", "部分列车出现停运或延误。"],
+    ["一部列車に遅れが発生しています。", "部分列车出现延误。"],
+    ["一部列車に運休が発生しています。", "部分列车停运。"],
+    ["運転を見合わせています。", "目前暂停运行。"],
+    ["終日運転を見合わせます。", "全天暂停运行。"],
+    ["運休または遅れ", "停运或延误"],
+    ["運休や遅れ", "停运或延误"],
+    ["運転見合わせ", "暂停运行"],
+    ["運休", "停运"],
+    ["遅れ", "延误"],
+    ["車両不具合", "车辆故障"],
+    ["暴風雪", "暴风雪"],
+    ["悪天候", "恶劣天气"],
+    ["強風", "强风"],
+    ["除雪作業", "除雪作业"],
+    ["列車", "列车"]
+  ];
+  let out = text.trim();
+  for (const [a, b] of rules) out = out.split(a).join(b);
+  return out;
+}
+
 function renderJmaWarnings(resultsMap, fetchedAt) {
   const grid = document.getElementById("jma-warn-grid");
   const meta = document.getElementById("jma-warn-meta");
@@ -2130,9 +2330,14 @@ function renderJmaWarnings(resultsMap, fetchedAt) {
 
   if (hlBox) {
     if (headlines.length > 0) {
-      hlBox.innerHTML = headlines.map(h =>
-        `<div class="warn-headline-item"><strong>${h.office}</strong>：${h.text}</div>`
-      ).join("");
+      hlBox.innerHTML = headlines.map(h => {
+        const officeZh = translateJmaOffice(h.office);
+        const textZh = translateJmaHeadlineJa(h.text);
+        const origHtml = (textZh && textZh !== h.text)
+          ? `<details class="orig-toggle"><summary>日文原文</summary><span class="orig-text">${h.office}：${h.text}</span></details>`
+          : "";
+        return `<div class="warn-headline-item"><strong>${officeZh}</strong>：${textZh}${origHtml}</div>`;
+      }).join("");
       hlBox.classList.add("show");
     } else {
       hlBox.innerHTML = "";
@@ -2293,10 +2498,14 @@ function renderJrStatus() {
         const tag = n.is_weather
           ? `<span class="w-pill warning">❄️ 天气影响</span>`
           : `<span class="w-pill advisory">⚠️ 运行提示</span>`;
-        const title = n.title_sc || n.title_ja || "运行异常公告";
-        const body = n.body_ja ? `<span class="jr-notice-body">${n.body_ja}</span>` : "";
+        const title = n.title_sc || translateJrNoticeJa(n.title_ja) || "运行异常公告";
+        const bodyZh = n.body_zh || translateJrNoticeJa(n.body_ja || "");
+        const body = bodyZh ? `<span class="jr-notice-body">${bodyZh}</span>` : "";
+        const origHtml = (n.body_ja && n.body_ja !== bodyZh)
+          ? `<details class="orig-toggle"><summary>日文原文</summary><span class="orig-text">${n.title_ja ? n.title_ja + " " : ""}${n.body_ja}</span></details>`
+          : "";
         const tm = n.time ? `<span class="jr-notice-time">（${n.time}）</span>` : "";
-        return `<div class="jr-notice-item">${tag}<strong>${title}</strong>${body}${tm}</div>`;
+        return `<div class="jr-notice-item">${tag}<strong>${title}</strong>${body}${tm}${origHtml}</div>`;
       }).join("");
       noticesBox.classList.add("show");
     } else {

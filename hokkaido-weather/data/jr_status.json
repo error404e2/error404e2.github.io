@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-24 02:29 JST",
-  "jrh_time": "2026年12月24日02点29分现在",
+  "fetched_at": "2026-12-24 02:31 JST",
+  "jrh_time": "2026年12月24日02点31分现在",
   "today": {
     "date_text": "12/23",
     "area_status": {
@@ -138,6 +138,7 @@
         "time": "2026年12月24日00点49分现在",
         "title_sc": "原因：车辆故障",
         "title_ja": "【車両不具合による列車への影響について】",
+        "body_zh": "由于机车车辆故障，一些列车被取消或延误。",
         "body_ja": "車両不具合が発生した影響により、一部列車に運休または遅れが発生しています。",
         "affected_areas": [
           "spo",
