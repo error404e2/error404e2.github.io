@@ -583,6 +583,46 @@
       font-size: 0.75rem;
       color: var(--muted);
     }
+    .fc7-head-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fc7-tenki-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-sub);
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .fc7-tenki-link:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .fc7-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      margin-top: 2px;
+    }
+    .fc7-pop {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .fc7-pop.high { color: #0284c7; }
+    [data-theme="dark"] .fc7-pop.high { color: #38bdf8; }
     .fc7-tabs {
       gap: 5px;
     }
@@ -747,6 +787,7 @@
       .fc7-wx { flex-direction: row; align-items: center; gap: 6px; }
       .fc7-icon { font-size: 1.25rem; }
       .fc7-wx-text { display: flex; flex-direction: column; gap: 1px; }
+      .fc7-sub-row { justify-content: flex-start; margin-top: 0; }
       .fc7-temps { flex-direction: column; align-items: flex-end; gap: 2px; margin-top: 0; }
       .fc7-temps-row { display: flex; align-items: baseline; gap: 4px; }
       .fc7-bar-track { width: 54px; }
@@ -832,9 +873,12 @@
       <div class="fc7-head">
         <div class="fc7-head-left">
           <h3 class="fc7-title">未来 7 天逐日天气预报</h3>
-          <span id="fc7-meta" class="fc7-meta">最高/最低温 · 天气现象 · 风速/阵风</span>
+          <span id="fc7-meta" class="fc7-meta">日本气象厅 (JMA) 官方预报 · 降水概率 · ECMWF 风速</span>
         </div>
-        <div id="fc7-city-tabs" class="tabs fc7-tabs" role="tablist" aria-label="选择未来7天天气预报城市"></div>
+        <div class="fc7-head-right">
+          <div id="fc7-city-tabs" class="tabs fc7-tabs" role="tablist" aria-label="选择未来7天天气预报城市"></div>
+          <a id="fc7-tenki-link" class="fc7-tenki-link" href="https://tenki.jp/forecast/1/2/1400/1100/10days.html" target="_blank" rel="noopener noreferrer">tenki.jp 札幌 ↗</a>
+        </div>
       </div>
       <div id="fc7-grid" class="fc7-grid">
         <div class="fc7-loading">正在加载五城未来 7 天天气预报…</div>
@@ -929,11 +973,11 @@
 <script>
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CITIES = [
-  { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, amedas_id: "14163", alt_m: 17, alt_note: "", jma_office: "016000", jma_class20: "0110000", jma_region: "石狩地方" },
-  { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, amedas_id: "23232", alt_m: 35, alt_note: "", jma_office: "017000", jma_class20: "0120200", jma_region: "渡岛地方" },
-  { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, amedas_id: "11016", alt_m: 3, alt_note: "", jma_office: "011000", jma_class20: "0121400", jma_region: "宗谷地方" },
-  { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, amedas_id: "12442", alt_m: 120, alt_note: "", jma_office: "012000", jma_class20: "0120400", jma_region: "上川地方" },
-  { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, amedas_id: "21312", alt_m: 197, alt_note: "197m 温泉侧", jma_office: "015000", jma_class20: "0123000", jma_region: "胆振地方" }
+  { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, amedas_id: "14163", alt_m: 17, alt_note: "", jma_office: "016000", jma_d0_area: "016010", jma_temp_area: "14163", jma_class20: "0110000", jma_region: "石狩地方", tenki_url: "https://tenki.jp/forecast/1/2/1400/1100/10days.html" },
+  { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, amedas_id: "23232", alt_m: 35, alt_note: "", jma_office: "017000", jma_d0_area: "017010", jma_temp_area: "23232", jma_class20: "0120200", jma_region: "渡岛地方", tenki_url: "https://tenki.jp/forecast/1/4/2300/1202/10days.html" },
+  { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, amedas_id: "11016", alt_m: 3, alt_note: "", jma_office: "011000", jma_d0_area: "011000", jma_temp_area: "11016", jma_class20: "0121400", jma_region: "宗谷地方", tenki_url: "https://tenki.jp/forecast/1/1/1100/1214/10days.html" },
+  { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, amedas_id: "12442", alt_m: 120, alt_note: "", jma_office: "012000", jma_d0_area: "012010", jma_temp_area: "12442", jma_class20: "0120400", jma_region: "上川地方", tenki_url: "https://tenki.jp/forecast/1/1/1200/1204/10days.html" },
+  { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, amedas_id: "21312", alt_m: 197, alt_note: "197m 温泉侧", jma_office: "015000", jma_d0_area: "015010", jma_temp_area: "21323", jma_class20: "0123000", jma_region: "胆振地方", tenki_url: "https://tenki.jp/forecast/1/4/2100/1230/10days.html" }
 ];
 const LIVE_CACHE_KEY = "hokkaido_weather_live_cache_v1";
 let BASE_LATEST = null;
@@ -2752,8 +2796,8 @@ async function loadJrStatus(bustCache = false) {
 }
 
 
-/* ==================== 7-Day City Weather Forecast (Temp / Condition / Wind) ==================== */
-const FC7_CACHE_KEY = "hokkaido_fc7_v1";
+/* ==================== 7-Day City Weather Forecast (JMA Official + ECMWF Wind) ==================== */
+const FC7_CACHE_KEY = "hokkaido_fc7_v2";
 const FC7_CACHE_TTL_MS = 30 * 60 * 1000;
 let FC7_DATA = null;
 let fc7City = "sapporo";
@@ -2765,6 +2809,156 @@ function msToBeaufort(ms) {
     if (ms < limits[i]) return i;
   }
   return 12;
+}
+
+const JMA_TELOP_ZH = {
+  "100": { icon: "☀️", label: "晴朗", sev: "clear" },
+  "101": { icon: "🌤️", label: "晴间多云", sev: "clear" },
+  "102": { icon: "🌦️", label: "晴有时雨", sev: "rain" },
+  "103": { icon: "🌦️", label: "晴有时雨", sev: "rain" },
+  "104": { icon: "🌨️", label: "晴有时雪", sev: "snow" },
+  "105": { icon: "🌨️", label: "晴有时雪", sev: "snow" },
+  "106": { icon: "🌨️", label: "晴有时雨雪", sev: "snow" },
+  "107": { icon: "🌨️", label: "晴有时雨雪", sev: "snow" },
+  "108": { icon: "⛈️", label: "晴有时雷雨", sev: "rain" },
+  "110": { icon: "🌤️", label: "晴转多云", sev: "clear" },
+  "111": { icon: "⛅", label: "晴转阴", sev: "cloud" },
+  "112": { icon: "🌦️", label: "晴转雨", sev: "rain" },
+  "113": { icon: "🌦️", label: "晴转雨", sev: "rain" },
+  "114": { icon: "🌧️", label: "晴转雨", sev: "rain" },
+  "115": { icon: "🌨️", label: "晴转雪", sev: "snow" },
+  "116": { icon: "🌨️", label: "晴转雪", sev: "snow" },
+  "117": { icon: "❄️", label: "晴转雪", sev: "snow" },
+  "118": { icon: "🌨️", label: "晴转雨雪", sev: "snow" },
+  "119": { icon: "⛈️", label: "晴转雷雨", sev: "rain" },
+  "120": { icon: "🌦️", label: "晴间阵雨", sev: "rain" },
+  "121": { icon: "🌦️", label: "晴间阵雨", sev: "rain" },
+  "122": { icon: "🌦️", label: "晴转阵雨", sev: "rain" },
+  "123": { icon: "⛈️", label: "晴间雷雨", sev: "rain" },
+  "124": { icon: "🌨️", label: "晴间阵雪", sev: "snow" },
+  "125": { icon: "⛈️", label: "晴转雷雨", sev: "rain" },
+  "126": { icon: "🌦️", label: "晴转雨", sev: "rain" },
+  "127": { icon: "🌦️", label: "晴转雨", sev: "rain" },
+  "128": { icon: "🌧️", label: "晴转雨", sev: "rain" },
+  "130": { icon: "🌤️", label: "早雾后晴", sev: "clear" },
+  "131": { icon: "🌤️", label: "早雾后晴", sev: "clear" },
+  "132": { icon: "🌤️", label: "多云转晴", sev: "clear" },
+  "140": { icon: "⛈️", label: "晴间雷阵雨", sev: "rain" },
+  "160": { icon: "🌨️", label: "晴有时雪", sev: "snow" },
+  "170": { icon: "🌨️", label: "晴有时雪", sev: "snow" },
+  "181": { icon: "🌨️", label: "晴转雪", sev: "snow" },
+
+  "200": { icon: "☁️", label: "阴天", sev: "cloud" },
+  "201": { icon: "⛅", label: "多云间晴", sev: "cloud" },
+  "202": { icon: "🌧️", label: "阴有时雨", sev: "rain" },
+  "203": { icon: "🌧️", label: "阴有时雨", sev: "rain" },
+  "204": { icon: "🌨️", label: "多云有时雪", sev: "snow" },
+  "205": { icon: "🌨️", label: "多云有时雪", sev: "snow" },
+  "206": { icon: "🌨️", label: "阴有时雨雪", sev: "snow" },
+  "207": { icon: "🌨️", label: "阴有时雨雪", sev: "snow" },
+  "208": { icon: "⛈️", label: "阴有时雷雨", sev: "rain" },
+  "209": { icon: "🌫️", label: "有雾", sev: "cloud" },
+  "210": { icon: "⛅", label: "多云转晴", sev: "cloud" },
+  "211": { icon: "🌤️", label: "阴转晴", sev: "clear" },
+  "212": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "213": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "214": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "215": { icon: "🌨️", label: "阴转雪", sev: "snow" },
+  "216": { icon: "🌨️", label: "阴转雪", sev: "snow" },
+  "217": { icon: "❄️", label: "阴转雪", sev: "snow" },
+  "218": { icon: "🌨️", label: "阴转雨雪", sev: "snow" },
+  "219": { icon: "⛈️", label: "阴转雷雨", sev: "rain" },
+  "220": { icon: "🌧️", label: "阴有时雨", sev: "rain" },
+  "221": { icon: "🌧️", label: "阴有时雨", sev: "rain" },
+  "222": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "223": { icon: "⛅", label: "多云间晴", sev: "cloud" },
+  "224": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "225": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "226": { icon: "🌧️", label: "阴转雨", sev: "rain" },
+  "228": { icon: "🌨️", label: "阴转雪", sev: "snow" },
+  "229": { icon: "🌨️", label: "阴转雪", sev: "snow" },
+  "230": { icon: "❄️", label: "阴转雪", sev: "snow" },
+  "231": { icon: "🌫️", label: "阴有雾", sev: "cloud" },
+  "240": { icon: "⛈️", label: "阴有时雷雨", sev: "rain" },
+  "250": { icon: "⛈️", label: "阴有时雷雪", sev: "snow" },
+  "260": { icon: "🌨️", label: "阴有时雪", sev: "snow" },
+  "270": { icon: "🌨️", label: "阴有时雪", sev: "snow" },
+  "281": { icon: "🌨️", label: "阴转雪", sev: "snow" },
+
+  "300": { icon: "🌧️", label: "降雨", sev: "rain" },
+  "301": { icon: "🌦️", label: "雨间晴", sev: "rain" },
+  "302": { icon: "🌧️", label: "雨有时阴", sev: "rain" },
+  "303": { icon: "🌨️", label: "雨夹雪", sev: "snow" },
+  "304": { icon: "🌨️", label: "雨夹雪", sev: "snow" },
+  "306": { icon: "🌧️", label: "大雨", sev: "heavy" },
+  "308": { icon: "⛈️", label: "暴风雨", sev: "blizzard" },
+  "309": { icon: "🌨️", label: "雨有时雪", sev: "snow" },
+  "311": { icon: "🌦️", label: "雨转晴", sev: "rain" },
+  "313": { icon: "🌧️", label: "雨转阴", sev: "rain" },
+  "314": { icon: "🌨️", label: "雨转雪", sev: "snow" },
+  "315": { icon: "🌨️", label: "雨转雪", sev: "snow" },
+  "316": { icon: "🌦️", label: "雨雪转晴", sev: "snow" },
+  "317": { icon: "🌨️", label: "雨雪转阴", sev: "snow" },
+  "320": { icon: "🌦️", label: "雨转晴", sev: "rain" },
+  "321": { icon: "🌧️", label: "雨转阴", sev: "rain" },
+  "322": { icon: "🌨️", label: "雨夹雪", sev: "snow" },
+  "323": { icon: "🌦️", label: "雨转晴", sev: "rain" },
+  "324": { icon: "🌦️", label: "雨转晴", sev: "rain" },
+  "325": { icon: "🌦️", label: "雨转晴", sev: "rain" },
+  "326": { icon: "🌨️", label: "雨转雪", sev: "snow" },
+  "327": { icon: "🌨️", label: "雨转雪", sev: "snow" },
+  "328": { icon: "🌧️", label: "强降雨", sev: "heavy" },
+  "329": { icon: "🌨️", label: "雨夹雪", sev: "snow" },
+  "340": { icon: "🌨️", label: "雪或雨", sev: "snow" },
+  "350": { icon: "⛈️", label: "雷雨", sev: "heavy" },
+  "361": { icon: "🌦️", label: "雪转晴", sev: "snow" },
+  "371": { icon: "🌨️", label: "雪转阴", sev: "snow" },
+
+  "400": { icon: "❄️", label: "降雪", sev: "snow" },
+  "401": { icon: "🌨️", label: "雪间晴", sev: "snow" },
+  "402": { icon: "🌨️", label: "雪有时多云", sev: "snow" },
+  "403": { icon: "🌨️", label: "雪有时雨", sev: "snow" },
+  "405": { icon: "❄️", label: "大雪", sev: "heavy" },
+  "406": { icon: "🌬️", label: "暴风雪", sev: "blizzard" },
+  "407": { icon: "🌬️", label: "强暴风雪", sev: "blizzard" },
+  "409": { icon: "🌨️", label: "雪有时雨", sev: "snow" },
+  "411": { icon: "🌨️", label: "雪转晴", sev: "snow" },
+  "413": { icon: "🌨️", label: "雪转阴", sev: "snow" },
+  "414": { icon: "🌨️", label: "雪转雨", sev: "snow" },
+  "420": { icon: "🌨️", label: "雪转晴", sev: "snow" },
+  "421": { icon: "🌨️", label: "雪转阴", sev: "snow" },
+  "422": { icon: "🌨️", label: "雪转雨", sev: "snow" },
+  "423": { icon: "🌨️", label: "雪转雨", sev: "snow" },
+  "425": { icon: "❄️", label: "强降雪", sev: "heavy" },
+  "426": { icon: "🌨️", label: "雪转雨夹雪", sev: "snow" },
+  "427": { icon: "🌨️", label: "雪转雨夹雪", sev: "snow" },
+  "450": { icon: "⛈️", label: "雷雪", sev: "heavy" }
+};
+
+function decodeJmaCodeZh(code, snowCm, windMs, gustMs) {
+  const key = String(code || "").trim();
+  const sn = Number(snowCm) || 0;
+  const w = Number(windMs) || 0;
+  const g = Number(gustMs) || 0;
+  let base = JMA_TELOP_ZH[key];
+  if (!base && key.length >= 1) {
+    if (key.startsWith("1")) base = { icon: "🌤️", label: "晴间多云", sev: "clear" };
+    else if (key.startsWith("2")) base = { icon: "☁️", label: "多云/阴", sev: "cloud" };
+    else if (key.startsWith("3")) base = { icon: "🌧️", label: "降雨", sev: "rain" };
+    else if (key.startsWith("4")) base = { icon: "❄️", label: "降雪", sev: "snow" };
+  }
+  if (!base) return null;
+
+  // Elevate severity for blizzard or heavy snow when wind/snowfall warrants warning
+  if (base.sev === "snow" || base.sev === "heavy") {
+    if ((g >= 17.2 || w >= 10.8) && (sn >= 5 || key === "405" || key === "425")) {
+      return { icon: "🌬️", label: "暴风雪", sev: "blizzard" };
+    }
+    if (sn >= 10 && base.sev !== "heavy") {
+      return { icon: "❄️", label: `${base.label}(大雪)`, sev: "heavy" };
+    }
+  }
+  return base;
 }
 
 function decodeWmoZh(code, snowCm, windMs, gustMs) {
@@ -2827,38 +3021,140 @@ function getZhDow(isoDate, idx) {
   return names[d.getUTCDay()];
 }
 
-function buildFc7Payload(ecList, jmaList, jst) {
+function parseJmaOfficeForecast(jmaData, city) {
+  const byDate = {};
+  if (!Array.isArray(jmaData) || !jmaData.length) return byDate;
+  const ensure = (dt) => {
+    if (!byDate[dt]) byDate[dt] = { jmaCode: null, pop: null, tmax: null, tmin: null };
+    return byDate[dt];
+  };
+
+  // 1) Short-term 3-day forecast (d0)
+  const d0 = jmaData[0];
+  if (d0 && Array.isArray(d0.timeSeries)) {
+    const tsWx = d0.timeSeries[0];
+    if (tsWx && Array.isArray(tsWx.timeDefines) && Array.isArray(tsWx.areas)) {
+      const area = tsWx.areas.find(a => a.area && a.area.code === city.jma_d0_area) || tsWx.areas[0];
+      if (area && Array.isArray(area.weatherCodes)) {
+        tsWx.timeDefines.forEach((td, i) => {
+          const dt = String(td).slice(0, 10);
+          const code = area.weatherCodes[i];
+          if (dt && code) ensure(dt).jmaCode = String(code);
+        });
+      }
+    }
+    const tsPop = d0.timeSeries[1];
+    if (tsPop && Array.isArray(tsPop.timeDefines) && Array.isArray(tsPop.areas)) {
+      const area = tsPop.areas.find(a => a.area && a.area.code === city.jma_d0_area) || tsPop.areas[0];
+      if (area && Array.isArray(area.pops)) {
+        tsPop.timeDefines.forEach((td, i) => {
+          const dt = String(td).slice(0, 10);
+          const raw = area.pops[i];
+          if (dt && raw !== "" && raw != null && !Number.isNaN(Number(raw))) {
+            const val = Number(raw);
+            const rec = ensure(dt);
+            if (rec.pop == null || val > rec.pop) rec.pop = val;
+          }
+        });
+      }
+    }
+    const tsTemp = d0.timeSeries[2];
+    if (tsTemp && Array.isArray(tsTemp.timeDefines) && Array.isArray(tsTemp.areas)) {
+      const area = tsTemp.areas.find(a => a.area && a.area.code === city.jma_temp_area) || tsTemp.areas[0];
+      if (area && Array.isArray(area.temps)) {
+        const grouped = {};
+        tsTemp.timeDefines.forEach((td, i) => {
+          const dt = String(td).slice(0, 10);
+          const hh = String(td).slice(11, 13);
+          const raw = area.temps[i];
+          if (dt && raw !== "" && raw != null && !Number.isNaN(Number(raw))) {
+            if (!grouped[dt]) grouped[dt] = [];
+            grouped[dt].push({ hh, val: Number(raw) });
+          }
+        });
+        Object.entries(grouped).forEach(([dt, items]) => {
+          const rec = ensure(dt);
+          if (items.length >= 2 && items[0].hh === "00") {
+            // Standard JMA order [00:00 morning min, 09:00 daytime max]
+            rec.tmin = items[0].val;
+            rec.tmax = items[1].val;
+          } else if (items.length >= 1) {
+            // Post-09:00 bulletin lists [09:00 daytime max, 00:00 daily max] without morning min
+            rec.tmax = Math.max(...items.map(x => x.val));
+          }
+        });
+      }
+    }
+  }
+
+  // 2) Weekly 7-day forecast (d1)
+  const d1 = jmaData[1];
+  if (d1 && Array.isArray(d1.timeSeries)) {
+    const tsW = d1.timeSeries[0];
+    if (tsW && Array.isArray(tsW.timeDefines) && Array.isArray(tsW.areas)) {
+      const area = tsW.areas.find(a => a.area && (a.area.code === city.jma_d0_area || a.area.code === city.jma_office)) || tsW.areas[0];
+      if (area) {
+        tsW.timeDefines.forEach((td, i) => {
+          const dt = String(td).slice(0, 10);
+          if (!dt) return;
+          const rec = ensure(dt);
+          if (!rec.jmaCode && area.weatherCodes && area.weatherCodes[i]) {
+            rec.jmaCode = String(area.weatherCodes[i]);
+          }
+          const rawPop = area.pops ? area.pops[i] : "";
+          if (rawPop !== "" && rawPop != null && !Number.isNaN(Number(rawPop))) {
+            rec.pop = Number(rawPop);
+          }
+        });
+      }
+    }
+    const tsT = d1.timeSeries[1];
+    if (tsT && Array.isArray(tsT.timeDefines) && Array.isArray(tsT.areas)) {
+      const area = tsT.areas.find(a => a.area && a.area.code === city.jma_temp_area) || tsT.areas[0];
+      if (area) {
+        tsT.timeDefines.forEach((td, i) => {
+          const dt = String(td).slice(0, 10);
+          if (!dt) return;
+          const rec = ensure(dt);
+          const rawMin = area.tempsMin ? area.tempsMin[i] : "";
+          const rawMax = area.tempsMax ? area.tempsMax[i] : "";
+          if (rawMin !== "" && rawMin != null && !Number.isNaN(Number(rawMin))) rec.tmin = Number(rawMin);
+          if (rawMax !== "" && rawMax != null && !Number.isNaN(Number(rawMax))) rec.tmax = Number(rawMax);
+        });
+      }
+    }
+  }
+  return byDate;
+}
+
+function buildFc7Payload(ecList, jmaOfficialByCity, jst) {
   const cities = {};
+  let hasJmaOfficial = false;
   CITIES.forEach((c, idx) => {
     const ec = ecList[idx] && ecList[idx].daily ? ecList[idx].daily : null;
-    const jm = jmaList && jmaList[idx] && jmaList[idx].daily ? jmaList[idx].daily : null;
-    const jmaByDate = {};
-    if (jm && Array.isArray(jm.time)) {
-      jm.time.forEach((dt, i) => {
-        jmaByDate[dt] = {
-          tmax: jm.temperature_2m_max ? jm.temperature_2m_max[i] : null,
-          tmin: jm.temperature_2m_min ? jm.temperature_2m_min[i] : null,
-          wmo: jm.weather_code ? jm.weather_code[i] : null,
-          wind: jm.wind_speed_10m_max ? jm.wind_speed_10m_max[i] : null,
-          snow: jm.snowfall_sum ? jm.snowfall_sum[i] : null
-        };
-      });
-    }
+    const jmaMap = jmaOfficialByCity && jmaOfficialByCity[c.id] ? jmaOfficialByCity[c.id] : {};
     const days = [];
     if (ec && Array.isArray(ec.time)) {
       for (let i = 0; i < Math.min(7, ec.time.length); i++) {
         const dt = ec.time[i];
-        const j = jmaByDate[dt];
-        const useJma = j && j.tmax != null && j.tmin != null;
+        const j = jmaMap[dt] || null;
+        if (j && j.jmaCode) hasJmaOfficial = true;
+        let tmax = (j && j.tmax != null) ? j.tmax : (ec.temperature_2m_max ? ec.temperature_2m_max[i] : null);
+        let tmin = (j && j.tmin != null) ? j.tmin : (ec.temperature_2m_min ? ec.temperature_2m_min[i] : null);
+        if (tmax != null && tmin != null && tmin > tmax) {
+          const tmp = tmax; tmax = tmin; tmin = tmp;
+        }
         days.push({
           date: dt,
-          tmax: useJma ? j.tmax : (ec.temperature_2m_max ? ec.temperature_2m_max[i] : null),
-          tmin: useJma ? j.tmin : (ec.temperature_2m_min ? ec.temperature_2m_min[i] : null),
-          wmo: (useJma && j.wmo != null) ? j.wmo : (ec.weather_code ? ec.weather_code[i] : null),
-          wind: (useJma && j.wind != null) ? j.wind : (ec.wind_speed_10m_max ? ec.wind_speed_10m_max[i] : null),
+          tmax,
+          tmin,
+          jmaCode: j && j.jmaCode ? j.jmaCode : null,
+          pop: j && j.pop != null ? j.pop : null,
+          wmo: ec.weather_code ? ec.weather_code[i] : null,
+          wind: ec.wind_speed_10m_max ? ec.wind_speed_10m_max[i] : null,
           gust: ec.wind_gusts_10m_max ? ec.wind_gusts_10m_max[i] : null,
-          snow: (useJma && j.snow != null) ? j.snow : (ec.snowfall_sum ? ec.snowfall_sum[i] : null),
-          src: useJma ? "JMA" : "ECMWF"
+          snow: ec.snowfall_sum ? ec.snowfall_sum[i] : null,
+          src: (j && j.jmaCode) ? "JMA" : "ECMWF"
         });
       }
     }
@@ -2866,7 +3162,7 @@ function buildFc7Payload(ecList, jmaList, jst) {
   });
   return {
     updated_at: `${jst.isoDate} ${jst.hhmm} JST`,
-    has_jma: !!jmaList,
+    has_jma_official: hasJmaOfficial,
     cities
   };
 }
@@ -2875,7 +3171,14 @@ function render7dForecast() {
   const tabsEl = document.getElementById("fc7-city-tabs");
   const gridEl = document.getElementById("fc7-grid");
   const metaEl = document.getElementById("fc7-meta");
+  const tenkiEl = document.getElementById("fc7-tenki-link");
   if (!tabsEl || !gridEl) return;
+
+  const curCity = CITY_MAP[fc7City] || CITIES[0];
+  if (tenkiEl && curCity && curCity.tenki_url) {
+    tenkiEl.href = curCity.tenki_url;
+    tenkiEl.textContent = `tenki.jp ${curCity.name} ↗`;
+  }
 
   tabsEl.innerHTML = CITIES.map(c =>
     `<button class="tab-btn ${fc7City === c.id ? "active" : ""}" type="button" data-city="${c.id}">${c.name}</button>`
@@ -2894,8 +3197,10 @@ function render7dForecast() {
 
   const days = FC7_DATA.cities[fc7City];
   if (metaEl) {
-    const srcNote = FC7_DATA.has_jma ? "1–3天 JMA MSM + 4–7天 ECMWF" : "ECMWF 9km";
-    metaEl.textContent = `${srcNote} · 最高/最低温 · 天气 · 风速（${FC7_DATA.updated_at}）`;
+    const srcNote = FC7_DATA.has_jma_official
+      ? "日本气象厅 (JMA) 官方 7 天预报 + ECMWF 风速"
+      : "ECMWF 9km 预报";
+    metaEl.textContent = `${srcNote} · ${FC7_DATA.updated_at}`;
   }
 
   const validMax = days.map(d => d.tmax).filter(v => v != null);
@@ -2905,11 +3210,13 @@ function render7dForecast() {
   const span = Math.max(1, wkHi - wkLo);
 
   gridEl.innerHTML = days.map((d, idx) => {
-    const wx = decodeWmoZh(d.wmo, d.snow, d.wind, d.gust);
+    const wx = (d.jmaCode ? decodeJmaCodeZh(d.jmaCode, d.snow, d.wind, d.gust) : null)
+      || decodeWmoZh(d.wmo, d.snow, d.wind, d.gust);
     const md = String(d.date).slice(5).replace("-", "/");
     const dow = getZhDow(d.date, idx);
-    const hiStr = d.tmax != null ? `${d.tmax.toFixed(1)}°` : "—";
-    const loStr = d.tmin != null ? `${d.tmin.toFixed(1)}°` : "—";
+    const fmtT = (v) => v != null ? (Number.isInteger(v) ? `${v}°` : `${v.toFixed(1)}°`) : "—";
+    const hiStr = fmtT(d.tmax);
+    const loStr = fmtT(d.tmin);
     const leftPct = d.tmin != null ? Math.max(0, Math.min(92, ((d.tmin - wkLo) / span) * 100)) : 0;
     const widthPct = (d.tmax != null && d.tmin != null)
       ? Math.max(8, Math.min(100 - leftPct, ((d.tmax - d.tmin) / span) * 100))
@@ -2921,8 +3228,14 @@ function render7dForecast() {
     const gustHtml = showGust
       ? `<span class="fc7-gust ${gustHigh ? "high" : ""}">阵风 ${d.gust.toFixed(1)} m/s</span>`
       : "";
+    const popHtml = d.pop != null
+      ? `<span class="fc7-pop ${d.pop >= 50 ? "high" : ""}">💧 ${d.pop}%</span>`
+      : "";
     const snowHtml = (d.snow != null && d.snow >= 0.5)
-      ? `<span class="fc7-snow">❄ ${d.snow.toFixed(1)} cm</span>`
+      ? `<span class="fc7-snow">❄ ${d.snow.toFixed(1)}cm</span>`
+      : "";
+    const subRowHtml = (popHtml || snowHtml)
+      ? `<div class="fc7-sub-row">${popHtml}${snowHtml}</div>`
       : "";
     const cls = ["fc7-day"];
     if (idx === 0) cls.push("is-today");
@@ -2935,7 +3248,7 @@ function render7dForecast() {
         <span class="fc7-icon" aria-hidden="true">${wx.icon}</span>
         <div class="fc7-wx-text">
           <span class="fc7-cond">${wx.label}</span>
-          ${snowHtml}
+          ${subRowHtml}
         </div>
       </div>
       <div class="fc7-temps">
@@ -2965,26 +3278,29 @@ async function load7dForecast(bustCache = false) {
       }
     } catch (_) { /* ignore cache errors */ }
   } else if (gridEl) {
-    gridEl.innerHTML = `<div class="fc7-loading">正在刷新五城未来 7 天天气预报…</div>`;
+    gridEl.innerHTML = `<div class="fc7-loading">正在刷新日本气象厅官方 7 天预报…</div>`;
   }
 
   const jst = getJstNow();
   const lats = CITIES.map(c => c.lat.toFixed(4)).join(",");
   const lons = CITIES.map(c => c.lon.toFixed(4)).join(",");
   const ecUrl = `https://api.open-meteo.com/v1/ecmwf?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_gusts_10m_max,snowfall_sum&forecast_days=7&timezone=Asia/Tokyo&wind_speed_unit=ms`;
-  const jmUrl = `https://api.open-meteo.com/v1/jma?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,snowfall_sum&forecast_days=4&timezone=Asia/Tokyo&wind_speed_unit=ms`;
 
   try {
-    const [ecRes, jmRes] = await Promise.allSettled([
+    const [ecRes, ...jmaResults] = await Promise.allSettled([
       fetchJson(ecUrl, 12000),
-      fetchJson(jmUrl, 10000)
+      ...CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/forecast/data/forecast/${c.jma_office}.json`, 10000))
     ]);
     if (ecRes.status !== "fulfilled") throw new Error("ECMWF 7d fetch failed");
     const ecList = Array.isArray(ecRes.value) ? ecRes.value : [ecRes.value];
-    const jmList = jmRes.status === "fulfilled"
-      ? (Array.isArray(jmRes.value) ? jmRes.value : [jmRes.value])
-      : null;
-    FC7_DATA = buildFc7Payload(ecList, jmList, jst);
+    const jmaOfficialByCity = {};
+    CITIES.forEach((c, idx) => {
+      const r = jmaResults[idx];
+      if (r && r.status === "fulfilled" && Array.isArray(r.value)) {
+        jmaOfficialByCity[c.id] = parseJmaOfficeForecast(r.value, c);
+      }
+    });
+    FC7_DATA = buildFc7Payload(ecList, jmaOfficialByCity, jst);
     try {
       localStorage.setItem(FC7_CACHE_KEY, JSON.stringify({ saved_at: Date.now(), payload: FC7_DATA }));
     } catch (_) { /* ignore storage quota */ }
