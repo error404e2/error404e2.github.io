@@ -323,10 +323,14 @@ def fetch_jma_p1m():
     if isinstance(raw.get("targetDateTime"), str):
         period_text = raw["targetDateTime"]
 
+    temp_all = None
     temp_sea_japan = None
     temp_pacific = None
     snow_sea_japan = None
     precip_pacific = None
+
+    if not period_text and isinstance(raw.get("targetDatetime"), str):
+        period_text = raw["targetDatetime"]
 
     met_infos = raw.get("metInfos")
     if isinstance(met_infos, list) and met_infos and isinstance(met_infos[0], dict):
@@ -343,7 +347,10 @@ def fetch_jma_p1m():
                 continue
             area_code = str(item.get("areaCode") or "")
             kind = str(item.get("kind") or "")
-            if area_code == "010101":
+            if area_code == "010100":
+                if kind == "気温" and temp_all is None:
+                    temp_all = probs
+            elif area_code == "010101":
                 if kind == "気温" and temp_sea_japan is None:
                     temp_sea_japan = probs
                 elif kind == "降雪量" and snow_sea_japan is None:
@@ -353,6 +360,12 @@ def fetch_jma_p1m():
                     temp_pacific = probs
                 elif kind == "降水量" and precip_pacific is None:
                     precip_pacific = probs
+
+    # JMA 1-month forecast publishes temperature probability at Hokkaido-wide level (010100)
+    if temp_sea_japan is None:
+        temp_sea_japan = temp_all
+    if temp_pacific is None:
+        temp_pacific = temp_all
 
     return {
         "source_url": url,
