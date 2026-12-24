@@ -243,7 +243,12 @@
         border: 1px solid var(--border, #e2e8f0);
         border-radius: 16px;
         padding: 18px 20px;
+        max-height: 90dvh;
+        overflow-y: auto;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+      .tk-weather-link {
+        margin-left: auto;
       }
       .tk-driver-jp {
         font-size: 1.45rem;
@@ -291,7 +296,33 @@
         background: #0f172a;
       }
       @media (max-width: 680px) {
+        .tk-bar {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+        }
+        .tk-btn {
+          justify-content: center;
+          min-height: 40px;
+          padding: 8px 10px;
+        }
+        .tk-weather-link {
+          grid-column: 1 / -1;
+          margin-left: 0;
+        }
         .tk-grid { grid-template-columns: 1fr; }
+        .tk-fx-row { gap: 8px; }
+        .tk-fx-box {
+          flex: 1 1 0;
+          min-width: 0;
+          padding: 8px 10px;
+        }
+        .tk-fx-box input {
+          width: 100%;
+          min-width: 0;
+        }
+        #tk-fx-rate-text { flex-basis: 100%; }
+        .tk-pill { min-height: 34px; padding: 5px 11px; }
         .tk-driver-jp { font-size: 1.25rem; }
         .tk-driver-addr { font-size: 1.02rem; }
       }
@@ -416,7 +447,7 @@
       <button class="tk-btn" type="button" data-tk="tickets">🎫 JR 车票夹 (4)</button>
       <button class="tk-btn" type="button" data-tk="fx">🧮 日元换算</button>
       <button class="tk-btn" type="button" data-tk="sos">🆘 应急与停运预案</button>
-      <a class="tk-btn" href="../hokkaido-weather/" style="margin-left:auto;">❄️ 北海道天气看板 ↗</a>
+      <a class="tk-btn tk-weather-link" href="../hokkaido-weather/">❄️ 北海道天气看板 ↗</a>
     `;
 
     const panel = document.createElement("div");

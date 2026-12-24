@@ -247,8 +247,12 @@
         .ops-sun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 520px) {
+        .ops-head-tools { width: 100%; justify-content: space-between; }
+        .ops-refresh-btn { min-height: 36px; padding: 6px 12px; font-size: 0.78rem; }
+        .ops-chip-link { min-height: 36px; padding: 6px 11px; }
         .ops-live-grid { grid-template-columns: 1fr; }
         .ops-flight-grid { grid-template-columns: 1fr; }
+        .ops-sun-grid { grid-template-columns: 1fr; }
       }
     `;
     document.head.appendChild(style);
