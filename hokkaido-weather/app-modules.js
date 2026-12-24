@@ -101,8 +101,8 @@ function renderJmaTsunami(state) {
 
   const timeLabel = state.fetchedAt ? fmtJmaTime(new Date(state.fetchedAt).toISOString()) : "";
   if (!state.active || !state.active.length) {
-    bar.className = "tsunami-bar";
-    bar.innerHTML = `<div class="tsunami-top"><div class="tsunami-left"><span class="tsunami-label">🌊 北海道沿岸海啸预警</span><span class="w-pill clear">✓ 当前无海啸预警</span><span class="tsunami-sub">覆盖函馆 · 登别 · 札幌/小樽 · 稚内沿海${timeLabel ? " · 检测于 " + timeLabel : ""}</span></div>${linkHtml}</div>`;
+    bar.className = "tsunami-bar is-compact";
+    bar.innerHTML = `<div class="tsunami-top"><div class="tsunami-left"><span class="tsunami-label">🌊 北海道沿岸海啸预警</span><span class="w-pill clear">✓ 无预警</span>${timeLabel ? `<span class="tsunami-sub">检测于 ${timeLabel}</span>` : ""}</div><a class="warn-link" href="https://www.jma.go.jp/bosai/map.html#contents=tsunami" target="_blank" rel="noopener noreferrer">官网 ↗</a></div>`;
     return;
   }
 
@@ -327,7 +327,7 @@ async function loadJrStatus(bustCache = false) {
 const FC7_CACHE_KEY = "hokkaido_fc7_v2";
 const FC7_CACHE_TTL_MS = 30 * 60 * 1000;
 let FC7_DATA = null;
-let fc7City = "sapporo";
+let fc7City = (typeof getTripCityForDate === "function" && getTripCityForDate()) || "sapporo";
 
 function msToBeaufort(ms) {
   if (ms == null || Number.isNaN(ms)) return null;
@@ -872,6 +872,23 @@ function init() {
       });
     });
   }
+
+  document.querySelectorAll(".hw-collapsible > .card-head").forEach(head => {
+    head.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const otherBtn = e.target.closest("button");
+      if (otherBtn && !otherBtn.classList.contains("hw-collapse-btn")) return;
+      const card = head.closest(".hw-collapsible");
+      if (!card) return;
+      const collapsed = card.classList.toggle("is-collapsed");
+      const btn = head.querySelector(".hw-collapse-btn");
+      if (btn) {
+        btn.setAttribute("aria-expanded", String(!collapsed));
+        btn.textContent = collapsed ? "展开 ▾" : "收起 ▴";
+      }
+      if (!collapsed && typeof drawTemp === "function") { drawTemp(); drawSnow(); }
+    });
+  });
 
   loadData(false);
   loadJmaWarnings(false);

@@ -437,6 +437,10 @@
           if (card.id) state[card.id] = false;
         }
       }
+      if (isNewDay && card.id === 'overview') {
+        initialCollapsed = true;
+        if (!previewDate) state.overview = true;
+      }
 
       if (initialCollapsed) {
         card.classList.add('collapsed');
@@ -489,6 +493,156 @@
 
     syncToggleAllBtn();
   })();
+
+  // 8) Lightweight live Hokkaido weather & JR status integration strips (cached for offline use)
+  (function initHokkaidoLiveLink() {
+    const LIVE_CACHE_KEY = 'jp_2027_hk_live_v1';
+    const DAY_LIVE_MAP = {
+      '2027-01-11': { cities: ['hakodate'], jr: [] },
+      '2027-01-12': { cities: ['hakodate'], jr: [] },
+      '2027-01-13': { cities: ['noboribetsu'], jr: ['express', 'hakodate', 'muroran'] },
+      '2027-01-14': { cities: ['sapporo'], jr: ['muroran', 'hakochise', 'airport'] },
+      '2027-01-15': { cities: ['sapporo'], jr: ['hakochise', 'airport'] },
+      '2027-01-16': { cities: ['sapporo'], jr: [] },
+      '2027-01-17': { cities: ['wakkanai'], jr: ['express', 'soya', 'hakodate'] },
+      '2027-01-18': { cities: ['wakkanai', 'asahikawa'], jr: ['express', 'soya'] },
+      '2027-01-19': { cities: ['asahikawa'], jr: ['furano'] },
+      '2027-01-20': { cities: ['asahikawa'], jr: [] }
+    };
+    const CITY_LABEL = { sapporo: '札幌', hakodate: '函馆', noboribetsu: '登别', wakkanai: '稚内', asahikawa: '旭川' };
+    const JR_LABEL = { express: '特急', soya: '宗谷线', hakodate: '函馆线', muroran: '室兰线', hakochise: '千岁线', airport: 'Airport', furano: '富良野线' };
+
+    function getEffectiveTodayJst() {
+      try {
+        const p = new URLSearchParams(window.location.search).get('date');
+        if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
+      } catch (e) {}
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      }
+    }
+
+    function fmtNum1(v) {
+      return (v == null || !isFinite(Number(v))) ? '—' : Number(v).toFixed(1);
+    }
+
+    function renderJrBadge(jrData, keys) {
+      if (!jrData || !jrData.today || !Array.isArray(jrData.today.lines)) return '';
+      const lines = jrData.today.lines;
+      const targets = keys && keys.length ? lines.filter((l) => keys.includes(l.key)) : lines;
+      if (!targets.length) return '';
+      const bad = targets.filter((l) => l.status === 1);
+      const closed = targets.filter((l) => l.status === 2);
+      if (bad.length) {
+        const names = bad.map((l) => JR_LABEL[l.key] || l.key).join('/');
+        return `<span class="live-jr-pill warn">⚠️ ${names} 停运/延误</span>`;
+      }
+      if (closed.length === targets.length) {
+        return `<span class="live-jr-pill closed">JR 0–5时停服</span>`;
+      }
+      const label = keys && keys.length ? `JR ${targets.map((l) => JR_LABEL[l.key] || l.key).join('/')} ✓ 正常` : `JR ${targets.length}条线 ✓ 正常`;
+      return `<span class="live-jr-pill ok">${label}</span>`;
+    }
+
+    function render(weather, jr) {
+      document.querySelectorAll('.day-live-strip, .hk-snapshot-strip').forEach((el) => el.remove());
+      if (!weather || !Array.isArray(weather.dates) || !weather.cities) return;
+
+      const todayStr = getEffectiveTodayJst();
+      const endIdx = weather.ecmwf_end_idx != null ? weather.ecmwf_end_idx : weather.dates.length - 1;
+      const dateIdxMap = {};
+      for (let i = 0; i <= Math.min(endIdx, weather.dates.length - 1); i++) {
+        dateIdxMap[weather.dates[i]] = i;
+      }
+
+      let matchedAny = false;
+      Object.entries(DAY_LIVE_MAP).forEach(([dateStr, cfg]) => {
+        const idx = dateIdxMap[dateStr];
+        if (idx === undefined) return;
+        const card = document.querySelector(`main .card[data-date="${dateStr}"]`);
+        const body = card ? (card.querySelector(':scope > .card-body') || card) : null;
+        if (!card || !body) return;
+        matchedAny = true;
+
+        const items = [];
+        cfg.cities.forEach((cid) => {
+          const c = weather.cities[cid];
+          if (!c) return;
+          const lo = fmtNum1(c.tmin && c.tmin[idx]);
+          const hi = fmtNum1(c.tmax && c.tmax[idx]);
+          const sd = c.sd && c.sd[idx] != null ? Math.round(Number(c.sd[idx])) : null;
+          const sf = c.sf && c.sf[idx] != null ? Number(c.sf[idx]) : 0;
+          const snowPart = sd != null ? ` · 积雪 ${sd}cm${sf >= 0.5 ? `(+${sf.toFixed(1)})` : ''}` : '';
+          items.push(`<span class="live-chip">❄️ <strong>${CITY_LABEL[cid] || c.name || cid}</strong> ${lo}~${hi}°C${snowPart}</span>`);
+        });
+        if (dateStr === todayStr && cfg.jr.length) {
+          const pill = renderJrBadge(jr, cfg.jr);
+          if (pill) items.push(pill);
+        }
+
+        const strip = document.createElement('div');
+        strip.className = 'day-live-strip';
+        strip.innerHTML = `<div class="live-strip-items">${items.join('')}</div><a class="live-strip-link" href="../hokkaido-weather/">天气与JR看板 ↗</a>`;
+        body.prepend(strip);
+      });
+
+      if (!matchedAny) {
+        const overview = document.getElementById('overview');
+        const tIdx = weather.today_idx != null ? weather.today_idx : 0;
+        const snapCities = ['sapporo', 'hakodate', 'wakkanai', 'asahikawa'];
+        const chips = snapCities.map((cid) => {
+          const c = weather.cities[cid];
+          if (!c) return '';
+          const lo = fmtNum1(c.tmin && c.tmin[tIdx]);
+          const hi = fmtNum1(c.tmax && c.tmax[tIdx]);
+          const sd = c.sd && c.sd[tIdx] != null ? Math.round(Number(c.sd[tIdx])) : null;
+          return `<span class="live-chip"><strong>${CITY_LABEL[cid]}</strong> ${lo}~${hi}°C${sd != null ? `/${sd}cm` : ''}</span>`;
+        }).filter(Boolean);
+        const jrPill = renderJrBadge(jr, []);
+        if (jrPill) chips.push(jrPill);
+        if (overview && chips.length) {
+          const snap = document.createElement('div');
+          snap.className = 'hk-snapshot-strip';
+          snap.innerHTML = `<div class="live-strip-items"><span class="live-chip">❄️ <strong>北海道今日实况</strong></span>${chips.join('')}</div><a class="live-strip-link" href="../hokkaido-weather/">实时看板 ↗</a>`;
+          overview.parentNode.insertBefore(snap, overview);
+        }
+      }
+    }
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || 'null');
+      if (cached && cached.weather) render(cached.weather, cached.jr || null);
+    } catch (e) {}
+
+    if (window.location.protocol === 'file:') return;
+    Promise.allSettled([
+      fetch('../hokkaido-weather/data/latest.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('../hokkaido-weather/data/jr_status.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
+    ]).then(([wRes, jRes]) => {
+      const weather = wRes.status === 'fulfilled' ? wRes.value : null;
+      const jr = jRes.status === 'fulfilled' ? jRes.value : null;
+      if (weather) {
+        try {
+          localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ weather, jr, ts: Date.now() }));
+        } catch (e) {}
+        render(weather, jr);
+      }
+    });
+  })();
+
+  // 9) Register minimal PWA service worker for offline access
+  if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 
   updateNavHeight();
   updateNavFades();

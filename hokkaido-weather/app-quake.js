@@ -5,6 +5,7 @@
   const AUTO_MS = 60 * 1000;
   const HK_NAME_RE = /北海道|十勝|釧路|根室|網走|宗谷|留萌|上川|空知|石狩|後志|胆振|日高|渡島|檜山|浦河|千島|オホーツク|津軽海峡/;
   const SHINDO_RANK = { "1": 1, "2": 2, "3": 3, "4": 4, "5-": 5, "5+": 6, "6-": 7, "6+": 8, "7": 9 };
+  let quakeUserExpanded = false;
 
   function injectStyles() {
     if (document.getElementById("jma-quake-style")) return;
@@ -209,6 +210,7 @@
 
     let lvlClass = "";
     let statusText = "北海道近 24 小时无有感地震";
+    let isAlert = false;
     if (latestHk) {
       const hkTime = new Date(latestHk.at || latestHk.rdt || 0).getTime();
       const hkInfo = getHokkaidoInfo(latestHk);
@@ -221,13 +223,15 @@
         else if (rank >= 5) lvlClass = "lvl-warning";
         else if (rank >= 3) lvlClass = "lvl-advisory";
         else lvlClass = "lvl-forecast";
+        isAlert = rank >= 3;
         statusText = `北海道近 24h 有感地震（最大震度 ${formatShindo(rawMaxi)} · ${latestHk.anm || "震源调查中"}）`;
       } else {
         statusText = `北海道近 24h 无有感地震 · 最近一次 ${formatAgo(latestHk.at || latestHk.rdt)}（${latestHk.anm || ""} 震度 ${formatShindo(rawMaxi)}）`;
       }
     }
 
-    bar.className = `tsunami-bar${lvlClass ? " " + lvlClass : ""}`;
+    const compactCls = !isAlert ? ` is-compact${quakeUserExpanded ? " is-expanded" : ""}` : "";
+    bar.className = `tsunami-bar${lvlClass ? " " + lvlClass : ""}${compactCls}`;
 
     const shown = [];
     const seen = new Set();
@@ -246,6 +250,9 @@
     const chipsHtml = shown.length
       ? `<div class="quake-list">${shown.map((q) => renderChip(q, true)).join("")}</div>`
       : "";
+    const toggleBtnHtml = !isAlert
+      ? `<button type="button" class="quake-toggle-btn" aria-expanded="${quakeUserExpanded}">${quakeUserExpanded ? "收起 ▴" : "近期震况 ▾"}</button>`
+      : "";
 
     bar.innerHTML = `
       <div class="tsunami-top">
@@ -253,11 +260,26 @@
           <span class="tsunami-label">🌋 北海道 / 日本地震速报</span>
           <span class="tsunami-sub" translate="no">${escHtml(statusText)}</span>
         </div>
-        <a class="warn-link" href="${JMA_QUAKE_PAGE}" target="_blank" rel="noopener noreferrer">JMA 地震官网 ↗</a>
+        <div class="quake-top-right">
+          ${toggleBtnHtml}
+          <a class="warn-link" href="${JMA_QUAKE_PAGE}" target="_blank" rel="noopener noreferrer">JMA 地震官网 ↗</a>
+        </div>
       </div>
-      ${chipsHtml}
-      <div class="quake-note">数据源：JMA 震源・震度情报（每 60 秒自动刷新，仅作震后速报参考；在日秒级预警请开启手机紧急警报或防灾 App）</div>
+      <div class="quake-details-body">
+        ${chipsHtml}
+        <div class="quake-note">数据源：JMA 震源・震度情报（每 60 秒自动刷新，仅作震后速报参考；在日秒级预警请开启手机紧急警报或防灾 App）</div>
+      </div>
     `;
+
+    const toggleBtn = bar.querySelector(".quake-toggle-btn");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        quakeUserExpanded = !quakeUserExpanded;
+        bar.classList.toggle("is-expanded", quakeUserExpanded);
+        toggleBtn.setAttribute("aria-expanded", String(quakeUserExpanded));
+        toggleBtn.textContent = quakeUserExpanded ? "收起 ▴" : "近期震况 ▾";
+      });
+    }
   }
 
   function renderError() {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>北海道五城 冬季气温与积雪实时看板</title>
   <meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + JMA MSM 1–3天气温 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
-  <link rel="stylesheet" href="./style.css?v=20261224-tsunami" />
+  <link rel="stylesheet" href="./style.css?v=20261225-ux1" />
   <link rel="stylesheet" href="./cams.css?v=20261224-cams-1080p" />
 </head>
 <body>
@@ -153,13 +153,17 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card hw-collapsible is-collapsed" id="outlook-card">
     <div class="card-head">
       <div class="card-head-left">
         <h2 class="card-title">三、中长期趋势：JMA 官方「1か月予報」与 NOAA ONI</h2>
         <span id="p1m-date" class="card-sub">超过 15 天以官方概率展望替代单日厘米数</span>
       </div>
+      <div class="hw-head-right">
+        <button class="hw-collapse-btn" type="button" aria-expanded="false">展开 ▾</button>
+      </div>
     </div>
+    <div class="hw-collapse-body">
     <div class="outlook-grid">
       <div class="outlook-box" id="p1m-box">
         <div class="outlook-box-title">
@@ -176,15 +180,20 @@
         <div id="oni-content"></div>
       </div>
     </div>
+    </div>
   </section>
 
-  <section class="card">
+  <section class="card hw-collapsible is-collapsed" id="summary-card">
     <div class="card-head">
       <div class="card-head-left">
         <h2 class="card-title">四、五城核心数据速览与数据源说明</h2>
       </div>
-      <span id="table-date" class="card-sub">更新基准日：—</span>
+      <div class="hw-head-right">
+        <span id="table-date" class="card-sub">更新基准日：—</span>
+        <button class="hw-collapse-btn" type="button" aria-expanded="false">展开 ▾</button>
+      </div>
     </div>
+    <div class="hw-collapse-body">
 
     <div class="desktop-tables">
       <div>
@@ -207,16 +216,17 @@
         <li><strong>短期预报与 Delta 锚定拼接</strong>：未来 1–3 天气温优先采用 <strong>JMA MSM 5km</strong>（失败自动回退 ECMWF），4–15 天气温及 1–15 天积雪/降雪采用 Open-Meteo ECMWF IFS HRES (9 km) + 51 成员集合置信带。雪深以今日 JMA 实测为锚点叠加模型日变化量：<code>Ŝ(t) = max(0, S_obs(t₀) + [S_model(t) − S_model(t₀)])</code>，消除跨模型断崖；16–35 天 GEFS 仅作可选粗网格趋势推演。</li>
       </ul>
     </div>
+    </div>
   </section>
 
   <footer class="footer">GitHub Actions 静态聚合 · 零外部 CDN 依赖 · 已适配手机、微信与电脑端</footer>
 </div>
 
-<script src="./app-charts.js?v=20261224-tsunami"></script>
+<script src="./app-charts.js?v=20261225-ux1"></script>
 <script src="./app-live.js?v=20261225-fix1"></script>
-<script src="./app-modules.js?v=20261225-fix1"></script>
+<script src="./app-modules.js?v=20261225-ux1"></script>
 <script src="./app-cams.js?v=20261224-cams-30s"></script>
-<script src="./app-quake.js?v=20261224-quake2"></script>
+<script src="./app-quake.js?v=20261225-ux1"></script>
 <script src="./app-ops.js?v=20261225-fix1"></script>
 </body>
 </html>

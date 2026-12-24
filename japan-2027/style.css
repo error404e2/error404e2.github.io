@@ -806,6 +806,85 @@
       .card-header::after { display: none !important; }
       .card.collapsed .card-header { padding-bottom: 10px !important; margin-bottom: 12px !important; border-bottom: 1px solid var(--border) !important; }
       .card.collapsed .card-body { display: block !important; }
+      .day-live-strip, .hk-snapshot-strip { display: none !important; }
       table { min-width: 0; font-size: 10.5px; }
       th, td { padding: 6px; }
+    }
+
+    /* Live Hokkaido weather & JR status integration strips */
+    .hk-snapshot-strip,
+    .day-live-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: var(--text);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .hk-snapshot-strip {
+      margin: -4px 0 14px;
+    }
+    .day-live-strip {
+      margin: 0 0 12px;
+      border-left: 3.5px solid #0284c7;
+    }
+    .live-strip-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+    .live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .live-jr-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .live-jr-pill.ok { background: rgba(16, 185, 129, 0.15); color: #047857; }
+    .live-jr-pill.warn { background: rgba(220, 38, 38, 0.15); color: #b91c1c; }
+    .live-jr-pill.closed { background: rgba(100, 116, 139, 0.16); color: #475569; }
+    .live-strip-link {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0284c7;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .live-strip-link:hover { text-decoration: underline; }
+    [data-theme="dark"] .hk-snapshot-strip,
+    [data-theme="dark"] .day-live-strip {
+      background: rgba(14, 165, 233, 0.1);
+      border-color: rgba(56, 189, 248, 0.28);
+      color: var(--text);
+    }
+    [data-theme="dark"] .day-live-strip {
+      border-left-color: #38bdf8;
+    }
+    [data-theme="dark"] .live-jr-pill.ok { color: #34d399; }
+    [data-theme="dark"] .live-jr-pill.warn { color: #f87171; }
+    [data-theme="dark"] .live-jr-pill.closed { color: #cbd5e1; }
+    [data-theme="dark"] .live-strip-link { color: #7dd3fc; }
+    @media (max-width: 680px) {
+      .hk-snapshot-strip,
+      .day-live-strip {
+        padding: 8px 10px;
+        font-size: 0.79rem;
+      }
+      .live-chip { white-space: normal; }
     }

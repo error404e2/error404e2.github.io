@@ -179,9 +179,39 @@ function buildModelFromLatest(latest) {
   };
 }
 
+// Trip-date default city selection (supports ?date=YYYY-MM-DD preview)
+function getTripCityForDate() {
+  let d = "";
+  try {
+    const p = new URLSearchParams(window.location.search).get("date");
+    if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) d = p;
+  } catch (_) {}
+  if (!d) {
+    try {
+      d = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    } catch (_) {
+      const j = new Date(Date.now() + 9 * 3600 * 1000);
+      d = j.toISOString().slice(0, 10);
+    }
+  }
+  if (d >= "2027-01-11" && d <= "2027-01-12") return "hakodate";
+  if (d === "2027-01-13") return "noboribetsu";
+  if (d >= "2027-01-14" && d <= "2027-01-16") return "sapporo";
+  if (d >= "2027-01-17" && d <= "2027-01-18") return "wakkanai";
+  if (d >= "2027-01-19" && d <= "2027-01-20") return "asahikawa";
+  return null;
+}
+
+const TRIP_DEFAULT_CITY = getTripCityForDate();
+
 // State & configs
-const tState = { city: "all", metric: "tmean", bandMode: "diurnal", showExt: false, visCities: new Set(ORDER), visSeries: new Set(["tmax", "tmean", "tmin"]), hover: null };
-const sState = { city: "sapporo", metric: "snow_depth", showExt: false, visSeries: new Set(["current", "past5", "past10", "elnino"]), visCities: new Set(ORDER), hover: null };
+const tState = { city: TRIP_DEFAULT_CITY || "all", metric: "tmean", bandMode: "diurnal", showExt: false, visCities: new Set(ORDER), visSeries: new Set(["tmax", "tmean", "tmin"]), hover: null };
+const sState = { city: TRIP_DEFAULT_CITY || "sapporo", metric: "snow_depth", showExt: false, visSeries: new Set(["current", "past5", "past10", "elnino"]), visCities: new Set(ORDER), hover: null };
 const T_METRICS = [{ key: "tmean", label: "日均温" }, { key: "tmax", label: "最高温" }, { key: "tmin", label: "最低温" }];
 const T_BANDS = [{ key: "diurnal", label: "昼夜温差带" }, { key: "ens", label: "ECMWF 51成员区间" }];
 const T_SERIES = [{ key: "tmax", label: "最高温", color: "var(--c5)", width: 1.9 }, { key: "tmean", label: "日均温", color: "var(--c1)", width: 2.3 }, { key: "tmin", label: "最低温", color: "var(--c3)", width: 1.9 }];
@@ -264,14 +294,14 @@ function renderOutlook() {
       renderProbBar("平均气温（日本海侧）", "札幌 · 旭川 · 稚内", p1m.temperature, false) +
       renderProbBar("平均气温（太平洋侧）", "函馆 · 登别", p1m.temp_pacific, false) +
       renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", p1m.snow_sea_japan, true) +
-      renderProbBar("降水量（太平洋侧）", "函馆 · 登别 · JMA 无该区降雪概率", p1m.precip_pacific, true);
+      renderProbBar("降水量（太平洋侧）", "函馆 · 登别 · JMA 仅发总降水量(含雨雪)", p1m.precip_pacific, true);
   } else {
     metaEl.textContent = "等待定时聚合";
     barsEl.innerHTML =
       renderProbBar("平均气温（日本海侧）", "札幌 · 旭川 · 稚内", null, false) +
       renderProbBar("平均气温（太平洋侧）", "函馆 · 登别", null, false) +
       renderProbBar("降雪量（日本海侧）", "札幌 · 旭川 · 稚内", null, true) +
-      renderProbBar("降水量（太平洋侧）", "函馆 · 登别 · JMA 无该区降雪概率", null, true);
+      renderProbBar("降水量（太平洋侧）", "函馆 · 登别 · JMA 仅发总降水量(含雨雪)", null, true);
   }
 
   const oni = P.oni_latest;

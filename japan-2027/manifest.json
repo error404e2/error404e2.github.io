@@ -1,0 +1,19 @@
+{
+  "name": "2027 北海道12天行程表",
+  "short_name": "北海道行程",
+  "description": "2027年1月 日本关东 × 北海道 12天11晚行程表、住宿日文大字卡、JR车票夹、日语沟通卡与应急预案（支持离线访问）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f3460",
+  "theme_color": "#0f3460",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
