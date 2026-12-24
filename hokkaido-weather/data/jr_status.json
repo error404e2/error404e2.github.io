@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-24 07:08 JST",
-  "jrh_time": "2026年12月24日07点08分现在",
+  "fetched_at": "2026-12-24 11:41 JST",
+  "jrh_time": "2026年12月24日11点41分现在",
   "today": {
     "date_text": "12/24",
     "area_status": {
-      "spo": 1,
-      "doo": 1,
+      "spo": 0,
+      "doo": 0,
       "donan": 0,
-      "dohoku": 0
+      "dohoku": 1
     },
     "lines": [
       {
@@ -27,7 +27,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 1,
         "is_weather": false
       },
       {
@@ -54,7 +54,7 @@
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 1,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -63,20 +63,19 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 1,
+        "status": 0,
         "is_weather": false
       }
     ],
     "notices": [
       {
-        "time": "2026年12月24日00点49分现在",
-        "title_sc": "原因：车辆故障",
-        "title_ja": "【車両不具合による列車への影響について】",
-        "body_zh": "由于机车车辆故障，一些列车被取消或延误。",
-        "body_ja": "車両不具合が発生した影響により、一部列車に運休または遅れが発生しています。",
+        "time": "2026年12月24日09点07分现在",
+        "title_sc": "原因：与鹿擦撞",
+        "title_ja": "【鹿との衝突による列車への影響について】",
+        "body_zh": "宗谷线美深～天塩川温泉駅間で回送列车が受列车撞鹿影响，一部の列车に延误が出ています。",
+        "body_ja": "宗谷線美深～天塩川温泉駅間で回送列車が鹿と衝突した影響により、一部の列車に遅れが出ています。",
         "affected_areas": [
-          "spo",
-          "doo"
+          "dohoku"
         ],
         "is_weather": false
       }
