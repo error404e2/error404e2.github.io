@@ -73,37 +73,6 @@
     { day: "D9 · 1/18 (一)", train: "特急 Sarobetsu 4（佐吕别 4 号）", route: "稚内 → 旭川", time: "13:01 → 16:45", seats: "2号车 7D / 8C / 8D" }
   ];
 
-  const PHRASE_CARDS = [
-    {
-      tag: "1/12 函馆站 JR 窗口出示",
-      title: "兑换 JR 7 日券 + 一次领齐 4 段指定席实体票",
-      jpTitle: "JR北海道レールパス引換・指定席発券のお願い",
-      jpBody: "大人3名分の「JR北海道レールパス（7日間）」を引き換えたいです。\n利用開始日は【2027年1月13日】からお願いします。\nあわせて、予約済みの指定席4本（大人3名）のきっぷをまとめて発券してください：\n① 1/13 北斗5号（函館→登別 08:56発）\n② 1/14 快速エアポート63号（南千歳→札幌 11:42発）\n③ 1/17 宗谷（札幌→稚内 07:30発）\n④ 1/18 サロベツ4号（稚内→旭川 13:01発）",
-      note: "提示：函馆站窗口 10:00–18:00，请一并递交 3 人护照、兑换券与预约确认号。"
-    },
-    {
-      tag: "1/13 竹浦民宿 & 各酒店",
-      title: "提前放箱 / 退房寄存行李（3 人）",
-      jpTitle: "荷物のお預かりをお願いできますか？",
-      jpBody: "こんにちは。本日（または先日）宿泊する（した）者です。\nチェックイン前（またはチェックアウト後）に、スーツケース（大人3名分）を一時的に預かっていただけますでしょうか？\n夕方（または後ほど）取りに戻ります。よろしくお願いいたします。",
-      note: "适用：竹浦 MUROYA HOUSE 提前放箱、稚内/札幌/蒲田酒店寄存。"
-    },
-    {
-      tag: "餐厅 · 商店 · 药妆",
-      title: "3 人用餐 / 刷卡 / 免税沟通",
-      jpTitle: "お食事・お会計・免税のご案内",
-      jpBody: "【用餐】大人3名です。空いているお席はありますか？\n【支付】クレジットカード（またはタッチ決済）は使えますか？\n【免税】免税手続きをお願いしたいです。パスポートはこちらです。",
-      note: "提示：2026/11 起日本免税改为先付含税全款，离境前在机场核验退税。"
-    },
-    {
-      tag: "D8/D9 宗谷线暴雪备选",
-      title: "停运证明 / 改签咨询（JR 窗口）",
-      jpTitle: "運休・遅延および振替輸送のご相談",
-      jpBody: "すみません。私たちが乗る予定の特急列車は、現在正常に運行していますか？\nもし運休・大幅な遅延になっている場合：\n① 運休証明書（または遅延証明書）をいただけますか？\n② 旭川／札幌方面へ向かう振替輸送や、乗れる次の列車を教えていただけますか？",
-      note: "提示：宗谷线停运时凭停运证明向窗口咨询改签，或改搭宗谷巴士高速「わっかない号」。"
-    }
-  ];
-
   const FX_CACHE_KEY = "jp_2027_fx_cny_jpy_v2";
   const FX_TTL_MS = 30 * 60 * 1000;
   const FALLBACK_CNY_JPY = 24.11;
@@ -112,8 +81,6 @@
   let fxUpdatedTs = 0;
   let fxSource = "";
   let hotelIdx = 0;
-  let phraseIdx = 0;
-  let modalMode = "hotel";
 
   function injectStyles() {
     if (document.getElementById("j27-toolkit-style")) return;
@@ -346,6 +313,7 @@
           padding: 8px 10px;
         }
         .tk-weather-link {
+          grid-column: 1 / -1;
           margin-left: 0;
         }
         .tk-grid { grid-template-columns: 1fr; }
@@ -378,12 +346,12 @@
     modal.id = "tk-driver-modal";
     modal.className = "tk-modal";
     modal.innerHTML = `
-      <div class="tk-modal-box" role="dialog" aria-modal="true" aria-label="日文大字沟通卡">
+      <div class="tk-modal-box" role="dialog" aria-modal="true" aria-label="住宿日文大字卡">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <span id="tk-m-dates" style="font-size:0.82rem;font-weight:700;color:var(--accent,#2563eb);"></span>
           <button id="tk-m-close" class="tk-btn" type="button">✕ 关闭</button>
         </div>
-        <div id="tk-m-sub" style="font-size:0.78rem;color:var(--muted,#64748b);margin-top:4px;">運転手さんへ（请给司机或前台出示此页）</div>
+        <div style="font-size:0.78rem;color:var(--muted,#64748b);margin-top:4px;">運転手さんへ（请给司机或前台出示此页）</div>
         <div id="tk-m-jp" class="tk-driver-jp"></div>
         <div id="tk-m-en" style="font-size:0.9rem;color:var(--muted,#64748b);"></div>
         <div id="tk-m-addr" class="tk-driver-addr"></div>
@@ -398,81 +366,46 @@
       </div>
     `;
     document.body.appendChild(modal);
-    const stepModal = (delta) => {
-      if (modalMode === "phrase") {
-        phraseIdx = (phraseIdx + delta + PHRASE_CARDS.length) % PHRASE_CARDS.length;
-        renderPhraseModal();
-      } else {
-        hotelIdx = (hotelIdx + delta + HOTELS.length) % HOTELS.length;
-        renderHotelModal();
-      }
-    };
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
     document.getElementById("tk-m-close").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("tk-m-prev").addEventListener("click", () => stepModal(-1));
-    document.getElementById("tk-m-next").addEventListener("click", () => stepModal(1));
+    document.getElementById("tk-m-prev").addEventListener("click", () => {
+      hotelIdx = (hotelIdx - 1 + HOTELS.length) % HOTELS.length;
+      renderHotelModal();
+    });
+    document.getElementById("tk-m-next").addEventListener("click", () => {
+      hotelIdx = (hotelIdx + 1) % HOTELS.length;
+      renderHotelModal();
+    });
     document.addEventListener("keydown", (e) => {
       if (!modal.classList.contains("open")) return;
       if (e.key === "Escape") {
         modal.classList.remove("open");
       } else if (e.key === "ArrowLeft") {
-        stepModal(-1);
+        hotelIdx = (hotelIdx - 1 + HOTELS.length) % HOTELS.length;
+        renderHotelModal();
       } else if (e.key === "ArrowRight") {
-        stepModal(1);
+        hotelIdx = (hotelIdx + 1) % HOTELS.length;
+        renderHotelModal();
       }
     });
     return modal;
   }
 
   function renderHotelModal() {
-    modalMode = "hotel";
     const h = HOTELS[hotelIdx];
     if (!h) return;
     document.getElementById("tk-m-dates").textContent = `${h.dates} · ${h.city}（${hotelIdx + 1}/${HOTELS.length}）`;
-    document.getElementById("tk-m-sub").textContent = "運転手さんへ（请给司机或前台出示此页）";
     document.getElementById("tk-m-jp").textContent = h.jpName;
     document.getElementById("tk-m-en").textContent = h.name;
-    const addrEl = document.getElementById("tk-m-addr");
-    addrEl.style.whiteSpace = "normal";
-    addrEl.style.fontSize = "";
-    addrEl.textContent = h.address;
+    document.getElementById("tk-m-addr").textContent = h.address;
     document.getElementById("tk-m-note").textContent = `备注：${h.note}`;
-    document.getElementById("tk-m-prev").textContent = "← 上一家";
-    document.getElementById("tk-m-next").textContent = "下一家 →";
-    const mapEl = document.getElementById("tk-m-map");
-    mapEl.href = h.map;
-    mapEl.style.display = "";
-  }
-
-  function renderPhraseModal() {
-    modalMode = "phrase";
-    const p = PHRASE_CARDS[phraseIdx];
-    if (!p) return;
-    document.getElementById("tk-m-dates").textContent = `${p.tag}（${phraseIdx + 1}/${PHRASE_CARDS.length}）`;
-    document.getElementById("tk-m-sub").textContent = "スタッフの方へ（请直接向窗口/店员出示此页）";
-    document.getElementById("tk-m-jp").textContent = p.jpTitle;
-    document.getElementById("tk-m-en").textContent = p.title;
-    const addrEl = document.getElementById("tk-m-addr");
-    addrEl.style.whiteSpace = "pre-line";
-    addrEl.style.fontSize = "1.02rem";
-    addrEl.textContent = p.jpBody;
-    document.getElementById("tk-m-note").textContent = p.note;
-    document.getElementById("tk-m-prev").textContent = "← 上一张";
-    document.getElementById("tk-m-next").textContent = "下一张 →";
-    document.getElementById("tk-m-map").style.display = "none";
+    document.getElementById("tk-m-map").href = h.map;
   }
 
   function openHotelModal(idx) {
     hotelIdx = idx;
     const modal = ensureModal();
     renderHotelModal();
-    modal.classList.add("open");
-  }
-
-  function openPhraseModal(idx) {
-    phraseIdx = idx;
-    const modal = ensureModal();
-    renderPhraseModal();
     modal.classList.add("open");
   }
 
@@ -622,7 +555,6 @@
     bar.className = "tk-bar";
     bar.innerHTML = `
       <button class="tk-btn" type="button" data-tk="hotels">🏨 住宿大字卡 (7)</button>
-      <button class="tk-btn" type="button" data-tk="phrases">🗣️ 日语沟通卡 (4)</button>
       <button class="tk-btn" type="button" data-tk="tickets">🎫 JR 车票夹 (4)</button>
       <button class="tk-btn" type="button" data-tk="fx">🧮 日元换算</button>
       <button class="tk-btn" type="button" data-tk="sos">🆘 应急与停运预案</button>
@@ -666,22 +598,6 @@
         `;
         panel.querySelectorAll("[data-hotel-idx]").forEach((el) => {
           el.addEventListener("click", () => openHotelModal(Number(el.dataset.hotelIdx)));
-        });
-      } else if (tab === "phrases") {
-        panel.innerHTML = `
-          <div style="font-size:0.8rem;color:var(--muted,#64748b);margin-bottom:8px;">点击任意场景即可弹出<strong>全屏日文沟通卡</strong>，直接递给 JR 窗口、酒店前台或店员看：</div>
-          <div class="tk-grid">
-            ${PHRASE_CARDS.map((p, i) => `
-              <div class="tk-card" style="cursor:pointer;" data-phrase-idx="${i}">
-                <div class="tk-card-title">${p.title}</div>
-                <div class="tk-card-sub">${p.tag}<br/>${p.jpTitle}</div>
-                <div style="margin-top:6px;font-size:0.75rem;font-weight:700;color:var(--accent,#2563eb);">🔍 全屏出示给对方</div>
-              </div>
-            `).join("")}
-          </div>
-        `;
-        panel.querySelectorAll("[data-phrase-idx]").forEach((el) => {
-          el.addEventListener("click", () => openPhraseModal(Number(el.dataset.phraseIdx)));
         });
       } else if (tab === "tickets") {
         panel.innerHTML = `
