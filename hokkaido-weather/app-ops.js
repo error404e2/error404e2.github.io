@@ -1,5 +1,7 @@
-/* ==================== Flights, Ropeway/Bus Links & Sunset/Wind-Chill Module ==================== */
+/* ==================== Live Airport/Ropeway Status, Flights & Sunset/Wind-Chill Module ==================== */
 (function () {
+  const WORKER_URL = "https://hokkaido-ops.a2083077314.workers.dev/";
+
   const CITIES = [
     { id: "sapporo", name: "札幌", lat: 43.0618, lon: 141.3545 },
     { id: "hakodate", name: "函馆", lat: 41.7687, lon: 140.7288 },
@@ -15,11 +17,108 @@
     { date: "1/21", code: "NH965", route: "羽田 T2 → 深圳", time: "11:00–15:30", tag: "国际" }
   ];
 
+  const AIRPORT_META = {
+    RJTT: { label: "羽田机场", url: "https://tokyo-haneda.com/en/flight/dms_search.html", order: 1 },
+    RJCH: { label: "函馆机场", url: "https://www.airport.ne.jp/", order: 2 },
+    RJEC: { label: "旭川机场", url: "https://www.aapb.co.jp/en/", order: 3 }
+  };
+
   function injectStyles() {
     if (document.getElementById("ops-module-style")) return;
     const style = document.createElement("style");
     style.id = "ops-module-style";
     style.textContent = `
+      .ops-head-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .ops-sync-meta {
+        font-size: 0.72rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .ops-refresh-btn {
+        border: 1px solid var(--border-strong);
+        background: var(--card-sub);
+        color: var(--fg);
+        border-radius: 7px;
+        padding: 3px 9px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .ops-refresh-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .ops-live-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .ops-live-item {
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: var(--card-sub);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+      .ops-live-item:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .ops-live-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .ops-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 0.67rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .ops-status-pill::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .ops-status-pill.s-ok { background: rgba(16, 185, 129, 0.15); color: #059669; }
+      .ops-status-pill.s-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+      .ops-status-pill.s-bad { background: rgba(220, 38, 38, 0.15); color: #dc2626; }
+      .ops-status-pill.s-idle { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+      [data-theme="dark"] .ops-status-pill.s-ok { color: #34d399; }
+      [data-theme="dark"] .ops-status-pill.s-warn { color: #fbbf24; }
+      [data-theme="dark"] .ops-status-pill.s-bad { color: #f87171; }
+      .ops-live-main {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--fg);
+      }
+      .ops-live-sub {
+        font-size: 0.71rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
       .ops-flight-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -135,14 +234,162 @@
       [data-theme="dark"] .ops-chill-pill.c-cold { color: #fbbf24; }
       [data-theme="dark"] .ops-chill-pill.c-severe { color: #f87171; }
       @media (max-width: 860px) {
+        .ops-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ops-flight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ops-sun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 520px) {
+        .ops-live-grid { grid-template-columns: 1fr; }
         .ops-flight-grid { grid-template-columns: 1fr; }
       }
     `;
     document.head.appendChild(style);
+  }
+
+  function decodeWx(wx) {
+    if (!wx) return "无显著降水";
+    const s = String(wx).toUpperCase();
+    const parts = [];
+    if (s.includes("TS")) parts.push("雷暴");
+    if (s.includes("BLSN")) parts.push("吹雪");
+    else if (s.includes("SHSN")) parts.push(s.startsWith("-") ? "小阵雪" : s.startsWith("+") ? "强阵雪" : "阵雪");
+    else if (s.includes("SN")) parts.push(s.startsWith("-") ? "小雪" : s.startsWith("+") ? "大雪" : "降雪");
+    if (s.includes("FZRA") || s.includes("FZFG")) parts.push("冻雨/冻雾");
+    else if (s.includes("RA")) parts.push(s.startsWith("-") ? "小雨" : s.startsWith("+") ? "大雨" : "降雨");
+    if (s.includes("FG") && !s.includes("FZFG")) parts.push("浓雾");
+    else if (s.includes("BR")) parts.push("轻雾");
+    return parts.length ? parts.join(" · ") : wx;
+  }
+
+  function fmtVisib(v) {
+    if (v == null || v === "") return "—";
+    if (String(v).includes("+")) return "≥10 km";
+    const num = parseFloat(v);
+    if (Number.isNaN(num)) return String(v);
+    const km = num * 1.609;
+    return km >= 10 ? "≥10 km" : `${km.toFixed(1)} km`;
+  }
+
+  function fmtWindMs(kt, gustKt) {
+    if (kt == null) return "—";
+    const ms = (kt * 0.514444).toFixed(1);
+    if (gustKt != null) {
+      const gms = (gustKt * 0.514444).toFixed(1);
+      return `${ms} m/s (阵风 ${gms})`;
+    }
+    return `${ms} m/s`;
+  }
+
+  function fmtJstTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const jst = new Date(d.getTime() + 9 * 3600 * 1000);
+    const hh = String(jst.getUTCHours()).padStart(2, "0");
+    const mm = String(jst.getUTCMinutes()).padStart(2, "0");
+    return `${hh}:${mm} JST`;
+  }
+
+  function fltBadge(cat) {
+    const c = (cat || "").toUpperCase();
+    if (c === "VFR") return { cls: "s-ok", text: "VFR 良好" };
+    if (c === "MVFR") return { cls: "s-warn", text: "MVFR 边缘" };
+    if (c === "IFR" || c === "LIFR") return { cls: "s-bad", text: `${c} 受限` };
+    return { cls: "s-idle", text: "实况待定" };
+  }
+
+  function renderLivePlaceholder(msg) {
+    const grid = document.getElementById("ops-live-grid");
+    if (!grid) return;
+    const items = [
+      { title: "🚡 函馆山缆车", url: "https://334.co.jp/ropeway/" },
+      { title: "🛫 羽田机场 (RJTT)", url: AIRPORT_META.RJTT.url },
+      { title: "❄️ 函馆机场 (RJCH)", url: AIRPORT_META.RJCH.url },
+      { title: "❄️ 旭川机场 (RJEC)", url: AIRPORT_META.RJEC.url }
+    ];
+    grid.innerHTML = items.map((it) => `
+      <a class="ops-live-item" href="${it.url}" target="_blank" rel="noopener noreferrer">
+        <div class="ops-live-top">
+          <span>${it.title}</span>
+          <span class="ops-status-pill s-idle">${msg || "读取中"}</span>
+        </div>
+        <div class="ops-live-sub">点击可直达官方运行页 ↗</div>
+      </a>
+    `).join("");
+  }
+
+  function renderLiveOps(data) {
+    const grid = document.getElementById("ops-live-grid");
+    if (!grid) return;
+
+    const rw = data && data.ropeway ? data.ropeway : null;
+    let rwPill = { cls: "s-idle", text: "未知" };
+    let rwMain = "请查看官网";
+    let rwSub = "强风时可能临时停运";
+    if (rw && rw.ok) {
+      rwPill = rw.suspended ? { cls: "s-bad", text: "停运/暂停" } : { cls: "s-ok", text: "正常运行" };
+      rwMain = rw.status + (rw.crowd ? ` · ${rw.crowd}` : "");
+      const sunParts = [];
+      if (rw.sunset) sunParts.push(`日落 ${rw.sunset}`);
+      if (rw.nightview) sunParts.push(`夜景 ${rw.nightview}`);
+      rwSub = sunParts.length ? sunParts.join(" · ") : (rw.date || "函馆山缆车官网实况");
+    }
+
+    const ropewayCard = `
+      <a class="ops-live-item" href="https://334.co.jp/ropeway/" target="_blank" rel="noopener noreferrer" title="点击打开函馆山缆车官网运行页">
+        <div class="ops-live-top">
+          <span>🚡 函馆山缆车</span>
+          <span class="ops-status-pill ${rwPill.cls}">${rwPill.text}</span>
+        </div>
+        <div class="ops-live-main">${rwMain}</div>
+        <div class="ops-live-sub">${rwSub}</div>
+      </a>
+    `;
+
+    const airports = Array.isArray(data && data.airports) ? data.airports.slice() : [];
+    airports.sort((a, b) => ((AIRPORT_META[a.icao]?.order || 9) - (AIRPORT_META[b.icao]?.order || 9)));
+
+    const airportCards = airports.map((ap) => {
+      const meta = AIRPORT_META[ap.icao] || { label: ap.name || ap.icao, url: "#" };
+      const badge = fltBadge(ap.fltCat);
+      const temp = ap.tempC != null ? `${ap.tempC}°C` : "—";
+      const wx = decodeWx(ap.wx);
+      const vis = fmtVisib(ap.visibMi);
+      const wind = fmtWindMs(ap.windKt, ap.gustKt);
+      const tStr = fmtJstTime(ap.reportTime);
+      return `
+        <a class="ops-live-item" href="${meta.url}" target="_blank" rel="noopener noreferrer" title="${ap.raw || ""}">
+          <div class="ops-live-top">
+            <span>${ap.icao === "RJTT" ? "🛫" : "❄️"} ${meta.label}</span>
+            <span class="ops-status-pill ${badge.cls}">${badge.text}</span>
+          </div>
+          <div class="ops-live-main">${temp} · ${wx}</div>
+          <div class="ops-live-sub">能见度 ${vis} · 风 ${wind}${tStr ? ` · ${tStr}` : ""}</div>
+        </a>
+      `;
+    }).join("");
+
+    grid.innerHTML = ropewayCard + airportCards;
+
+    const syncEl = document.getElementById("ops-sync-meta");
+    if (syncEl) {
+      const ts = fmtJstTime(data && data.updatedAt);
+      syncEl.textContent = ts ? `实况更新 ${ts}（每 2 分钟自动刷新）` : "已同步最新实况";
+    }
+  }
+
+  async function fetchLiveOps() {
+    const syncEl = document.getElementById("ops-sync-meta");
+    if (syncEl) syncEl.textContent = "正在同步机场与缆车实况…";
+    try {
+      const res = await fetch(WORKER_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      renderLiveOps(data);
+    } catch (_) {
+      renderLivePlaceholder("直连受限");
+      if (syncEl) syncEl.textContent = "实时接口暂不可达，可直接点击下方官网按钮查看";
+    }
   }
 
   // Approximate NOAA sunset time (minutes from 00:00 JST) for given lat/lon on today's JST date
@@ -154,7 +401,7 @@
     const dayOfYear = Math.floor((Date.UTC(jstDate.getUTCFullYear(), jstDate.getUTCMonth(), jstDate.getUTCDate()) - startOfYear) / 86400000) + 1;
 
     const rad = Math.PI / 180;
-    const gamma = (2 * Math.PI / 365) * (dayOfYear - 1 + (12 - 12) / 24);
+    const gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
     const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
     const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
     const zenith = 90.833 * rad;
@@ -195,10 +442,15 @@
     host.innerHTML = `
       <div class="card-head">
         <div class="card-head-left">
-          <h2 class="card-title">✈️ 航班、机场与关键缆车 / 巴士状态直达</h2>
-          <span class="card-sub">4 程 ANA 航班与冬季易受强风/暴雪影响的机场、函馆山缆车及宗谷巴士入口</span>
+          <h2 class="card-title">✈️ 机场 / 函馆山缆车实时状态与航班速查</h2>
+          <span class="card-sub">实时接入函馆山缆车运行公告 + 羽田/函馆/旭川机场 METAR 航空实况（鼠标悬停可看原始报文）</span>
+        </div>
+        <div class="ops-head-tools">
+          <span class="ops-sync-meta" id="ops-sync-meta">读取中…</span>
+          <button class="ops-refresh-btn" id="ops-live-refresh" type="button">↻ 刷新实况</button>
         </div>
       </div>
+      <div class="ops-live-grid" id="ops-live-grid"></div>
       <div class="ops-flight-grid">
         ${FLIGHTS.map((f) => `
           <div class="ops-flight-item">
@@ -217,10 +469,13 @@
         <a class="ops-chip-link" href="https://tokyo-haneda.com/en/flight/dms_search.html" target="_blank" rel="noopener noreferrer">🛫 羽田机场 ↗</a>
         <a class="ops-chip-link" href="https://www.airport.ne.jp/" target="_blank" rel="noopener noreferrer">❄️ 函馆机场 ↗</a>
         <a class="ops-chip-link" href="https://www.aapb.co.jp/en/" target="_blank" rel="noopener noreferrer">❄️ 旭川机场 ↗</a>
-        <a class="ops-chip-link is-warn" href="https://334.co.jp/ropeway/" target="_blank" rel="noopener noreferrer">🚡 函馆山缆车运行（强风易停）↗</a>
+        <a class="ops-chip-link is-warn" href="https://334.co.jp/ropeway/" target="_blank" rel="noopener noreferrer">🚡 函馆山缆车官网 ↗</a>
         <a class="ops-chip-link is-warn" href="http://www.soyabus.co.jp/traffic" target="_blank" rel="noopener noreferrer">🚌 宗谷巴士运行（D9 宗谷岬）↗</a>
       </div>
     `;
+    renderLivePlaceholder("读取中");
+    const btn = document.getElementById("ops-live-refresh");
+    if (btn) btn.addEventListener("click", fetchLiveOps);
   }
 
   function renderSunGrid(liveMap) {
@@ -283,10 +538,18 @@
     injectStyles();
     renderTransitCard();
     renderSunGrid(null);
+    fetchLiveOps();
     fetchLiveWindChill();
 
+    setInterval(fetchLiveOps, 120000);
+
     const topRefresh = document.getElementById("refresh-btn");
-    if (topRefresh) topRefresh.addEventListener("click", fetchLiveWindChill);
+    if (topRefresh) {
+      topRefresh.addEventListener("click", () => {
+        fetchLiveOps();
+        fetchLiveWindChill();
+      });
+    }
   }
 
   if (document.readyState === "loading") {
