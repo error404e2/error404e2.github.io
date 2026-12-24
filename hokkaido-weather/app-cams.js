@@ -63,7 +63,7 @@
     }
   ];
 
-  const AUTO_MS = 60 * 1000;
+  const AUTO_MS = 30 * 1000;
   let modalIdx = -1;
   let lastStamp = Date.now();
 
@@ -156,7 +156,7 @@
   function updateMeta() {
     const meta = document.getElementById("cam-meta");
     if (meta) {
-      meta.textContent = `HBC 北海道放送 1080p 原图 · 每 60 秒自动刷新 · 更新于 ${formatJstHm()} · 点击放大`;
+      meta.textContent = `HBC 北海道放送 1080p 原图 · 每 30 秒自动刷新 · 更新于 ${formatJstHm()} · 点击放大`;
     }
   }
 
