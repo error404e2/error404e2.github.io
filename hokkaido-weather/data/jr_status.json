@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-25 01:58 JST",
-  "jrh_time": "2026年12月25日01点58分现在",
+  "fetched_at": "2026-12-25 02:32 JST",
+  "jrh_time": "2026年12月25日02点31分现在",
   "today": {
     "date_text": "12/24",
     "area_status": {
@@ -63,6 +63,15 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+        "status": 2,
+        "is_weather": false
+      },
+      {
+        "key": "furano",
+        "name": "富良野线（旭川 ↔ 美瑛）",
+        "trip": "1/19 旭川↔美瑛青池往返",
+        "area_key": "dohoku",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
         "status": 2,
         "is_weather": false
       }
@@ -129,6 +138,15 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+        "status": 2,
+        "is_weather": false
+      },
+      {
+        "key": "furano",
+        "name": "富良野线（旭川 ↔ 美瑛）",
+        "trip": "1/19 旭川↔美瑛青池往返",
+        "area_key": "dohoku",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
         "status": 2,
         "is_weather": false
       }

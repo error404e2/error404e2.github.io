@@ -180,7 +180,8 @@ const JR_FALLBACK_LINES = [
   { key: "hakodate", name: "函馆线（函馆 ↔ 札幌 ↔ 旭川）", trip: "1/13 函馆→登别 · 1/17 札幌→旭川段", url: "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html" },
   { key: "muroran", name: "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）", trip: "1/13 登别→竹浦 · 1/14 竹浦→苫小牧", url: "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html" },
   { key: "hakochise", name: "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）", trip: "1/14 南千岁→札幌 · 1/15 小樽往返", url: "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html" },
-  { key: "airport", name: "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）", trip: "1/14 快速 Airport 63 · 1/15 小樽往返", url: "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html" }
+  { key: "airport", name: "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）", trip: "1/14 快速 Airport 63 · 1/15 小樽往返", url: "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html" },
+  { key: "furano", name: "富良野线（旭川 ↔ 美瑛）", trip: "1/19 旭川↔美瑛青池往返", url: "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html" }
 ];
 
 function renderJrStatus() {
@@ -271,7 +272,7 @@ function renderJrStatus() {
   } else if (closedCnt === lines.length) {
     summary = `${dayLabel} 夜间服务时间外（00:00–05:00 JST）`;
   } else {
-    summary = `${dayLabel} 6 条行程线路均正常运营`;
+    summary = `${dayLabel} ${lines.length} 条行程线路均正常运营`;
   }
   const timeStr = JR_DATA.fetched_at ? ` · 同步：${JR_DATA.fetched_at}` : (JR_DATA.jrh_time ? ` · JR：${JR_DATA.jrh_time}` : "");
   meta.textContent = `${summary}${timeStr}`;

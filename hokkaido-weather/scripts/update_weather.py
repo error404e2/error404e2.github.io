@@ -677,10 +677,15 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
                 cum_p25.append(cum_sf[i])
                 cum_p75.append(cum_sf[i])
         else:
-            # Beyond Day 15, widen gently from Day-15 spread
-            spread_lo = (cum_sf[ecmwf_end_idx] - cum_p25[ecmwf_end_idx]) if cum_p25[ecmwf_end_idx] is not None else 0.0
-            spread_hi = (cum_p75[ecmwf_end_idx] - cum_sf[ecmwf_end_idx]) if cum_p75[ecmwf_end_idx] is not None else 0.0
-            factor = 1.0 + 0.05 * (i - ecmwf_end_idx)
+            # Beyond Day 15, widen gently from the last valid ECMWF ensemble spread
+            spread_anchor = ecmwf_end_idx
+            for k in range(ecmwf_end_idx, today_idx, -1):
+                if cum_p25[k] is not None and cum_p75[k] is not None and cum_p75[k] > cum_p25[k]:
+                    spread_anchor = k
+                    break
+            spread_lo = (cum_sf[spread_anchor] - cum_p25[spread_anchor]) if cum_p25[spread_anchor] is not None else 0.0
+            spread_hi = (cum_p75[spread_anchor] - cum_sf[spread_anchor]) if cum_p75[spread_anchor] is not None else 0.0
+            factor = 1.0 + 0.05 * (i - spread_anchor)
             cum_p25.append(r1(max(base_cum, cum_sf[i] - spread_lo * factor)))
             cum_p75.append(r1(cum_sf[i] + spread_hi * factor))
 
@@ -726,6 +731,17 @@ def main():
 
     print(f"Updating Hokkaido weather for JST date {today_jst.isoformat()}...")
     ecmwf_list, ecmwf_ens_list, gefs_list, land_map, jma_list = fetch_open_meteo_layers()
+
+    ecmwf_end_idx = today_idx + 14
+    ec0_daily = (ecmwf_list[0].get("daily") or {}) if ecmwf_list else {}
+    ec0_times = ec0_daily.get("time") or []
+    ec0_tmean = ec0_daily.get("temperature_2m_mean") or []
+    valid_ec_dates = {d for d, v in zip(ec0_times, ec0_tmean) if v is not None}
+    for idx in range(today_idx + 14, today_idx, -1):
+        if dates[idx] in valid_ec_dates:
+            ecmwf_end_idx = idx
+            break
+    print(f"  ECMWF valid end index: {ecmwf_end_idx} ({dates[ecmwf_end_idx]})")
 
     cities_out = {}
     for idx, st in enumerate(STATIONS):

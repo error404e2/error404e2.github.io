@@ -553,7 +553,9 @@
     fetchLiveOps();
     fetchLiveWindChill();
 
-    setInterval(fetchLiveOps, 120000);
+    setInterval(() => {
+      if (!document.hidden) fetchLiveOps();
+    }, 120000);
 
     const topRefresh = document.getElementById("refresh-btn");
     if (topRefresh) {

@@ -86,8 +86,10 @@ function parseJmaP1m(raw, sourceUrl) {
   if (!raw || typeof raw !== "object") return null;
   const published = raw.reportDatetime || raw.publishingOffice || "";
   const headline = raw.headlineText || raw.text || "";
-  let periodText = typeof raw.targetDateTime === "string" ? raw.targetDateTime : "";
-  let tempSeaJapan = null, tempPacific = null, snowSeaJapan = null, precipPacific = null;
+  let periodText = typeof raw.targetDateTime === "string"
+    ? raw.targetDateTime
+    : (typeof raw.targetDatetime === "string" ? raw.targetDatetime : "");
+  let tempAll = null, tempSeaJapan = null, tempPacific = null, snowSeaJapan = null, precipPacific = null;
   const metInfos = raw.metInfos;
   if (Array.isArray(metInfos) && metInfos[0] && typeof metInfos[0] === "object") {
     if (!periodText && typeof metInfos[0].targetDateTime === "string") periodText = metInfos[0].targetDateTime;
@@ -99,7 +101,9 @@ function parseJmaP1m(raw, sourceUrl) {
       if (!probs) continue;
       const areaCode = String(item.areaCode || "");
       const kind = String(item.kind || "");
-      if (areaCode === "010101") {
+      if (areaCode === "010100") {
+        if (kind === "気温" && !tempAll) tempAll = probs;
+      } else if (areaCode === "010101") {
         if (kind === "気温" && !tempSeaJapan) tempSeaJapan = probs;
         else if (kind === "降雪量" && !snowSeaJapan) snowSeaJapan = probs;
       } else if (areaCode === "010103") {
@@ -108,6 +112,8 @@ function parseJmaP1m(raw, sourceUrl) {
       }
     }
   }
+  if (!tempSeaJapan) tempSeaJapan = tempAll;
+  if (!tempPacific) tempPacific = tempAll;
   return {
     source_url: sourceUrl,
     published_at: typeof published === "string" ? published.slice(0, 16).replace("T", " ") : "",
@@ -124,13 +130,27 @@ function parseJmaP1m(raw, sourceUrl) {
 function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLive, jst) {
   const todayIso = jst.isoDate;
   const todayIdx = 30;
-  const ecmwfEndIdx = 44;
   // Preserve extended GEFS horizon count if baseLatest had it
   const baseExtDays = (baseLatest && baseLatest.dates && baseLatest.ecmwf_end_idx != null)
     ? Math.max(0, (baseLatest.dates.length - 1) - baseLatest.ecmwf_end_idx)
     : 0;
   const dates = [];
   for (let d = -30; d <= 14 + baseExtDays; d++) dates.push(addDaysIso(todayIso, d));
+
+  let ecmwfEndIdx = todayIdx + 14;
+  const ec0Daily = ecmwfList && ecmwfList[0] && ecmwfList[0].daily;
+  if (ec0Daily && Array.isArray(ec0Daily.time) && Array.isArray(ec0Daily.temperature_2m_mean)) {
+    const validEcDates = new Set();
+    ec0Daily.time.forEach((d, i) => {
+      if (ec0Daily.temperature_2m_mean[i] != null) validEcDates.add(d);
+    });
+    for (let idx = todayIdx + 14; idx >= todayIdx + 1; idx--) {
+      if (idx < dates.length && validEcDates.has(dates[idx])) {
+        ecmwfEndIdx = idx;
+        break;
+      }
+    }
+  }
 
   const baseDateIdx = {};
   if (baseLatest && Array.isArray(baseLatest.dates)) {

@@ -32,6 +32,7 @@ ITINERARY_LINES = [
         "name": "特急列车（北斗·宗谷·佐吕别）",
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
+        "area_keys": ["spo", "doo", "donan", "dohoku"],
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
     },
     {
@@ -39,6 +40,7 @@ ITINERARY_LINES = [
         "name": "宗谷线（旭川 ↔ 稚内）",
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
+        "area_keys": ["dohoku"],
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
     },
     {
@@ -46,6 +48,7 @@ ITINERARY_LINES = [
         "name": "函馆线（函馆 ↔ 札幌 ↔ 旭川）",
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
+        "area_keys": ["donan", "spo", "doo"],
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
     },
     {
@@ -53,6 +56,7 @@ ITINERARY_LINES = [
         "name": "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）",
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
+        "area_keys": ["doo"],
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
     },
     {
@@ -60,6 +64,7 @@ ITINERARY_LINES = [
         "name": "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）",
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
+        "area_keys": ["spo"],
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
     },
     {
@@ -67,7 +72,16 @@ ITINERARY_LINES = [
         "name": "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）",
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
+        "area_keys": ["spo"],
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+    },
+    {
+        "key": "furano",
+        "name": "富良野线（旭川 ↔ 美瑛）",
+        "trip": "1/19 旭川↔美瑛青池往返",
+        "area_key": "dohoku",
+        "area_keys": ["dohoku"],
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
     },
 ]
 
@@ -126,9 +140,11 @@ JR_JA_ZH_RULES = [
     ("室蘭線", "室兰线"),
     ("千歳線", "千岁线"),
     ("宗谷線", "宗谷线"),
+    ("富良野線", "富良野线"),
     ("札幌", "札幌"),
     ("函館", "函馆"),
     ("旭川", "旭川"),
+    ("美瑛", "美瑛"),
     ("稚内", "稚内"),
     ("登別", "登别"),
     ("小樽", "小樽"),
@@ -303,7 +319,8 @@ def extract_day_block(sc_map: dict, ja_map: dict, day_key: str) -> dict:
     for line in ITINERARY_LINES:
         lk = line["key"]
         st = senku_status.get(lk, 2)
-        area_notices = [n for n in notices if line["area_key"] in n["affected_areas"]]
+        line_areas = set(line.get("area_keys") or [line["area_key"]])
+        area_notices = [n for n in notices if line_areas.intersection(n["affected_areas"])]
         weather_hit = st == 1 and any(n["is_weather"] for n in area_notices)
         lines_out.append({
             "key": lk,

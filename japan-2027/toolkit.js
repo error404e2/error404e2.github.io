@@ -73,7 +73,10 @@
     { day: "D9 · 1/18 (一)", train: "特急 Sarobetsu 4（佐吕别 4 号）", route: "稚内 → 旭川", time: "13:01 → 16:45", seats: "2号车 7D / 8C / 8D" }
   ];
 
-  let fxRate = 0.0475; // fallback JPY -> CNY
+  const FX_CACHE_KEY = "jp_2027_fx_cny_jpy_v1";
+  const FX_TTL_MS = 6 * 60 * 60 * 1000;
+  const FALLBACK_CNY_JPY = 24.11;
+  let fxRate = 1 / FALLBACK_CNY_JPY; // fallback JPY -> CNY (aligned with app.js)
   let hotelIdx = 0;
 
   function injectStyles() {
@@ -370,6 +373,18 @@
       hotelIdx = (hotelIdx + 1) % HOTELS.length;
       renderHotelModal();
     });
+    document.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        modal.classList.remove("open");
+      } else if (e.key === "ArrowLeft") {
+        hotelIdx = (hotelIdx - 1 + HOTELS.length) % HOTELS.length;
+        renderHotelModal();
+      } else if (e.key === "ArrowRight") {
+        hotelIdx = (hotelIdx + 1) % HOTELS.length;
+        renderHotelModal();
+      }
+    });
     return modal;
   }
 
@@ -391,18 +406,54 @@
     modal.classList.add("open");
   }
 
+  function applyCnyJpyRate(cnyToJpy, isLive) {
+    if (!cnyToJpy || !Number.isFinite(cnyToJpy) || cnyToJpy <= 0) return;
+    fxRate = 1 / cnyToJpy;
+    const rateEl = document.getElementById("tk-fx-rate-text");
+    if (rateEl) {
+      rateEl.textContent = `${isLive ? "实时汇率" : "参考汇率"}：100 JPY ≈ ${(fxRate * 100).toFixed(2)} CNY`;
+    }
+    const jpyIn = document.getElementById("tk-jpy-in");
+    if (jpyIn && jpyIn.value) updateFromJpy();
+  }
+
   async function syncRate() {
     try {
-      const res = await fetch("https://open.er-api.com/v6/latest/JPY");
-      const data = await res.json();
-      if (data && data.rates && data.rates.CNY) {
-        fxRate = data.rates.CNY;
-        const rateEl = document.getElementById("tk-fx-rate-text");
-        if (rateEl) rateEl.textContent = `实时汇率：100 JPY ≈ ${(fxRate * 100).toFixed(2)} CNY`;
-        const jpyIn = document.getElementById("tk-jpy-in");
-        if (jpyIn && jpyIn.value) updateFromJpy();
+      const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || "null");
+      if (cached && cached.rate && cached.rate > 5 && cached.rate < 100 && (Date.now() - cached.ts) < FX_TTL_MS) {
+        applyCnyJpyRate(Number(cached.rate), true);
+        return;
       }
     } catch (_) {}
+
+    const sources = [
+      async () => {
+        const res = await fetch("https://open.er-api.com/v6/latest/CNY", { cache: "no-store" });
+        if (!res.ok) throw new Error("er-api failed");
+        const data = await res.json();
+        return data && data.rates && Number(data.rates.JPY);
+      },
+      async () => {
+        const res = await fetch("https://api.frankfurter.dev/v1/latest?base=CNY&symbols=JPY", { cache: "no-store" });
+        if (!res.ok) throw new Error("frankfurter failed");
+        const data = await res.json();
+        return data && data.rates && Number(data.rates.JPY);
+      }
+    ];
+
+    for (const get of sources) {
+      try {
+        const rate = await get();
+        if (rate && Number.isFinite(rate) && rate > 5 && rate < 100) {
+          applyCnyJpyRate(rate, true);
+          try {
+            localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate, ts: Date.now() }));
+          } catch (_) {}
+          return;
+        }
+      } catch (_) {}
+    }
+    applyCnyJpyRate(FALLBACK_CNY_JPY, false);
   }
 
   function updateFromJpy() {
