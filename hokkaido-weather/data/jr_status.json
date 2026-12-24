@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-25 02:32 JST",
-  "jrh_time": "2026年12月25日02点31分现在",
+  "fetched_at": "2026-12-25 06:52 JST",
+  "jrh_time": "2026年12月25日06点52分现在",
   "today": {
-    "date_text": "12/24",
+    "date_text": "12/25",
     "area_status": {
-      "spo": 2,
-      "doo": 2,
-      "donan": 2,
-      "dohoku": 2
+      "spo": 0,
+      "doo": 0,
+      "donan": 0,
+      "dohoku": 0
     },
     "lines": [
       {
@@ -18,7 +18,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -27,7 +27,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -36,7 +36,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -45,7 +45,7 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -54,7 +54,7 @@
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -63,7 +63,7 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -72,19 +72,19 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       }
     ],
     "notices": []
   },
   "tomorrow": {
-    "date_text": "12/25",
+    "date_text": "12/26",
     "area_status": {
-      "spo": 2,
-      "doo": 2,
-      "donan": 2,
-      "dohoku": 2
+      "spo": 0,
+      "doo": 0,
+      "donan": 0,
+      "dohoku": 0
     },
     "lines": [
       {
@@ -93,7 +93,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -102,7 +102,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -111,7 +111,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -120,7 +120,7 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -129,7 +129,7 @@
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -138,7 +138,7 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -147,7 +147,7 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       }
     ],
