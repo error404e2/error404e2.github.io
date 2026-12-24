@@ -90,7 +90,7 @@
         border-radius: 12px;
         background: var(--card, #fff);
         border: 1px solid var(--border, #e2e8f0);
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        box-shadow: var(--shadow, 0 2px 10px rgba(15, 23, 42, 0.05));
         align-items: center;
       }
       .tk-btn {
@@ -99,9 +99,9 @@
         gap: 5px;
         padding: 7px 12px;
         border-radius: 9px;
-        border: 1px solid var(--border-strong, #cbd5e1);
-        background: var(--card-sub, #f8fafc);
-        color: var(--fg, #0f172a);
+        border: 1px solid var(--border, #e2e8f0);
+        background: var(--tag-bg, #f1f5f9);
+        color: var(--text, #1e293b);
         font-size: 0.82rem;
         font-weight: 700;
         cursor: pointer;
@@ -123,7 +123,7 @@
         padding: 14px 16px;
         border-radius: 12px;
         background: var(--card, #fff);
-        border: 1px solid var(--border-strong, #cbd5e1);
+        border: 1px solid var(--border, #e2e8f0);
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
       }
       .tk-panel.open { display: block; }
@@ -133,7 +133,7 @@
         background: rgba(220, 38, 38, 0.1);
         border-left: 3.5px solid #dc2626;
         font-size: 0.8rem;
-        color: var(--fg, #0f172a);
+        color: var(--text, #1e293b);
         margin-bottom: 10px;
       }
       .tk-grid {
@@ -144,13 +144,13 @@
       .tk-card {
         padding: 10px 12px;
         border-radius: 10px;
-        background: var(--card-sub, #f8fafc);
+        background: var(--tag-bg, #f1f5f9);
         border: 1px solid var(--border, #e2e8f0);
       }
       .tk-card-title {
         font-weight: 700;
         font-size: 0.86rem;
-        color: var(--fg, #0f172a);
+        color: var(--text, #1e293b);
         margin-bottom: 3px;
       }
       .tk-card-sub {
@@ -179,8 +179,8 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        background: var(--card-sub, #f8fafc);
-        border: 1px solid var(--border-strong, #cbd5e1);
+        background: var(--tag-bg, #f1f5f9);
+        border: 1px solid var(--border, #e2e8f0);
         border-radius: 9px;
         padding: 6px 10px;
       }
@@ -188,7 +188,7 @@
         width: 110px;
         border: none;
         background: transparent;
-        color: var(--fg, #0f172a);
+        color: var(--text, #1e293b);
         font-size: 1rem;
         font-weight: 700;
         outline: none;
@@ -203,9 +203,9 @@
       .tk-pill {
         padding: 3px 9px;
         border-radius: 999px;
-        border: 1px solid var(--border-strong, #cbd5e1);
-        background: var(--card-sub, #f8fafc);
-        color: var(--fg, #0f172a);
+        border: 1px solid var(--border, #e2e8f0);
+        background: var(--tag-bg, #f1f5f9);
+        color: var(--text, #1e293b);
         font-size: 0.74rem;
         cursor: pointer;
       }
@@ -216,8 +216,8 @@
         padding: 6px 10px;
         border-radius: 8px;
         background: var(--card, #fff);
-        border: 1px solid var(--border-strong, #cbd5e1);
-        color: var(--fg, #0f172a);
+        border: 1px solid var(--border, #e2e8f0);
+        color: var(--text, #1e293b);
         text-decoration: none;
         font-size: 0.8rem;
         font-weight: 700;
@@ -239,8 +239,8 @@
         width: 100%;
         max-width: 640px;
         background: var(--card, #fff);
-        color: var(--fg, #0f172a);
-        border: 1px solid var(--border-strong, #cbd5e1);
+        color: var(--text, #1e293b);
+        border: 1px solid var(--border, #e2e8f0);
         border-radius: 16px;
         padding: 18px 20px;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
@@ -257,7 +257,7 @@
         font-weight: 700;
         padding: 12px 14px;
         border-radius: 10px;
-        background: var(--card-sub, #f8fafc);
+        background: var(--tag-bg, #f1f5f9);
         border: 2px dashed var(--accent, #2563eb);
         margin: 10px 0;
         line-height: 1.45;
@@ -269,6 +269,26 @@
         justify-content: space-between;
         align-items: center;
         margin-top: 14px;
+      }
+      [data-theme="dark"] .tk-panel {
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+      [data-theme="dark"] .tk-btn.is-active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+      }
+      [data-theme="dark"] .tk-alert {
+        background: rgba(248, 113, 113, 0.14);
+        border-left-color: #f87171;
+        color: #fecaca;
+      }
+      [data-theme="dark"] .tk-seat {
+        background: rgba(56, 189, 248, 0.16);
+        color: #7dd3fc;
+      }
+      [data-theme="dark"] .tk-driver-addr {
+        background: #0f172a;
       }
       @media (max-width: 680px) {
         .tk-grid { grid-template-columns: 1fr; }

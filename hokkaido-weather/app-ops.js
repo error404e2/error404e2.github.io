@@ -233,6 +233,14 @@
       [data-theme="dark"] .ops-chill-pill.c-mild { color: #38bdf8; }
       [data-theme="dark"] .ops-chill-pill.c-cold { color: #fbbf24; }
       [data-theme="dark"] .ops-chill-pill.c-severe { color: #f87171; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .ops-status-pill.s-ok { color: #34d399; }
+        :root:not([data-theme="light"]) .ops-status-pill.s-warn { color: #fbbf24; }
+        :root:not([data-theme="light"]) .ops-status-pill.s-bad { color: #f87171; }
+        :root:not([data-theme="light"]) .ops-chill-pill.c-mild { color: #38bdf8; }
+        :root:not([data-theme="light"]) .ops-chill-pill.c-cold { color: #fbbf24; }
+        :root:not([data-theme="light"]) .ops-chill-pill.c-severe { color: #f87171; }
+      }
       @media (max-width: 860px) {
         .ops-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ops-flight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
