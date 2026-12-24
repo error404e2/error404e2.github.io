@@ -146,28 +146,83 @@ def translate_ja_to_zh_rules(text: str) -> str:
     if not text:
         return ""
     out = text.strip()
+    # Structural JR Hokkaido sentence patterns
+    out = re.sub(r"([^\s、。]+?)～([^\s、。]+?)駅間で", r"在\1至\2站区间，", out)
+    out = re.sub(r"([^\s、。]+?)駅で", r"在\1站，", out)
+    out = re.sub(r"(回送|普通|快速|特急)列車が", r"\1列车", out)
+    out = out.replace("列車が", "列车")
+    out = out.replace("一部の列車に運休や遅れが出ています。", "部分列车出现停运或延误。")
+    out = out.replace("一部の列車に運休または遅れが出ています。", "部分列车出现停运或延误。")
+    out = out.replace("一部の列車に遅れが出ています。", "部分列车出现延误。")
+    out = out.replace("一部の列車に運休が出ています。", "部分列车停运。")
+    out = out.replace("一部列車に遅れが出ています。", "部分列车出现延误。")
+    out = out.replace("一部列車に運休が出ています。", "部分列车停运。")
+    out = out.replace("鹿と衝突した影響により、", "因与鹿相撞，")
+    out = out.replace("天塩川温泉", "天盐川温泉")
     for src, dst in JR_JA_ZH_RULES:
         out = out.replace(src, dst)
+    out = out.replace("駅間", "站区间").replace("駅", "站").replace("の一部の", "的部分").replace("一部の", "部分")
     return out
+
+
+def _is_clean_zh(s: str) -> bool:
+    if not s or not s.strip():
+        return False
+    # Reject if Japanese hiragana remains
+    return not re.search(r"[\u3040-\u309f]", s)
 
 
 def translate_ja_to_zh(text: str) -> str:
     if not text or not text.strip():
         return ""
-    # Try fast free Google Translate endpoint first (works on GitHub Actions); fallback to deterministic rules
+    raw = text.strip()
+    # 1) Google Translate clients5 endpoint (reliable on GitHub Actions IPs)
     try:
-        q = urllib.parse.urlencode({"client": "gtx", "sl": "ja", "tl": "zh-CN", "dt": "t", "q": text.strip()})
+        q = urllib.parse.urlencode({"client": "dict-chrome-ex", "sl": "ja", "tl": "zh-CN", "q": raw})
+        url = f"https://clients5.google.com/translate_a/t?{q}"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        cand = ""
+        if isinstance(data, list) and data:
+            if isinstance(data[0], str):
+                cand = "".join(x for x in data if isinstance(x, str)).strip()
+            elif isinstance(data[0], list):
+                cand = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and isinstance(seg[0], str)).strip()
+        if _is_clean_zh(cand):
+            return cand
+    except Exception:
+        pass
+
+    # 2) Google Translate gtx endpoint
+    try:
+        q = urllib.parse.urlencode({"client": "gtx", "sl": "ja", "tl": "zh-CN", "dt": "t", "q": raw})
         url = f"https://translate.googleapis.com/translate_a/single?{q}"
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         if isinstance(data, list) and data and isinstance(data[0], list):
-            joined = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0])
-            if joined.strip():
-                return joined.strip()
+            joined = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0]).strip()
+            if _is_clean_zh(joined):
+                return joined
     except Exception:
         pass
-    return translate_ja_to_zh_rules(text)
+
+    # 3) MyMemory free translation endpoint
+    try:
+        q = urllib.parse.urlencode({"q": raw, "langpair": "ja|zh-CN"})
+        url = f"https://api.mymemory.translated.net/get?{q}"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        cand = ((data.get("responseData") or {}).get("translatedText") or "").strip()
+        if _is_clean_zh(cand) and "MYMEMORY WARNING" not in cand.upper():
+            return cand
+    except Exception:
+        pass
+
+    # 4) Deterministic enhanced JR rules fallback
+    return translate_ja_to_zh_rules(raw)
 
 
 def is_weather_related(text: str) -> bool:
