@@ -552,6 +552,207 @@
       .jr-head-right { width: 100%; justify-content: space-between; }
     }
 
+
+    /* 7-day city weather forecast inside Temperature Trend card */
+    .fc7-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .fc7-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .fc7-head-left {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fc7-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--fg);
+    }
+    .fc7-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .fc7-tabs {
+      gap: 5px;
+    }
+    .fc7-tabs .tab-btn {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+    .fc7-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .fc7-loading {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 18px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--card-sub);
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+    }
+    .fc7-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .fc7-day:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+    .fc7-day.is-today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .fc7-day.sev-heavy {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: color-mix(in srgb, #f59e0b 6%, var(--card-sub));
+    }
+    .fc7-day.sev-blizzard {
+      border-color: rgba(220, 38, 38, 0.6);
+      background: color-mix(in srgb, #ef4444 8%, var(--card-sub));
+    }
+    .fc7-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.25;
+    }
+    .fc7-dow {
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 3px;
+      font-size: 0.72rem;
+    }
+    .fc7-day.is-today .fc7-dow {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .fc7-wx {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .fc7-icon {
+      font-size: 1.45rem;
+      line-height: 1.1;
+    }
+    .fc7-cond {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .fc7-day.sev-heavy .fc7-cond { color: #d97706; }
+    .fc7-day.sev-blizzard .fc7-cond { color: #dc2626; }
+    [data-theme="dark"] .fc7-day.sev-heavy .fc7-cond { color: #fbbf24; }
+    [data-theme="dark"] .fc7-day.sev-blizzard .fc7-cond { color: #f87171; }
+    .fc7-snow {
+      font-size: 0.7rem;
+      color: #0284c7;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .fc7-snow { color: #38bdf8; }
+    .fc7-temps {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .fc7-hi {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ea580c;
+    }
+    .fc7-lo {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0284c7;
+    }
+    [data-theme="dark"] .fc7-hi { color: #fb923c; }
+    [data-theme="dark"] .fc7-lo { color: #60a5fa; }
+    .fc7-bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .fc7-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #fb923c);
+    }
+    .fc7-wind {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+    .fc7-gust {
+      font-size: 0.69rem;
+      color: #d97706;
+      font-weight: 600;
+    }
+    .fc7-gust.high { color: #dc2626; }
+    [data-theme="dark"] .fc7-gust { color: #fbbf24; }
+    [data-theme="dark"] .fc7-gust.high { color: #f87171; }
+    @media (max-width: 900px) {
+      .fc7-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .fc7-grid { grid-template-columns: 1fr; gap: 6px; }
+      .fc7-day {
+        display: grid;
+        grid-template-columns: 62px minmax(78px, 1fr) auto 92px;
+        align-items: center;
+        text-align: left;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+      .fc7-date { display: flex; flex-direction: column; font-size: 0.78rem; }
+      .fc7-dow { margin-left: 0; font-size: 0.7rem; }
+      .fc7-wx { flex-direction: row; align-items: center; gap: 6px; }
+      .fc7-icon { font-size: 1.25rem; }
+      .fc7-wx-text { display: flex; flex-direction: column; gap: 1px; }
+      .fc7-temps { flex-direction: column; align-items: flex-end; gap: 2px; margin-top: 0; }
+      .fc7-temps-row { display: flex; align-items: baseline; gap: 4px; }
+      .fc7-bar-track { width: 54px; }
+      .fc7-wind { align-items: flex-end; text-align: right; font-size: 0.71rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -626,6 +827,18 @@
     <div class="summary">
       <div id="t-summary" class="summary-left"></div>
       <span>JMA AMeDAS/ETRN · 1–3d JMA MSM 5km · ECMWF IFS 9km / 51成员</span>
+    </div>
+    <div id="t-forecast-7d" class="fc7-wrap">
+      <div class="fc7-head">
+        <div class="fc7-head-left">
+          <h3 class="fc7-title">未来 7 天逐日天气预报</h3>
+          <span id="fc7-meta" class="fc7-meta">最高/最低温 · 天气现象 · 风速/阵风</span>
+        </div>
+        <div id="fc7-city-tabs" class="tabs fc7-tabs" role="tablist" aria-label="选择未来7天天气预报城市"></div>
+      </div>
+      <div id="fc7-grid" class="fc7-grid">
+        <div class="fc7-loading">正在加载五城未来 7 天天气预报…</div>
+      </div>
     </div>
   </section>
 
@@ -1019,7 +1232,7 @@ function renderTemp() {
 
   const cityTabs = [{ id: "all", name: "五城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
   tCityTabs.innerHTML = cityTabs.map(t => `<button class="tab-btn ${tState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.name}</button>`).join("");
-  tCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.city = b.dataset.id; tState.hover = null; renderTemp(); });
+  tCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.city = b.dataset.id; tState.hover = null; if (b.dataset.id !== "all") { fc7City = b.dataset.id; render7dForecast(); } renderTemp(); });
 
   if (tState.city === "all") {
     tModeTabs.className = "seg";
@@ -2538,6 +2751,250 @@ async function loadJrStatus(bustCache = false) {
   }
 }
 
+
+/* ==================== 7-Day City Weather Forecast (Temp / Condition / Wind) ==================== */
+const FC7_CACHE_KEY = "hokkaido_fc7_v1";
+const FC7_CACHE_TTL_MS = 30 * 60 * 1000;
+let FC7_DATA = null;
+let fc7City = "sapporo";
+
+function msToBeaufort(ms) {
+  if (ms == null || Number.isNaN(ms)) return null;
+  const limits = [0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
+  for (let i = 0; i < limits.length; i++) {
+    if (ms < limits[i]) return i;
+  }
+  return 12;
+}
+
+function decodeWmoZh(code, snowCm, windMs, gustMs) {
+  const c = Number(code);
+  const sn = Number(snowCm) || 0;
+  const w = Number(windMs) || 0;
+  const g = Number(gustMs) || 0;
+  const isSnowCode = [71, 73, 75, 77, 85, 86].includes(c);
+
+  if (isSnowCode || sn >= 1.5) {
+    if ((g >= 17.2 || w >= 10.8) && (sn >= 5 || c === 75 || c === 86)) {
+      return { icon: "🌬️", label: "暴风雪", sev: "blizzard" };
+    }
+    if (c === 75 || c === 86 || sn >= 10) {
+      return { icon: "❄️", label: "大雪", sev: "heavy" };
+    }
+    if (c === 73 || sn >= 3) {
+      return { icon: "❄️", label: "中雪", sev: "snow" };
+    }
+    if (c === 85) {
+      return { icon: "🌨️", label: "阵雪", sev: "snow" };
+    }
+    return { icon: "🌨️", label: "小雪", sev: "snow" };
+  }
+
+  switch (c) {
+    case 0: return { icon: "☀️", label: "晴朗", sev: "clear" };
+    case 1: return { icon: "🌤️", label: "大部晴朗", sev: "clear" };
+    case 2: return { icon: "⛅", label: "多云", sev: "cloud" };
+    case 3: return { icon: "☁️", label: "阴天", sev: "cloud" };
+    case 45:
+    case 48: return { icon: "🌫️", label: "有雾", sev: "cloud" };
+    case 51:
+    case 53:
+    case 55: return { icon: "🌦️", label: "毛毛雨", sev: "rain" };
+    case 56:
+    case 57: return { icon: "🌧️", label: "冻雨", sev: "rain" };
+    case 61: return { icon: "🌧️", label: "小雨", sev: "rain" };
+    case 63: return { icon: "🌧️", label: "中雨", sev: "rain" };
+    case 65: return { icon: "🌧️", label: "大雨", sev: "heavy" };
+    case 66:
+    case 67: return { icon: "🌧️", label: "冻雨", sev: "heavy" };
+    case 80:
+    case 81:
+    case 82: return { icon: "🌦️", label: "阵雨", sev: "rain" };
+    case 95: return { icon: "⛈️", label: "雷阵雨", sev: "heavy" };
+    case 96:
+    case 99: return { icon: "⛈️", label: "雷雨冰雹", sev: "blizzard" };
+    default: return { icon: "⛅", label: "多云", sev: "cloud" };
+  }
+}
+
+function getZhDow(isoDate, idx) {
+  if (idx === 0) return "今日";
+  if (idx === 1) return "明日";
+  const parts = String(isoDate).split("-").map(Number);
+  if (parts.length !== 3) return "";
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const names = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  return names[d.getUTCDay()];
+}
+
+function buildFc7Payload(ecList, jmaList, jst) {
+  const cities = {};
+  CITIES.forEach((c, idx) => {
+    const ec = ecList[idx] && ecList[idx].daily ? ecList[idx].daily : null;
+    const jm = jmaList && jmaList[idx] && jmaList[idx].daily ? jmaList[idx].daily : null;
+    const jmaByDate = {};
+    if (jm && Array.isArray(jm.time)) {
+      jm.time.forEach((dt, i) => {
+        jmaByDate[dt] = {
+          tmax: jm.temperature_2m_max ? jm.temperature_2m_max[i] : null,
+          tmin: jm.temperature_2m_min ? jm.temperature_2m_min[i] : null,
+          wmo: jm.weather_code ? jm.weather_code[i] : null,
+          wind: jm.wind_speed_10m_max ? jm.wind_speed_10m_max[i] : null,
+          snow: jm.snowfall_sum ? jm.snowfall_sum[i] : null
+        };
+      });
+    }
+    const days = [];
+    if (ec && Array.isArray(ec.time)) {
+      for (let i = 0; i < Math.min(7, ec.time.length); i++) {
+        const dt = ec.time[i];
+        const j = jmaByDate[dt];
+        const useJma = j && j.tmax != null && j.tmin != null;
+        days.push({
+          date: dt,
+          tmax: useJma ? j.tmax : (ec.temperature_2m_max ? ec.temperature_2m_max[i] : null),
+          tmin: useJma ? j.tmin : (ec.temperature_2m_min ? ec.temperature_2m_min[i] : null),
+          wmo: (useJma && j.wmo != null) ? j.wmo : (ec.weather_code ? ec.weather_code[i] : null),
+          wind: (useJma && j.wind != null) ? j.wind : (ec.wind_speed_10m_max ? ec.wind_speed_10m_max[i] : null),
+          gust: ec.wind_gusts_10m_max ? ec.wind_gusts_10m_max[i] : null,
+          snow: (useJma && j.snow != null) ? j.snow : (ec.snowfall_sum ? ec.snowfall_sum[i] : null),
+          src: useJma ? "JMA" : "ECMWF"
+        });
+      }
+    }
+    cities[c.id] = days;
+  });
+  return {
+    updated_at: `${jst.isoDate} ${jst.hhmm} JST`,
+    has_jma: !!jmaList,
+    cities
+  };
+}
+
+function render7dForecast() {
+  const tabsEl = document.getElementById("fc7-city-tabs");
+  const gridEl = document.getElementById("fc7-grid");
+  const metaEl = document.getElementById("fc7-meta");
+  if (!tabsEl || !gridEl) return;
+
+  tabsEl.innerHTML = CITIES.map(c =>
+    `<button class="tab-btn ${fc7City === c.id ? "active" : ""}" type="button" data-city="${c.id}">${c.name}</button>`
+  ).join("");
+  tabsEl.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      fc7City = btn.dataset.city;
+      render7dForecast();
+    });
+  });
+
+  if (!FC7_DATA || !FC7_DATA.cities || !FC7_DATA.cities[fc7City] || !FC7_DATA.cities[fc7City].length) {
+    gridEl.innerHTML = `<div class="fc7-loading">暂未获取到未来 7 天天气预报，可点击顶部「实时刷新」重试</div>`;
+    return;
+  }
+
+  const days = FC7_DATA.cities[fc7City];
+  if (metaEl) {
+    const srcNote = FC7_DATA.has_jma ? "1–3天 JMA MSM + 4–7天 ECMWF" : "ECMWF 9km";
+    metaEl.textContent = `${srcNote} · 最高/最低温 · 天气 · 风速（${FC7_DATA.updated_at}）`;
+  }
+
+  const validMax = days.map(d => d.tmax).filter(v => v != null);
+  const validMin = days.map(d => d.tmin).filter(v => v != null);
+  const wkHi = validMax.length ? Math.max(...validMax) : 5;
+  const wkLo = validMin.length ? Math.min(...validMin) : -10;
+  const span = Math.max(1, wkHi - wkLo);
+
+  gridEl.innerHTML = days.map((d, idx) => {
+    const wx = decodeWmoZh(d.wmo, d.snow, d.wind, d.gust);
+    const md = String(d.date).slice(5).replace("-", "/");
+    const dow = getZhDow(d.date, idx);
+    const hiStr = d.tmax != null ? `${d.tmax.toFixed(1)}°` : "—";
+    const loStr = d.tmin != null ? `${d.tmin.toFixed(1)}°` : "—";
+    const leftPct = d.tmin != null ? Math.max(0, Math.min(92, ((d.tmin - wkLo) / span) * 100)) : 0;
+    const widthPct = (d.tmax != null && d.tmin != null)
+      ? Math.max(8, Math.min(100 - leftPct, ((d.tmax - d.tmin) / span) * 100))
+      : 100;
+    const bf = msToBeaufort(d.wind);
+    const windStr = d.wind != null ? `💨 ${d.wind.toFixed(1)} m/s${bf != null ? ` (${bf}级)` : ""}` : "风速 —";
+    const showGust = d.gust != null && d.gust >= 12.0;
+    const gustHigh = d.gust != null && d.gust >= 17.2;
+    const gustHtml = showGust
+      ? `<span class="fc7-gust ${gustHigh ? "high" : ""}">阵风 ${d.gust.toFixed(1)} m/s</span>`
+      : "";
+    const snowHtml = (d.snow != null && d.snow >= 0.5)
+      ? `<span class="fc7-snow">❄ ${d.snow.toFixed(1)} cm</span>`
+      : "";
+    const cls = ["fc7-day"];
+    if (idx === 0) cls.push("is-today");
+    if (wx.sev === "heavy") cls.push("sev-heavy");
+    if (wx.sev === "blizzard") cls.push("sev-blizzard");
+
+    return `<div class="${cls.join(" ")}">
+      <div class="fc7-date">${md}<span class="fc7-dow">${dow}</span></div>
+      <div class="fc7-wx">
+        <span class="fc7-icon" aria-hidden="true">${wx.icon}</span>
+        <div class="fc7-wx-text">
+          <span class="fc7-cond">${wx.label}</span>
+          ${snowHtml}
+        </div>
+      </div>
+      <div class="fc7-temps">
+        <div class="fc7-temps-row"><span class="fc7-hi">${hiStr}</span><span class="fc7-lo">${loStr}</span></div>
+        <div class="fc7-bar-track" aria-hidden="true"><div class="fc7-bar-fill" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></div></div>
+      </div>
+      <div class="fc7-wind">
+        <span>${windStr}</span>
+        ${gustHtml}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function load7dForecast(bustCache = false) {
+  const gridEl = document.getElementById("fc7-grid");
+  if (!bustCache) {
+    try {
+      const raw = localStorage.getItem(FC7_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.saved_at && (Date.now() - parsed.saved_at) < FC7_CACHE_TTL_MS && parsed.payload && parsed.payload.cities) {
+          FC7_DATA = parsed.payload;
+          render7dForecast();
+          return;
+        }
+      }
+    } catch (_) { /* ignore cache errors */ }
+  } else if (gridEl) {
+    gridEl.innerHTML = `<div class="fc7-loading">正在刷新五城未来 7 天天气预报…</div>`;
+  }
+
+  const jst = getJstNow();
+  const lats = CITIES.map(c => c.lat.toFixed(4)).join(",");
+  const lons = CITIES.map(c => c.lon.toFixed(4)).join(",");
+  const ecUrl = `https://api.open-meteo.com/v1/ecmwf?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_gusts_10m_max,snowfall_sum&forecast_days=7&timezone=Asia/Tokyo&wind_speed_unit=ms`;
+  const jmUrl = `https://api.open-meteo.com/v1/jma?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,snowfall_sum&forecast_days=4&timezone=Asia/Tokyo&wind_speed_unit=ms`;
+
+  try {
+    const [ecRes, jmRes] = await Promise.allSettled([
+      fetchJson(ecUrl, 12000),
+      fetchJson(jmUrl, 10000)
+    ]);
+    if (ecRes.status !== "fulfilled") throw new Error("ECMWF 7d fetch failed");
+    const ecList = Array.isArray(ecRes.value) ? ecRes.value : [ecRes.value];
+    const jmList = jmRes.status === "fulfilled"
+      ? (Array.isArray(jmRes.value) ? jmRes.value : [jmRes.value])
+      : null;
+    FC7_DATA = buildFc7Payload(ecList, jmList, jst);
+    try {
+      localStorage.setItem(FC7_CACHE_KEY, JSON.stringify({ saved_at: Date.now(), payload: FC7_DATA }));
+    } catch (_) { /* ignore storage quota */ }
+    render7dForecast();
+  } catch (err) {
+    console.warn("Failed to load 7-day forecast:", err);
+    render7dForecast();
+  }
+}
+
 let lastMob = isMobile();
 function init() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -2546,7 +3003,7 @@ function init() {
     document.documentElement.setAttribute("data-theme", cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark"));
     renderAll();
   });
-  document.getElementById("refresh-btn").addEventListener("click", () => { liveRefresh(); loadJmaWarnings(true); loadJrStatus(true); });
+  document.getElementById("refresh-btn").addEventListener("click", () => { liveRefresh(); loadJmaWarnings(true); loadJrStatus(true); load7dForecast(true); });
   document.getElementById("status-pill").addEventListener("click", () => liveRefresh());
   document.getElementById("t-ext-toggle").addEventListener("click", () => {
     tState.showExt = !tState.showExt;
@@ -2581,6 +3038,7 @@ function init() {
   loadData(false);
   loadJmaWarnings(false);
   loadJrStatus(false);
+  load7dForecast(false);
 }
 
 init();
