@@ -22,7 +22,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261225-ux1">
+  <link rel="stylesheet" href="style.css?v=20261225-cl1">
 </head>
 <body>
 
@@ -413,39 +413,90 @@
   <!-- Checklist -->
   <section id="checklist" class="card">
     <div class="card-header">
-      <h2 class="card-title">✅ 提前预约与防踩坑清单（可勾选 · 自动保存进度）</h2>
-      <span class="date-sub">点击条目即可打勾</span>
+      <h2 class="card-title">✅ 行前打包、证件与防踩坑清单（可勾选 · 自动保存）</h2>
+      <span class="date-sub" id="checklist-progress">点击条目即可打勾</span>
     </div>
-    <ul class="checklist" id="todo-list">
-      <li>
-        <input type="checkbox" id="c1" />
-        <label for="c1"><strong>JR 7 日券兑换与 4 段实体指定席票提前领取（务必 1/12 办完）</strong>：函馆站 JR Pass 窗口营业时间为 <strong>10:00–18:00</strong>，且 JR-EAST 用第三方 JR Pass 预约的指定席须在<strong>乘车日前一日 21:00 前领实体票，逾期自动取消</strong>。务必于 <strong>1/12 10:00 后</strong>在函馆站指定 1/13 启用并一次领齐：1/13 北斗 5 号 (08:56)、1/14 快速 Airport 63 (11:42)、1/17 宗谷号 (07:30)、1/18 佐吕别 4 号 (13:01)（无需绑定 IC 卡）；1/19 旭川↔美瑛为普通车免划座。</label>
-      </li>
-      <li>
-        <input type="checkbox" id="c2" />
-        <label for="c2"><strong>「函馆游览特别套票 2026」兑换与第 3 人确认</strong>：Trip.com 已订成人 × 2（含 1 张交通票 + 12 张 Trip Coins 设施点数票），需 1/12 09:00 后在 JR 函馆站内观光案内所凭 QR 兑换纸本票；请确认第 3 人是否现场补购（¥3,700）或单买。</label>
-      </li>
-      <li>
-        <input type="checkbox" id="c3" />
-        <label for="c3"><strong>札幌啤酒博物馆导览团（可选，1/16）</strong>：如需参加含 2 杯试饮的日文导览（¥2,000），最晚前一天 15:00 JST 官网预约；否则现场购自由参观票（¥1,000）。</label>
-      </li>
-      <li>
-        <input type="checkbox" id="c4" />
-        <label for="c4"><strong>酒店免费取消与线上预登记节点</strong>：旭川 Hotel Crescent Asahikawa 为 <strong>2027/1/16 00:00 前</strong>免费取消；东京蒲田知乡酒店为 <strong>2027/1/19 23:59 前</strong>免费取消，且<strong>必须提前完成线上预登记（online pre-check-in）</strong>。</label>
-      </li>
-      <li>
-        <input type="checkbox" id="c5" />
-        <label for="c5"><strong>日元现金与零钱准备</strong>：旭川市/永山路线巴士、美瑛道北巴士、旭川机场巴士（¥1,000）及部分道南/宗谷地方巴士均<strong>不支持 Suica/Kitaca</strong>，每人务必随身备足日元现金。</label>
-      </li>
-      <li>
-        <input type="checkbox" id="c6" />
-        <label for="c6"><strong>1/10 羽田过夜分装</strong>：在深圳打包时把 1/10 当晚过夜物品装入随身背包，落地羽田 T2 后直接将大行李箱存入储物柜，次日轻装去江之岛。</label>
-      </li>
-      <li>
-        <input type="checkbox" id="c7" />
-        <label for="c7"><strong>冬季装备与防暴雪预案</strong>：稚内、旭川与美瑛体感常低至 -10°C 以下，备好防滑靴/简易冰爪、防风帽、手套与暖贴；1/17–1/18 密切关注 JR 宗谷线运行公告。</label>
-      </li>
-    </ul>
+    <div id="todo-list">
+      <h3 class="checklist-group-title">🛂 证件、金融与通信</h3>
+      <ul class="checklist">
+        <li>
+          <input type="checkbox" id="p1" />
+          <label for="p1"><strong>护照原件 + 签证与入境码</strong>：检查护照有效期 ≥ 6 个月，备好电子/纸质签与 <strong>Visit Japan Web (VJW)</strong> 入境/海关二维码截图；全程随身携带护照（用于 2026/11 免税新规核验及购酒查龄）。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="c5" />
+          <label for="c5"><strong>日元现金与硬币零钱</strong>：旭川/永山/美瑛道北巴士、旭川机场巴士（¥1,000）、登别返程道南巴士及宗谷岬纪念往返券（¥2,880）均<strong>不支持 Suica/Kitaca</strong>，建议每人随身备足日元纸币与 ¥100/¥500 硬币。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p2" />
+          <label for="p2"><strong>信用卡 & 交通卡（Suica / PASMO）</strong>：携带 <strong>Visa / Mastercard 实体卡</strong>（支持感应支付，适用札幌周六地铁 ¥520 封顶与酒店/大额消费），提前开通境外支付提醒；手机 Apple Pay 或实体 Suica 预先充值（东京电车、便利店、札幌地铁/188 路巴士使用）。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p3" />
+          <label for="p3"><strong>日本流量卡 / eSIM & 离线备份</strong>：提前买好并测试日本上网卡或开通国际漫游；将本行程单「添加到主屏幕」离线缓存，并保存机票、酒店及 JR 预约确认单截图（宗谷线雪原段信号弱）。</label>
+        </li>
+      </ul>
+
+      <h3 class="checklist-group-title">🧥 北海道 -13°C 冬季保暖与防滑装备</h3>
+      <ul class="checklist">
+        <li>
+          <input type="checkbox" id="p4" />
+          <label for="p4"><strong>防风保暖「洋葱式」穿搭</strong>：防风防水中长款羽绒服（应对稚内/函馆山顶强海风）、发热内衣/羊毛打底、中层抓绒/毛衣、防风加绒裤（日本室内暖气很足，内层方便穿脱）。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p5" />
+          <label for="p5"><strong>防水防滑雪地靴 + 简易冰爪（鞋钉）</strong>：登别地狱谷夜间木道、函馆元町坡道、小樽运河与美瑛青池步道冬季结冰严重，防滑靴必备，建议再备一副便携可拆卸防滑鞋钉。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p6" />
+          <label for="p6"><strong>护耳帽、触屏手套、围巾/面罩与厚羊毛袜</strong>：稚内海边与函馆山顶风寒体感常低于 -15°C，务必保护耳朵、面部和手指；厚羊毛袜多备 1–2 双防湿。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p7" />
+          <label for="p7"><strong>暖贴 / 足贴 & 保湿用品</strong>：贴身暖贴与鞋底足贴（1/19 美瑛青池 -10°C 户外等点灯 1 小时极实用）；冬季暖气房极干燥，备好润唇膏、护手霜与保湿面霜。</label>
+        </li>
+      </ul>
+
+      <h3 class="checklist-group-title">🧳 行李分装、数码与日用药品</h3>
+      <ul class="checklist">
+        <li>
+          <input type="checkbox" id="c6" />
+          <label for="c6"><strong>1/10 羽田过夜随身包分装</strong>：深圳打包时把 1/10 当晚过夜衣物、洗漱小样和次日江之岛轻装用品装入随身背包，落地羽田 T2 后直接将大行李箱存入储物柜或 T3 24h 人工寄存。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p8" />
+          <label for="p8"><strong>充电宝（严禁托运！）& 充电插头</strong>：充电宝（≤100Wh、标识清晰）<strong>必须随身登机</strong>，低温掉电快建议人手备一个；日本两脚扁插（100V）与国内两脚通用，如带三脚插头请备 3 转 2 转换头及多口充电器。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="p9" />
+          <label for="p9"><strong>行李箱预留空间 & 常用药品/日用品</strong>：ANA 经济舱每人含 <strong>2×23kg 托运</strong>，预留秋叶原及北海道伴手礼空间（可带折叠购物袋、便携保温杯、雪地墨镜）；备好常用感冒药、肠胃药、晕车药与创可贴（避开含麻黄碱/可待因违禁成分）。</label>
+        </li>
+      </ul>
+
+      <h3 class="checklist-group-title">🎫 行前预约、取票与防踩坑核验</h3>
+      <ul class="checklist">
+        <li>
+          <input type="checkbox" id="c1" />
+          <label for="c1"><strong>JR 7 日券兑换与 4 段实体指定席票提前领取（务必 1/12 办完）</strong>：函馆站 JR Pass 窗口营业时间为 <strong>10:00–18:00</strong>，且 JR-EAST 用第三方 JR Pass 预约的指定席须在<strong>乘车日前一日 21:00 前领实体票，逾期自动取消</strong>。务必于 <strong>1/12 10:00 后</strong>在函馆站指定 1/13 启用并一次领齐：1/13 北斗 5 号 (08:56)、1/14 快速 Airport 63 (11:42)、1/17 宗谷号 (07:30)、1/18 佐吕别 4 号 (13:01)（无需绑定 IC 卡）；1/19 旭川↔美瑛为普通车免划座。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="c2" />
+          <label for="c2"><strong>「函馆游览特别套票 2026」兑换与第 3 人确认</strong>：Trip.com 已订成人 × 2（含 1 张交通票 + 12 张 Trip Coins 设施点数票），需 1/12 09:00 后在 JR 函馆站内观光案内所凭 QR 兑换纸本票；请确认第 3 人是否现场补购（¥3,700）或单买。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="c3" />
+          <label for="c3"><strong>札幌啤酒博物馆导览团（可选，1/16）</strong>：如需参加含 2 杯试饮的日文导览（¥2,000），最晚前一天 15:00 JST 官网预约；否则现场购自由参观票（¥1,000）。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="c4" />
+          <label for="c4"><strong>酒店免费取消、线上预登记与竹浦放箱确认</strong>：旭川 Hotel Crescent Asahikawa 为 <strong>2027/1/16 00:00 前</strong>免费取消；东京蒲田知乡酒店为 <strong>2027/1/19 23:59 前</strong>免费取消，且<strong>必须提前完成线上预登记（online pre-check-in）</strong>；出发前请在 Airbnb/IG 联系竹浦民宿 <strong>MUROYA HOUSE</strong> 确认 1/13 12:25 提前放箱。</label>
+        </li>
+        <li>
+          <input type="checkbox" id="c7" />
+          <label for="c7"><strong>出发前与在日暴雪/免税核验</strong>：1/16 晚与 1/17 早重点查看天气看板的 JR 宗谷线运行状态；1/21 返程羽田 T2 提前 3 小时到达，2026/11 新规免税待核验商品<strong>勿提前托运</strong>。</label>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <!-- Budget -->
@@ -494,7 +545,7 @@
   2027 日本关东 × 北海道旅行日程表 · 可点击顶部「导出 / 打印 PDF」保存离线版
 </footer>
 
-<script src="app.js?v=20261225-layout1"></script>
+<script src="app.js?v=20261225-cl1"></script>
 <script src="countdown.js"></script>
 <script src="toolkit.js?v=20261225-layout1"></script>
 </body>

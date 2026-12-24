@@ -26,7 +26,17 @@
 
   const STORAGE_KEY = 'jp_2027_checklist_v1';
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-  document.querySelectorAll('#todo-list input[type="checkbox"]').forEach((cb) => {
+  const todoCheckboxes = Array.from(document.querySelectorAll('#todo-list input[type="checkbox"]'));
+  const checklistProgressEl = document.getElementById('checklist-progress');
+  function syncChecklistProgress() {
+    if (!checklistProgressEl || !todoCheckboxes.length) return;
+    const doneCount = todoCheckboxes.filter((cb) => cb.checked).length;
+    const total = todoCheckboxes.length;
+    checklistProgressEl.textContent = doneCount === total
+      ? `🎉 全部 ${total} 项已完成`
+      : `已完成 ${doneCount} / ${total} 项`;
+  }
+  todoCheckboxes.forEach((cb) => {
     if (saved[cb.id]) {
       cb.checked = true;
       cb.closest('li').classList.add('done');
@@ -35,8 +45,10 @@
       saved[cb.id] = cb.checked;
       cb.closest('li').classList.toggle('done', cb.checked);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      syncChecklistProgress();
     });
   });
+  syncChecklistProgress();
 
   // 1) Auto-populate data-label on all table cells and hide empty cells on mobile
   document.querySelectorAll('table').forEach((table) => {

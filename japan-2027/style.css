@@ -455,6 +455,17 @@
       color: var(--muted);
     }
     .checklist label { cursor: pointer; }
+    .checklist-group-title {
+      margin: 16px 0 4px;
+      padding: 0 4px 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1.5px solid var(--border);
+    }
+    .checklist-group-title:first-child {
+      margin-top: 2px;
+    }
 
     footer {
       text-align: center;
