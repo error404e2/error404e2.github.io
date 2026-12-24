@@ -10,13 +10,6 @@
     { id: "asahikawa", name: "旭川", lat: 43.7706, lon: 142.3650 }
   ];
 
-  const FLIGHTS = [
-    { date: "1/10", code: "NH966", route: "深圳 → 羽田 T2", time: "17:25–22:20", tag: "国际" },
-    { date: "1/11", code: "NH559", route: "羽田 T2 → 函馆", time: "18:25–19:45", tag: "国内" },
-    { date: "1/20", code: "NH4782 / HD082", route: "旭川 → 羽田 T2", time: "09:25–11:10", tag: "国内" },
-    { date: "1/21", code: "NH965", route: "羽田 T2 → 深圳", time: "11:00–15:30", tag: "国际" }
-  ];
-
   const AIRPORT_META = {
     RJTT: { label: "羽田机场", url: "https://tokyo-haneda.com/en/flight/dms_search.html", order: 1 },
     RJCH: { label: "函馆机场", url: "https://www.airport.ne.jp/", order: 2 },
@@ -119,47 +112,6 @@
         color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
-      .ops-flight-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        margin-bottom: 10px;
-      }
-      .ops-flight-item {
-        padding: 8px 10px;
-        border-radius: 9px;
-        background: var(--card-sub);
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      .ops-flight-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 4px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--fg);
-      }
-      .ops-tag {
-        font-size: 0.66rem;
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
-        color: var(--accent);
-        font-weight: 700;
-      }
-      .ops-flight-route {
-        font-size: 0.75rem;
-        color: var(--fg);
-      }
-      .ops-flight-time {
-        font-size: 0.71rem;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-      }
       .ops-link-row {
         display: flex;
         flex-wrap: wrap;
@@ -243,7 +195,6 @@
       }
       @media (max-width: 860px) {
         .ops-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .ops-flight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ops-sun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 520px) {
@@ -251,7 +202,6 @@
         .ops-refresh-btn { min-height: 36px; padding: 6px 12px; font-size: 0.78rem; }
         .ops-chip-link { min-height: 36px; padding: 6px 11px; }
         .ops-live-grid { grid-template-columns: 1fr; }
-        .ops-flight-grid { grid-template-columns: 1fr; }
         .ops-sun-grid { grid-template-columns: 1fr; }
       }
     `;
@@ -454,8 +404,8 @@
     host.innerHTML = `
       <div class="card-head">
         <div class="card-head-left">
-          <h2 class="card-title">✈️ 机场 / 函馆山缆车实时状态与航班速查</h2>
-          <span class="card-sub">实时接入函馆山缆车运行公告 + 羽田/函馆/旭川机场 METAR 航空实况（鼠标悬停可看原始报文）</span>
+          <h2 class="card-title">🚡 函馆山缆车 & 三机场实时状态</h2>
+          <span class="card-sub">实时接入函馆山缆车运行公告 + 羽田/函馆/旭川机场 METAR 航空实况（鼠标悬停看原始报文）</span>
         </div>
         <div class="ops-head-tools">
           <span class="ops-sync-meta" id="ops-sync-meta">读取中…</span>
@@ -463,18 +413,6 @@
         </div>
       </div>
       <div class="ops-live-grid" id="ops-live-grid"></div>
-      <div class="ops-flight-grid">
-        ${FLIGHTS.map((f) => `
-          <div class="ops-flight-item">
-            <div class="ops-flight-top">
-              <span>${f.date} · ${f.code}</span>
-              <span class="ops-tag">${f.tag}</span>
-            </div>
-            <div class="ops-flight-route">${f.route}</div>
-            <div class="ops-flight-time">${f.time}（当地时间）</div>
-          </div>
-        `).join("")}
-      </div>
       <div class="ops-link-row">
         <a class="ops-chip-link" href="https://www.ana.co.jp/fs/dom/jp/" target="_blank" rel="noopener noreferrer">✈️ ANA 国内线动态 ↗</a>
         <a class="ops-chip-link" href="https://www.ana.co.jp/fs/int/jp/" target="_blank" rel="noopener noreferrer">🌏 ANA 国际线动态 ↗</a>

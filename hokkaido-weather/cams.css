@@ -25,11 +25,12 @@
 }
 .cam-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin-top: 2px;
 }
 .cam-tile {
+  grid-column: span 2;
   display: flex;
   flex-direction: column;
   border-radius: 10px;
@@ -37,6 +38,9 @@
   background: var(--card-sub);
   border: 1px solid var(--border);
   transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.cam-tile:nth-child(n+4) {
+  grid-column: span 3;
 }
 .cam-tile:hover {
   transform: translateY(-1px);
@@ -225,6 +229,7 @@
 
 @media (max-width: 860px) {
   .cam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cam-tile, .cam-tile:nth-child(n+4) { grid-column: auto; }
 }
 @media (max-width: 520px) {
   .cam-grid { grid-template-columns: 1fr; gap: 9px; }

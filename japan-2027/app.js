@@ -551,9 +551,21 @@
       return `<span class="live-jr-pill ok">${label}</span>`;
     }
 
+    function renderFallbackSnapshot() {
+      const overview = document.getElementById('overview');
+      if (!overview || document.querySelector('.hk-snapshot-strip')) return;
+      const snap = document.createElement('div');
+      snap.className = 'hk-snapshot-strip';
+      snap.innerHTML = `<div class="live-strip-items"><span class="live-chip">❄️ <strong>北海道实时天气、积雪、JR 与实景监控</strong></span></div><a class="live-strip-link" href="../hokkaido-weather/">实时天气与JR看板 ↗</a>`;
+      overview.parentNode.insertBefore(snap, overview);
+    }
+
     function render(weather, jr) {
       document.querySelectorAll('.day-live-strip, .hk-snapshot-strip').forEach((el) => el.remove());
-      if (!weather || !Array.isArray(weather.dates) || !weather.cities) return;
+      if (!weather || !Array.isArray(weather.dates) || !weather.cities) {
+        renderFallbackSnapshot();
+        return;
+      }
 
       const todayStr = getEffectiveTodayJst();
       const endIdx = weather.ecmwf_end_idx != null ? weather.ecmwf_end_idx : weather.dates.length - 1;
@@ -593,7 +605,8 @@
         body.prepend(strip);
       });
 
-      if (!matchedAny) {
+      const showTopSnapshot = !matchedAny || todayStr === '2027-01-10' || todayStr === '2027-01-21';
+      if (showTopSnapshot) {
         const overview = document.getElementById('overview');
         const tIdx = weather.today_idx != null ? weather.today_idx : 0;
         const snapCities = ['sapporo', 'hakodate', 'wakkanai', 'asahikawa'];
@@ -610,16 +623,23 @@
         if (overview && chips.length) {
           const snap = document.createElement('div');
           snap.className = 'hk-snapshot-strip';
-          snap.innerHTML = `<div class="live-strip-items"><span class="live-chip">❄️ <strong>北海道今日实况</strong></span>${chips.join('')}</div><a class="live-strip-link" href="../hokkaido-weather/">实时看板 ↗</a>`;
+          snap.innerHTML = `<div class="live-strip-items"><span class="live-chip">❄️ <strong>北海道今日实况</strong></span>${chips.join('')}</div><a class="live-strip-link" href="../hokkaido-weather/">实时天气与JR看板 ↗</a>`;
           overview.parentNode.insertBefore(snap, overview);
+        } else {
+          renderFallbackSnapshot();
         }
       }
     }
 
+    let hadCache = false;
     try {
       const cached = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || 'null');
-      if (cached && cached.weather) render(cached.weather, cached.jr || null);
+      if (cached && cached.weather) {
+        render(cached.weather, cached.jr || null);
+        hadCache = true;
+      }
     } catch (e) {}
+    if (!hadCache) renderFallbackSnapshot();
 
     if (window.location.protocol === 'file:') return;
     Promise.allSettled([

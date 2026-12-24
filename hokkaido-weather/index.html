@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>北海道五城 冬季气温与积雪实时看板</title>
   <meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + JMA MSM 1–3天气温 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
-  <link rel="stylesheet" href="./style.css?v=20261225-ux1" />
-  <link rel="stylesheet" href="./cams.css?v=20261224-cams-1080p" />
+  <link rel="stylesheet" href="./style.css?v=20261225-layout1" />
+  <link rel="stylesheet" href="./cams.css?v=20261225-layout1" />
 </head>
 <body>
 <header class="hero">
@@ -62,6 +62,22 @@
 
   <section class="card" id="ops-transit-card"></section>
 
+  <section class="card" id="fc7-card">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">🌤️ 五城未来 7 天逐日天气预报</h2>
+        <span id="fc7-meta" class="card-sub">日本气象厅 (JMA) 官方预报 · 降水概率 · ECMWF 风速</span>
+      </div>
+      <div class="fc7-head-right">
+        <div id="fc7-city-tabs" class="tabs fc7-tabs" role="tablist" aria-label="选择未来7天天气预报城市"></div>
+        <a id="fc7-tenki-link" class="fc7-tenki-link" href="https://tenki.jp/forecast/1/2/1400/1100/10days.html" target="_blank" rel="noopener noreferrer">tenki.jp 札幌 ↗</a>
+      </div>
+    </div>
+    <div id="fc7-grid" class="fc7-grid">
+      <div class="fc7-loading">正在加载五城未来 7 天天气预报…</div>
+    </div>
+  </section>
+
   <section class="card" id="ops-sunset-card">
     <div class="card-head">
       <div class="card-head-left">
@@ -91,7 +107,7 @@
   <section class="card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">一、气温趋势（°C）</h2>
+        <h2 class="card-title">📈 气温趋势（°C）</h2>
         <span class="card-sub">JMA 实况 + 1–3天 JMA MSM 5km + ECMWF 15天预报 · 含 0°C 冰点线</span>
       </div>
       <button id="t-ext-toggle" class="btn btn-toggle" type="button">含 16–35 天粗网格推演</button>
@@ -111,27 +127,12 @@
       <div id="t-summary" class="summary-left"></div>
       <span>JMA AMeDAS/ETRN · 1–3d JMA MSM 5km · ECMWF IFS 9km / 51成员</span>
     </div>
-    <div id="t-forecast-7d" class="fc7-wrap">
-      <div class="fc7-head">
-        <div class="fc7-head-left">
-          <h3 class="fc7-title">未来 7 天逐日天气预报</h3>
-          <span id="fc7-meta" class="fc7-meta">日本气象厅 (JMA) 官方预报 · 降水概率 · ECMWF 风速</span>
-        </div>
-        <div class="fc7-head-right">
-          <div id="fc7-city-tabs" class="tabs fc7-tabs" role="tablist" aria-label="选择未来7天天气预报城市"></div>
-          <a id="fc7-tenki-link" class="fc7-tenki-link" href="https://tenki.jp/forecast/1/2/1400/1100/10days.html" target="_blank" rel="noopener noreferrer">tenki.jp 札幌 ↗</a>
-        </div>
-      </div>
-      <div id="fc7-grid" class="fc7-grid">
-        <div class="fc7-loading">正在加载五城未来 7 天天气预报…</div>
-      </div>
-    </div>
   </section>
 
   <section class="card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">二、积雪深度与降雪量对比（cm）</h2>
+        <h2 class="card-title">❄️ 积雪深度与降雪量对比（cm）</h2>
         <span class="card-sub">JMA 官方地面实测 + ECMWF Delta 锚定拼接 · 对比历史基准</span>
       </div>
       <button id="s-ext-toggle" class="btn btn-toggle" type="button">含 16–35 天粗网格推演</button>
@@ -156,7 +157,7 @@
   <section class="card hw-collapsible is-collapsed" id="outlook-card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">三、中长期趋势：JMA 官方「1か月予報」与 NOAA ONI</h2>
+        <h2 class="card-title">📊 中长期趋势：JMA 官方「1か月予報」与 NOAA ONI</h2>
         <span id="p1m-date" class="card-sub">超过 15 天以官方概率展望替代单日厘米数</span>
       </div>
       <div class="hw-head-right">
@@ -186,7 +187,7 @@
   <section class="card hw-collapsible is-collapsed" id="summary-card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">四、五城核心数据速览与数据源说明</h2>
+        <h2 class="card-title">📋 五城核心数据速览与数据源说明</h2>
       </div>
       <div class="hw-head-right">
         <span id="table-date" class="card-sub">更新基准日：—</span>
@@ -227,6 +228,6 @@
 <script src="./app-modules.js?v=20261225-ux1"></script>
 <script src="./app-cams.js?v=20261225-cams2"></script>
 <script src="./app-quake.js?v=20261225-ux1"></script>
-<script src="./app-ops.js?v=20261225-fix1"></script>
+<script src="./app-ops.js?v=20261225-layout1"></script>
 </body>
 </html>

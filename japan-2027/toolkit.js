@@ -253,9 +253,6 @@
         overflow-y: auto;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       }
-      .tk-weather-link {
-        margin-left: auto;
-      }
       .tk-driver-jp {
         font-size: 1.45rem;
         font-weight: 800;
@@ -311,10 +308,6 @@
           justify-content: center;
           min-height: 40px;
           padding: 8px 10px;
-        }
-        .tk-weather-link {
-          grid-column: 1 / -1;
-          margin-left: 0;
         }
         .tk-grid { grid-template-columns: 1fr; }
         .tk-fx-row { gap: 8px; }
@@ -558,7 +551,6 @@
       <button class="tk-btn" type="button" data-tk="tickets">🎫 JR 车票夹 (4)</button>
       <button class="tk-btn" type="button" data-tk="fx">🧮 日元换算</button>
       <button class="tk-btn" type="button" data-tk="sos">🆘 应急与停运预案</button>
-      <a class="tk-btn tk-weather-link" href="../hokkaido-weather/">❄️ 北海道天气看板 ↗</a>
     `;
 
     const panel = document.createElement("div");
