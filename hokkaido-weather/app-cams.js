@@ -52,14 +52,32 @@
       yt: "https://www.youtube.com/@%E7%A8%9A%E5%86%85%E5%B8%82%E4%B8%AD%E5%A4%AE%E3%83%A9%E3%82%A4%E3%83%96/live"
     },
     {
-      id: "muroran",
-      city: "室兰",
-      spot: "登别相邻沿海",
-      img: "https://www.hbc.co.jp/info-cam/media/muroranhd_1080.jpg",
-      fallbackImg: "https://www.hbc.co.jp/info-cam/media/muroranhd_720.jpg",
-      page: "https://www.hbc.co.jp/info-cam/muroran.html",
-      ytLabel: "登别鹫别町",
-      yt: "https://www.youtube.com/channel/UCCTq-9iXYsDhf9CRy75Zu7w/about"
+      id: "noboribetsu",
+      city: "登别",
+      spot: "地狱谷·JMA火山监控",
+      jmaVolcamUrl: "https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=11102",
+      jmaVolcamDir: "https://www.data.jma.go.jp/vois/data/obs/camera/111_82002CEC/",
+      img: "https://cam.river.go.jp/cam/now/100257368.jpg",
+      fallbackImg: "https://cam.river.go.jp/cam/now/100257368.jpg",
+      resLabel: "JMA 实况",
+      fallbackResLabel: "登别温泉",
+      sourceLabel: "JMA 登别地狱谷",
+      page: "https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=11102",
+      extraLabel: "温泉河实景",
+      extraUrl: "https://cam.river.go.jp/cam/now/100257368.jpg"
+    },
+    {
+      id: "takeura",
+      city: "竹浦",
+      spot: "白老町·敷生川1.2KP",
+      img: "https://cam.river.go.jp/cam/now/100257337.jpg",
+      fallbackImg: "https://info-dam.hdb.hkd.mlit.go.jp/images/camera/1DE0FE36.jpg",
+      resLabel: "国土交通省",
+      fallbackResLabel: "白老海岸",
+      sourceLabel: "国土交通省 河川监控",
+      page: "https://www.river.go.jp/index/twninfo/pc?prefCd=105&type=obs&tm=cctv",
+      extraLabel: "白老海岸",
+      extraUrl: "https://info-dam.hdb.hkd.mlit.go.jp/river/detail3/1de0fe36.htm"
     }
   ];
 
@@ -83,37 +101,93 @@
     }
   }
 
-  function loadWithFallback(c, stamp, onOk, onErr) {
-    const primaryUrl = `${c.img}?t=${stamp}`;
+  async function resolveDynamicImg(c) {
+    if (!c.jmaVolcamUrl) return null;
+    try {
+      const sep = c.jmaVolcamUrl.includes("?") ? "&" : "?";
+      const res = await fetch(`${c.jmaVolcamUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const html = await res.text();
+      const matches = Array.from(html.matchAll(/\.\.\/camera\/111_82002CEC\/(\d+\.jpg)/g), (m) => m[1]);
+      if (!matches.length) return null;
+      matches.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+      c._resolvedImg = `${c.jmaVolcamDir}${matches[0]}`;
+      return c._resolvedImg;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function preloadImage(url, onOk, onErr) {
     const pre = new Image();
     pre.referrerPolicy = "no-referrer";
-    pre.onload = () => onOk(primaryUrl, "1080p");
-    pre.onerror = () => {
+    pre.onload = onOk;
+    pre.onerror = onErr;
+    pre.src = url;
+  }
+
+  function loadWithFallback(c, stamp, onOk, onErr) {
+    const tryFallback = () => {
       if (!c.fallbackImg) {
         onErr();
         return;
       }
       const fbUrl = `${c.fallbackImg}?t=${stamp}`;
-      const preFb = new Image();
-      preFb.referrerPolicy = "no-referrer";
-      preFb.onload = () => onOk(fbUrl, "720p");
-      preFb.onerror = () => onErr();
-      preFb.src = fbUrl;
+      preloadImage(fbUrl, () => onOk(fbUrl, c.fallbackResLabel || "720p"), onErr);
     };
-    pre.src = primaryUrl;
+
+    if (c.jmaVolcamUrl) {
+      resolveDynamicImg(c).then((dynUrl) => {
+        if (dynUrl) {
+          preloadImage(dynUrl, () => onOk(dynUrl, c.resLabel || "JMA 实况"), tryFallback);
+        } else {
+          tryFallback();
+        }
+      });
+      return;
+    }
+
+    const primaryUrl = `${c.img}?t=${stamp}`;
+    preloadImage(primaryUrl, () => onOk(primaryUrl, c.resLabel || "1080p"), tryFallback);
+  }
+
+  function refreshSingleCam(c, stamp = lastStamp) {
+    const img = document.getElementById(`cam-img-${c.id}`);
+    const badge = document.getElementById(`cam-res-${c.id}`);
+    if (!img) return;
+    const wrap = img.closest(".cam-img-wrap");
+    loadWithFallback(
+      c,
+      stamp,
+      (url, res) => {
+        img.dataset.fallbackTried = res === (c.fallbackResLabel || "720p") ? "1" : "0";
+        img.src = url;
+        if (badge) badge.textContent = `LIVE ${res}`;
+        if (wrap) wrap.classList.remove("is-err");
+      },
+      () => {
+        if (wrap) wrap.classList.add("is-err");
+      }
+    );
   }
 
   function buildGrid() {
     const grid = document.getElementById("cam-grid");
     if (!grid) return;
-    grid.innerHTML = HBC_CAMS.map((c, idx) => `
+    grid.innerHTML = HBC_CAMS.map((c, idx) => {
+      const initRes = c.resLabel || "1080p";
+      const initSrc = c.jmaVolcamUrl ? "" : `${c.img}?t=${lastStamp}`;
+      const secondaryLink = c.yt
+        ? `<a class="cam-ext cam-yt" href="${c.yt}" target="_blank" rel="noopener noreferrer" title="打开 ${c.city} YouTube 实时直播">${c.ytLabel || "YouTube"} ↗</a>`
+        : (c.extraUrl ? `<a class="cam-ext" href="${c.extraUrl}" target="_blank" rel="noopener noreferrer" title="查看 ${c.city} ${c.extraLabel || "更多画面"}">${c.extraLabel || "更多"} ↗</a>` : "");
+      return `
       <div class="cam-tile" data-cam-idx="${idx}">
-        <div class="cam-img-wrap" data-open-idx="${idx}" title="点击放大查看 ${c.city} 1080p 高清实景">
-          <img id="cam-img-${c.id}" src="${c.img}?t=${lastStamp}" alt="${c.city} ${c.spot} 实时监控" loading="lazy" referrerpolicy="no-referrer" />
-          <span class="cam-live-badge"><span class="cam-live-dot"></span><span id="cam-res-${c.id}">LIVE 1080p</span></span>
+        <div class="cam-img-wrap" data-open-idx="${idx}" title="点击放大查看 ${c.city} ${c.spot} 实景">
+          <img id="cam-img-${c.id}" src="${initSrc}" alt="${c.city} ${c.spot} 实时监控" loading="lazy" referrerpolicy="no-referrer" />
+          <span class="cam-live-badge"><span class="cam-live-dot"></span><span id="cam-res-${c.id}">LIVE ${initRes}</span></span>
           <div class="cam-err-overlay">
             <span>画面暂时无法加载</span>
-            <span style="font-size:0.7rem;opacity:0.8;">可点击右下角查看 HBC 原页或 YouTube 直播</span>
+            <span style="font-size:0.7rem;opacity:0.8;">可点击右下角查看官方原页${c.yt ? "或 YouTube 直播" : ""}</span>
           </div>
         </div>
         <div class="cam-foot">
@@ -122,12 +196,12 @@
             <span class="cam-spot">${c.spot}</span>
           </div>
           <div class="cam-foot-links">
-            ${c.yt ? `<a class="cam-ext cam-yt" href="${c.yt}" target="_blank" rel="noopener noreferrer" title="打开 ${c.city} YouTube 实时直播">${c.ytLabel || "YouTube"} ↗</a>` : ""}
+            ${secondaryLink}
             <a class="cam-ext" href="${c.page}" target="_blank" rel="noopener noreferrer">原页 ↗</a>
           </div>
         </div>
-      </div>
-    `).join("");
+      </div>`;
+    }).join("");
 
     HBC_CAMS.forEach((c) => {
       const img = document.getElementById(`cam-img-${c.id}`);
@@ -138,13 +212,14 @@
         if (wrap) wrap.classList.remove("is-err");
       });
       img.addEventListener("error", () => {
+        if (c.jmaVolcamUrl && !img.getAttribute("src")) return;
         if (img.dataset.fallbackTried === "1" || !c.fallbackImg) {
           if (wrap) wrap.classList.add("is-err");
           return;
         }
         img.dataset.fallbackTried = "1";
         img.src = `${c.fallbackImg}?t=${lastStamp}`;
-        if (badge) badge.textContent = "LIVE 720p";
+        if (badge) badge.textContent = `LIVE ${c.fallbackResLabel || "720p"}`;
       });
     });
 
@@ -156,31 +231,13 @@
   function updateMeta() {
     const meta = document.getElementById("cam-meta");
     if (meta) {
-      meta.textContent = `HBC 北海道放送 1080p 原图 · 每 30 秒自动刷新 · 更新于 ${formatJstHm()} · 点击放大`;
+      meta.textContent = `HBC 1080p + JMA/国土交通省实景 · 每 30 秒自动刷新 · 更新于 ${formatJstHm()} · 点击放大`;
     }
   }
 
   function refreshAllCams() {
     lastStamp = Date.now();
-    HBC_CAMS.forEach((c) => {
-      const img = document.getElementById(`cam-img-${c.id}`);
-      const badge = document.getElementById(`cam-res-${c.id}`);
-      if (!img) return;
-      const wrap = img.closest(".cam-img-wrap");
-      loadWithFallback(
-        c,
-        lastStamp,
-        (url, res) => {
-          img.dataset.fallbackTried = res === "720p" ? "1" : "0";
-          img.src = url;
-          if (badge) badge.textContent = `LIVE ${res}`;
-          if (wrap) wrap.classList.remove("is-err");
-        },
-        () => {
-          if (wrap) wrap.classList.add("is-err");
-        }
-      );
-    });
+    HBC_CAMS.forEach((c) => refreshSingleCam(c, lastStamp));
     if (modalIdx >= 0) renderModal();
     updateMeta();
   }
@@ -228,6 +285,10 @@
     });
     document.getElementById("cam-modal-reload").addEventListener("click", () => {
       lastStamp = Date.now();
+      const cur = HBC_CAMS[modalIdx];
+      if (cur && cur.jmaVolcamUrl) {
+        cur._resolvedImg = "";
+      }
       renderModal();
       updateMeta();
     });
@@ -248,14 +309,21 @@
   function renderModal() {
     const c = HBC_CAMS[modalIdx];
     if (!c) return;
+    const srcLbl = c.sourceLabel || "HBC 1080p";
     document.getElementById("cam-modal-title").textContent = `📷 ${c.city} · ${c.spot}`;
-    document.getElementById("cam-modal-sub").textContent = `HBC 1080p · ${formatJstHm()}`;
-    document.getElementById("cam-modal-link").href = c.page;
+    document.getElementById("cam-modal-sub").textContent = `${srcLbl} · ${formatJstHm()}`;
+    const pageLink = document.getElementById("cam-modal-link");
+    pageLink.href = c.page;
+    pageLink.textContent = c.sourceLabel ? "官方原页 ↗" : "HBC 原页 ↗";
     const ytLink = document.getElementById("cam-modal-yt");
     if (ytLink) {
       if (c.yt) {
         ytLink.href = c.yt;
         ytLink.textContent = `${c.ytLabel || "YouTube 直播"} ↗`;
+        ytLink.style.display = "";
+      } else if (c.extraUrl) {
+        ytLink.href = c.extraUrl;
+        ytLink.textContent = `${c.extraLabel || "备用实景"} ↗`;
         ytLink.style.display = "";
       } else {
         ytLink.style.display = "none";
@@ -263,12 +331,26 @@
     }
     const modalImg = document.getElementById("cam-modal-img");
     modalImg.onerror = () => {
-      if (c.fallbackImg && !modalImg.src.includes("_720.jpg")) {
+      if (c.fallbackImg && !modalImg.src.startsWith(c.fallbackImg)) {
         modalImg.src = `${c.fallbackImg}?t=${lastStamp}`;
-        document.getElementById("cam-modal-sub").textContent = `HBC 720p (回退) · ${formatJstHm()}`;
+        document.getElementById("cam-modal-sub").textContent = `${c.fallbackResLabel || "HBC 720p"} (回退) · ${formatJstHm()}`;
       }
     };
-    modalImg.src = `${c.img}?t=${lastStamp}`;
+    if (c.jmaVolcamUrl) {
+      if (c._resolvedImg) {
+        modalImg.src = c._resolvedImg;
+      } else {
+        resolveDynamicImg(c).then((dynUrl) => {
+          if (modalIdx < 0 || HBC_CAMS[modalIdx] !== c) return;
+          modalImg.src = dynUrl || `${c.fallbackImg}?t=${lastStamp}`;
+          if (!dynUrl) {
+            document.getElementById("cam-modal-sub").textContent = `${c.fallbackResLabel || "登别温泉"} (回退) · ${formatJstHm()}`;
+          }
+        });
+      }
+    } else {
+      modalImg.src = `${c.img}?t=${lastStamp}`;
+    }
   }
 
   function openModal(idx) {
@@ -288,6 +370,9 @@
     if (!document.getElementById("cam-grid")) return;
     buildGrid();
     updateMeta();
+    HBC_CAMS.forEach((c) => {
+      if (c.jmaVolcamUrl) refreshSingleCam(c, lastStamp);
+    });
 
     const btn = document.getElementById("cam-refresh-btn");
     if (btn) btn.addEventListener("click", refreshAllCams);
