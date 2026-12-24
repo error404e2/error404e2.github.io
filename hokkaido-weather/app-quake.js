@@ -36,11 +36,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 28px;
-        padding: 1px 5px;
+        min-width: 32px;
+        padding: 1px 6px;
         border-radius: 5px;
         font-weight: 700;
         font-size: 0.7rem;
+        font-variant-numeric: tabular-nums;
         color: #fff;
         background: #64748b;
       }
@@ -58,6 +59,7 @@
         border-radius: 4px;
         font-size: 0.68rem;
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         background: color-mix(in srgb, var(--accent) 16%, transparent);
         color: var(--accent);
       }
@@ -78,13 +80,23 @@
       .replace(/"/g, "&quot;");
   }
 
+  function normalizeShindoRaw(s) {
+    if (s == null) return "";
+    const map = {
+      "１": "1", "２": "2", "３": "3", "４": "4", "５": "5", "６": "6", "７": "7",
+      "一": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6", "七": "7"
+    };
+    return String(s).trim().replace(/[１-７一二三四五六七]/g, (ch) => map[ch] || ch);
+  }
+
   function formatShindo(s) {
-    if (!s) return "—";
-    return String(s).replace("-", "弱").replace("+", "強");
+    const norm = normalizeShindoRaw(s);
+    if (!norm) return "未知";
+    return norm.replace("-", "弱").replace("+", "強");
   }
 
   function shindoClass(s) {
-    const r = SHINDO_RANK[String(s)] || 0;
+    const r = SHINDO_RANK[normalizeShindoRaw(s)] || 0;
     if (r >= 9) return "s-7";
     if (r >= 7) return "s-6";
     if (r >= 5) return "s-5";
@@ -139,11 +151,14 @@
       if (!item || !item.eid) continue;
       const prev = map.get(item.eid);
       if (!prev) {
-        map.set(item.eid, item);
+        map.set(item.eid, Object.assign({}, item));
       } else {
-        // Prefer entry with epicenter name and magnitude
-        if ((!prev.anm && item.anm) || (!prev.mag && item.mag)) {
-          map.set(item.eid, Object.assign({}, prev, item));
+        if (!prev.anm && item.anm) prev.anm = item.anm;
+        if (!prev.mag && item.mag) prev.mag = item.mag;
+        if (!prev.maxi && item.maxi) prev.maxi = item.maxi;
+        if (!prev.cod && item.cod) prev.cod = item.cod;
+        if ((!Array.isArray(prev.int) || prev.int.length === 0) && Array.isArray(item.int) && item.int.length > 0) {
+          prev.int = item.int;
         }
       }
     }
@@ -166,6 +181,7 @@
   function renderChip(q, isHkBadge) {
     const hk = getHokkaidoInfo(q);
     const displayMaxi = (isHkBadge && hk.hkMaxi) ? hk.hkMaxi : q.maxi;
+    const shindoText = formatShindo(displayMaxi);
     const depth = parseDepth(q.cod);
     const magText = q.mag ? `M${q.mag}` : "";
     const timeText = formatJstTime(q.at || q.rdt);
@@ -173,11 +189,11 @@
     const detail = [magText, depth].filter(Boolean).join(" · ");
     return `
       <span class="quake-chip${hk.affectsHk ? " is-hk" : ""}" title="${escHtml(q.ttl || "地震情报")} · ${escHtml(timeText)} JST">
-        <span class="quake-shindo ${shindoClass(displayMaxi)}">震度${escHtml(formatShindo(displayMaxi))}</span>
-        ${hk.affectsHk ? `<span class="quake-hk-tag">北海道${hk.hkMaxi ? ` ${escHtml(formatShindo(hk.hkMaxi))}` : ""}</span>` : ""}
+        <span class="quake-shindo ${shindoClass(displayMaxi)}" translate="no">震度 ${escHtml(shindoText)}</span>
+        ${hk.affectsHk ? `<span class="quake-hk-tag" translate="no">北海道${hk.hkMaxi ? ` ${escHtml(formatShindo(hk.hkMaxi))}` : ""}</span>` : ""}
         <strong>${escHtml(q.anm || "震源调查中")}</strong>
-        ${detail ? `<span class="quake-meta">${escHtml(detail)}</span>` : ""}
-        <span class="quake-meta">${escHtml(timeText)} (${escHtml(ago)})</span>
+        ${detail ? `<span class="quake-meta" translate="no">${escHtml(detail)}</span>` : ""}
+        <span class="quake-meta" translate="no">${escHtml(timeText)} (${escHtml(ago)})</span>
       </span>
     `;
   }
@@ -190,15 +206,14 @@
     const DAY_MS = 24 * 3600 * 1000;
     const hkQuakes = quakes.filter((q) => getHokkaidoInfo(q).affectsHk);
     const latestHk = hkQuakes[0] || null;
-    const latestJp = quakes[0] || null;
 
-    // Determine bar alert level based on Hokkaido felt quakes in last 24h
     let lvlClass = "";
     let statusText = "北海道近 24 小时无有感地震";
     if (latestHk) {
       const hkTime = new Date(latestHk.at || latestHk.rdt || 0).getTime();
       const hkInfo = getHokkaidoInfo(latestHk);
-      const rank = SHINDO_RANK[String(hkInfo.hkMaxi || latestHk.maxi)] || 0;
+      const rawMaxi = hkInfo.hkMaxi || latestHk.maxi;
+      const rank = SHINDO_RANK[normalizeShindoRaw(rawMaxi)] || 0;
       const in24h = (now - hkTime) <= DAY_MS;
 
       if (in24h) {
@@ -206,15 +221,14 @@
         else if (rank >= 5) lvlClass = "lvl-warning";
         else if (rank >= 3) lvlClass = "lvl-advisory";
         else lvlClass = "lvl-forecast";
-        statusText = `北海道近 24h 有感地震（最大震度 ${formatShindo(hkInfo.hkMaxi || latestHk.maxi)} · ${latestHk.anm || "震源调查中"}）`;
+        statusText = `北海道近 24h 有感地震（最大震度 ${formatShindo(rawMaxi)} · ${latestHk.anm || "震源调查中"}）`;
       } else {
-        statusText = `北海道近 24h 无有感地震 · 最近一次 ${formatAgo(latestHk.at || latestHk.rdt)}（${latestHk.anm || ""} 震度${formatShindo(hkInfo.hkMaxi || latestHk.maxi)}）`;
+        statusText = `北海道近 24h 无有感地震 · 最近一次 ${formatAgo(latestHk.at || latestHk.rdt)}（${latestHk.anm || ""} 震度 ${formatShindo(rawMaxi)}）`;
       }
     }
 
     bar.className = `tsunami-bar${lvlClass ? " " + lvlClass : ""}`;
 
-    // Build up to 3 concise chips: latest Hokkaido quake + latest 2 Japan quakes (deduped)
     const shown = [];
     const seen = new Set();
     if (latestHk) {
@@ -224,6 +238,7 @@
     for (const q of quakes) {
       if (shown.length >= 3) break;
       if (seen.has(q.eid)) continue;
+      if (!q.maxi && !q.anm) continue;
       shown.push(q);
       seen.add(q.eid);
     }
@@ -236,7 +251,7 @@
       <div class="tsunami-top">
         <div class="tsunami-left">
           <span class="tsunami-label">🌋 北海道 / 日本地震速报</span>
-          <span class="tsunami-sub">${escHtml(statusText)}</span>
+          <span class="tsunami-sub" translate="no">${escHtml(statusText)}</span>
         </div>
         <a class="warn-link" href="${JMA_QUAKE_PAGE}" target="_blank" rel="noopener noreferrer">JMA 地震官网 ↗</a>
       </div>
