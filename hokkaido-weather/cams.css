@@ -1,4 +1,4 @@
-/* Hokkaido Live Public Webcams (HBC 720p) */
+/* Hokkaido Live Public Webcams (HBC 1080p + YouTube Live) */
 .cam-head-right {
   display: flex;
   align-items: center;
@@ -113,6 +113,12 @@
   min-width: 0;
   flex-wrap: wrap;
 }
+.cam-foot-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 .cam-city {
   font-weight: 700;
   font-size: 0.86rem;
@@ -136,6 +142,9 @@
 .cam-ext:hover {
   text-decoration: underline;
 }
+.cam-yt {
+  color: #ef4444;
+}
 
 /* Lightbox Modal */
 .cam-modal {
@@ -155,7 +164,7 @@
 }
 .cam-modal-box {
   width: 100%;
-  max-width: 960px;
+  max-width: 1280px;
   background: var(--card);
   border: 1px solid var(--border-strong);
   border-radius: 14px;
@@ -186,6 +195,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .cam-modal-btn {
   border: 1px solid var(--border-strong);
