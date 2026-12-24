@@ -11,6 +11,7 @@
   ];
 
   const AIRPORT_META = {
+    ZGSZ: { label: "深圳宝安机场", url: "https://www.szairport.com/", order: 0 },
     RJTT: { label: "羽田机场", url: "https://tokyo-haneda.com/en/flight/dms_search.html", order: 1 },
     RJCH: { label: "函馆机场", url: "https://www.airport.ne.jp/", order: 2 },
     RJEC: { label: "旭川机场", url: "https://www.aapb.co.jp/en/", order: 3 }
@@ -49,7 +50,7 @@
       }
       .ops-live-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 8px;
         margin-bottom: 10px;
       }
@@ -193,8 +194,10 @@
         :root:not([data-theme="light"]) .ops-chill-pill.c-cold { color: #fbbf24; }
         :root:not([data-theme="light"]) .ops-chill-pill.c-severe { color: #f87171; }
       }
-      @media (max-width: 860px) {
+      @media (max-width: 1024px) {
         .ops-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 860px) {
         .ops-sun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 520px) {
@@ -260,11 +263,61 @@
     return { cls: "s-idle", text: "实况待定" };
   }
 
+  function decodeWmoZhSimple(code) {
+    const c = Number(code);
+    if (c === 0) return "晴朗";
+    if (c === 1) return "大部晴朗";
+    if (c === 2) return "多云";
+    if (c === 3) return "阴天";
+    if (c === 45 || c === 48) return "有雾";
+    if (c >= 51 && c <= 57) return "毛毛雨";
+    if (c === 61 || c === 80) return "小雨";
+    if (c === 63 || c === 81) return "中雨";
+    if (c === 65 || c === 82) return "大雨";
+    if (c >= 71 && c <= 77) return "降雪";
+    if (c >= 95) return "雷阵雨";
+    return "多云";
+  }
+
+  async function fetchZgszFallback() {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=22.6394&longitude=113.8108&current=temperature_2m,wind_speed_10m,wind_gusts_10m,visibility,weather_code&wind_speed_unit=ms&timezone=Asia%2FShanghai";
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const d = await res.json();
+      const cur = d && d.current;
+      if (!cur) return null;
+      const visM = typeof cur.visibility === "number" ? cur.visibility : null;
+      const wCode = typeof cur.weather_code === "number" ? cur.weather_code : null;
+      let fltCat = "VFR";
+      if ((visM != null && visM < 4800) || (wCode != null && wCode >= 95)) fltCat = "IFR";
+      else if (visM != null && visM < 8000) fltCat = "MVFR";
+      const timeStr = typeof cur.time === "string" && cur.time.length >= 16 ? `${cur.time.slice(11, 16)} CST` : "";
+      return {
+        icao: "ZGSZ",
+        name: "深圳宝安机场",
+        reportTime: typeof cur.time === "string" ? `${cur.time}+08:00` : "",
+        localTimeStr: timeStr,
+        fltCat,
+        tempC: typeof cur.temperature_2m === "number" ? Number(cur.temperature_2m.toFixed(1)) : null,
+        windKt: typeof cur.wind_speed_10m === "number" ? cur.wind_speed_10m / 0.514444 : null,
+        gustKt: typeof cur.wind_gusts_10m === "number" ? cur.wind_gusts_10m / 0.514444 : null,
+        visibMi: visM == null ? null : (visM >= 10000 ? "6+" : (visM / 1609.34).toFixed(1)),
+        wxText: decodeWmoZhSimple(wCode),
+        isOpenMeteo: true,
+        raw: "Open-Meteo 宝安机场实时气象（Worker 接入 ZGSZ 后自动切换 METAR）"
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   function renderLivePlaceholder(msg) {
     const grid = document.getElementById("ops-live-grid");
     if (!grid) return;
     const items = [
       { title: "🚡 函馆山缆车", url: "https://334.co.jp/ropeway/" },
+      { title: "🛫 深圳宝安机场 (ZGSZ)", url: AIRPORT_META.ZGSZ.url },
       { title: "🛫 羽田机场 (RJTT)", url: AIRPORT_META.RJTT.url },
       { title: "❄️ 函馆机场 (RJCH)", url: AIRPORT_META.RJCH.url },
       { title: "❄️ 旭川机场 (RJEC)", url: AIRPORT_META.RJEC.url }
@@ -314,16 +367,20 @@
     const airportCards = airports.map((ap) => {
       const meta = AIRPORT_META[ap.icao] || { label: ap.name || ap.icao, url: "#" };
       const badge = fltBadge(ap.fltCat);
+      const badgeText = ap.isOpenMeteo
+        ? (ap.fltCat === "VFR" ? "良好" : ap.fltCat === "MVFR" ? "边缘" : ap.fltCat === "IFR" ? "受限" : "实况")
+        : badge.text;
       const temp = ap.tempC != null ? `${ap.tempC}°C` : "—";
-      const wx = decodeWx(ap.wx);
+      const wx = ap.isOpenMeteo ? (ap.wxText || "—") : decodeWx(ap.wx);
       const vis = fmtVisib(ap.visibMi);
       const wind = fmtWindMs(ap.windKt, ap.gustKt);
-      const tStr = fmtJstTime(ap.reportTime);
+      const tStr = ap.isOpenMeteo ? (ap.localTimeStr || "") : fmtJstTime(ap.reportTime);
+      const icon = (ap.icao === "RJTT" || ap.icao === "ZGSZ") ? "🛫" : "❄️";
       return `
         <a class="ops-live-item" href="${meta.url}" target="_blank" rel="noopener noreferrer" title="${ap.raw || ""}">
           <div class="ops-live-top">
-            <span>${ap.icao === "RJTT" ? "🛫" : "❄️"} ${meta.label}</span>
-            <span class="ops-status-pill ${badge.cls}">${badge.text}</span>
+            <span>${icon} ${meta.label}</span>
+            <span class="ops-status-pill ${badge.cls}">${badgeText}</span>
           </div>
           <div class="ops-live-main">${temp} · ${wx}</div>
           <div class="ops-live-sub">能见度 ${vis} · 风 ${wind}${tStr ? ` · ${tStr}` : ""}</div>
@@ -347,10 +404,21 @@
       const res = await fetch(WORKER_URL, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      renderLiveOps(data);
+      const airports = Array.isArray(data && data.airports) ? data.airports.slice() : [];
+      if (!airports.some((ap) => ap && ap.icao === "ZGSZ")) {
+        const zgsz = await fetchZgszFallback();
+        if (zgsz) airports.push(zgsz);
+      }
+      renderLiveOps({ ...data, airports });
     } catch (_) {
-      renderLivePlaceholder("直连受限");
-      if (syncEl) syncEl.textContent = "实时接口暂不可达，可直接点击下方官网按钮查看";
+      const zgsz = await fetchZgszFallback();
+      if (zgsz) {
+        renderLiveOps({ ropeway: null, airports: [zgsz], updatedAt: new Date().toISOString() });
+        if (syncEl) syncEl.textContent = "日本实况接口暂不可达，已显示深圳宝安实时气象";
+      } else {
+        renderLivePlaceholder("直连受限");
+        if (syncEl) syncEl.textContent = "实时接口暂不可达，可直接点击下方官网按钮查看";
+      }
     }
   }
 
@@ -404,8 +472,8 @@
     host.innerHTML = `
       <div class="card-head">
         <div class="card-head-left">
-          <h2 class="card-title">🚡 函馆山缆车 & 三机场实时状态</h2>
-          <span class="card-sub">实时接入函馆山缆车运行公告 + 羽田/函馆/旭川机场 METAR 航空实况（鼠标悬停看原始报文）</span>
+          <h2 class="card-title">🚡 函馆山缆车 & 四机场实时状态</h2>
+          <span class="card-sub">实时接入函馆山缆车运行公告 + 深圳宝安/羽田/函馆/旭川机场实况（鼠标悬停看原始报文）</span>
         </div>
         <div class="ops-head-tools">
           <span class="ops-sync-meta" id="ops-sync-meta">读取中…</span>
@@ -416,6 +484,7 @@
       <div class="ops-link-row">
         <a class="ops-chip-link" href="https://www.ana.co.jp/fs/dom/jp/" target="_blank" rel="noopener noreferrer">✈️ ANA 国内线动态 ↗</a>
         <a class="ops-chip-link" href="https://www.ana.co.jp/fs/int/jp/" target="_blank" rel="noopener noreferrer">🌏 ANA 国际线动态 ↗</a>
+        <a class="ops-chip-link" href="https://www.szairport.com/" target="_blank" rel="noopener noreferrer">🛫 深圳宝安机场 ↗</a>
         <a class="ops-chip-link" href="https://tokyo-haneda.com/en/flight/dms_search.html" target="_blank" rel="noopener noreferrer">🛫 羽田机场 ↗</a>
         <a class="ops-chip-link" href="https://www.airport.ne.jp/" target="_blank" rel="noopener noreferrer">❄️ 函馆机场 ↗</a>
         <a class="ops-chip-link" href="https://www.aapb.co.jp/en/" target="_blank" rel="noopener noreferrer">❄️ 旭川机场 ↗</a>
