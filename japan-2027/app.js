@@ -168,27 +168,66 @@
     });
   });
 
-  // 6) Live CNY -> JPY exchange rate (with 6h localStorage cache & fallback to 24.11)
+  // 6) Live CNY -> JPY exchange rate (Coinbase primary + dual fallback, 30m cache & foreground refresh)
   (function initLiveFx() {
-    const FX_CACHE_KEY = 'jp_2027_fx_cny_jpy_v1';
-    const FX_TTL_MS = 6 * 60 * 60 * 1000;
+    const FX_CACHE_KEY = 'jp_2027_fx_cny_jpy_v2';
+    const FX_TTL_MS = 30 * 60 * 1000;
     const FALLBACK_RATE = 24.11;
+    let lastSuccessTs = 0;
 
     function fmtNum(n) {
       return Math.round(n).toLocaleString('en-US');
     }
 
-    function applyFxRate(rate, isLive) {
+    function fmtTimeHm(ts) {
+      if (!ts) return '';
+      try {
+        const d = new Date(ts);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs) {
+      const hasAbort = typeof AbortController !== 'undefined';
+      const controller = hasAbort ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const opts = controller ? { cache: 'no-store', signal: controller.signal } : { cache: 'no-store' };
+        const r = await fetch(url, opts);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return await r.json();
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function applyFxRate(rate, isLive, ts, source) {
       if (!rate || !isFinite(rate) || rate <= 0) return;
       const rateStr = rate.toFixed(2);
       const label = isLive ? '实时汇率' : '参考汇率';
+      const timeStr = isLive ? fmtTimeHm(ts) : '';
+      const srcLabel = source || '';
+
+      window.__JP2027_FX__ = { rate, ts: ts || 0, isLive: Boolean(isLive), source: srcLabel };
+      try {
+        window.dispatchEvent(new CustomEvent('jp2027:fx-updated', { detail: window.__JP2027_FX__ }));
+      } catch (e) {}
 
       const heroEl = document.getElementById('fx-hero');
-      if (heroEl) heroEl.textContent = `💱 ${label}：1 CNY ≈ ${rateStr} JPY`;
+      if (heroEl) {
+        heroEl.textContent = `💱 ${label}：1 CNY ≈ ${rateStr} JPY`;
+        if (isLive) {
+          heroEl.title = `数据源：${srcLabel || '在线汇率'} · 更新于 ${timeStr || '刚刚'} · 每 30 分钟自动刷新`;
+        } else {
+          heroEl.title = '当前离线，显示预设参考汇率';
+        }
+      }
 
       const subEl = document.getElementById('fx-budget-sub');
       if (subEl) {
-        subEl.textContent = `不含已付机票 / 住宿 / JR 7 日券 · 1 CNY ≈ ${rateStr} JPY${isLive ? '（实时）' : ''}`;
+        subEl.textContent = `不含已付机票 / 住宿 / JR 7 日券 · 1 CNY ≈ ${rateStr} JPY${isLive ? `（实时${timeStr ? ` ${timeStr}` : ''}）` : ''}`;
       }
 
       const totalEl = document.getElementById('fx-budget-total-cny');
@@ -206,47 +245,74 @@
       }
     }
 
-    // Read valid cache first for instant paint
-    try {
-      const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
-      if (cached && cached.rate && (Date.now() - cached.ts) < FX_TTL_MS) {
-        applyFxRate(cached.rate, true);
-        return;
-      }
-    } catch (e) {}
-
     async function fetchRate() {
       const sources = [
-        async () => {
-          const r = await fetch('https://open.er-api.com/v6/latest/CNY', { cache: 'no-store' });
-          if (!r.ok) throw new Error('er-api failed');
-          const d = await r.json();
-          return d && d.rates && Number(d.rates.JPY);
+        {
+          name: 'Coinbase',
+          get: async () => {
+            const d = await fetchJsonWithTimeout('https://api.coinbase.com/v2/exchange-rates?currency=CNY', 4000);
+            return d && d.data && d.data.rates && Number(d.data.rates.JPY);
+          }
         },
-        async () => {
-          const r = await fetch('https://api.frankfurter.dev/v1/latest?base=CNY&symbols=JPY', { cache: 'no-store' });
-          if (!r.ok) throw new Error('frankfurter failed');
-          const d = await r.json();
-          return d && d.rates && Number(d.rates.JPY);
+        {
+          name: 'ExchangeRate-API',
+          get: async () => {
+            const d = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/CNY', 6000);
+            return d && d.rates && Number(d.rates.JPY);
+          }
+        },
+        {
+          name: 'ECB',
+          get: async () => {
+            const d = await fetchJsonWithTimeout('https://api.frankfurter.dev/v1/latest?base=CNY&symbols=JPY', 6000);
+            return d && d.rates && Number(d.rates.JPY);
+          }
         }
       ];
 
-      for (const get of sources) {
+      for (const src of sources) {
         try {
-          const rate = await get();
+          const rate = await src.get();
           if (rate && isFinite(rate) && rate > 5 && rate < 100) {
-            applyFxRate(rate, true);
+            const ts = Date.now();
+            lastSuccessTs = ts;
+            applyFxRate(rate, true, ts, src.name);
             try {
-              localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate, ts: Date.now() }));
+              localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate, ts, source: src.name }));
             } catch (e) {}
             return;
           }
         } catch (e) {}
       }
-      applyFxRate(FALLBACK_RATE, false);
+      if (!lastSuccessTs) {
+        applyFxRate(FALLBACK_RATE, false, 0, '');
+      }
     }
 
-    fetchRate();
+    // Read valid 30m cache first for instant paint
+    let hasFreshCache = false;
+    try {
+      const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+      if (cached && cached.rate && cached.rate > 5 && cached.rate < 100 && (Date.now() - cached.ts) < FX_TTL_MS) {
+        lastSuccessTs = cached.ts;
+        applyFxRate(Number(cached.rate), true, cached.ts, cached.source || '');
+        hasFreshCache = true;
+      }
+    } catch (e) {}
+
+    if (!hasFreshCache) {
+      fetchRate();
+    }
+
+    setInterval(() => {
+      if (!document.hidden) fetchRate();
+    }, FX_TTL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (Date.now() - lastSuccessTs) >= FX_TTL_MS) {
+        fetchRate();
+      }
+    });
   })();
 
   // 7) Collapsible cards with JST date auto-collapse for past days + localStorage persistence + nav-pill auto-expand

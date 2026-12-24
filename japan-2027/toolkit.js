@@ -73,10 +73,13 @@
     { day: "D9 · 1/18 (一)", train: "特急 Sarobetsu 4（佐吕别 4 号）", route: "稚内 → 旭川", time: "13:01 → 16:45", seats: "2号车 7D / 8C / 8D" }
   ];
 
-  const FX_CACHE_KEY = "jp_2027_fx_cny_jpy_v1";
-  const FX_TTL_MS = 6 * 60 * 60 * 1000;
+  const FX_CACHE_KEY = "jp_2027_fx_cny_jpy_v2";
+  const FX_TTL_MS = 30 * 60 * 1000;
   const FALLBACK_CNY_JPY = 24.11;
   let fxRate = 1 / FALLBACK_CNY_JPY; // fallback JPY -> CNY (aligned with app.js)
+  let fxIsLive = false;
+  let fxUpdatedTs = 0;
+  let fxSource = "";
   let hotelIdx = 0;
 
   function injectStyles() {
@@ -406,54 +409,103 @@
     modal.classList.add("open");
   }
 
-  function applyCnyJpyRate(cnyToJpy, isLive) {
+  function fmtTimeHm(ts) {
+    if (!ts) return "";
+    try {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function formatRateText() {
+    const val = (fxRate * 100).toFixed(2);
+    if (fxIsLive) {
+      const hhmm = fmtTimeHm(fxUpdatedTs);
+      return `实时汇率：100 JPY ≈ ${val} CNY${hhmm ? `（${hhmm}）` : ""}`;
+    }
+    return `参考汇率：100 JPY ≈ ${val} CNY`;
+  }
+
+  function applyCnyJpyRate(cnyToJpy, isLive, ts, source) {
     if (!cnyToJpy || !Number.isFinite(cnyToJpy) || cnyToJpy <= 0) return;
     fxRate = 1 / cnyToJpy;
+    fxIsLive = Boolean(isLive);
+    fxUpdatedTs = ts || 0;
+    fxSource = source || "";
     const rateEl = document.getElementById("tk-fx-rate-text");
     if (rateEl) {
-      rateEl.textContent = `${isLive ? "实时汇率" : "参考汇率"}：100 JPY ≈ ${(fxRate * 100).toFixed(2)} CNY`;
+      rateEl.textContent = formatRateText();
+      rateEl.title = fxIsLive
+        ? `数据源：${fxSource || "在线汇率"} · 每 30 分钟自动刷新`
+        : "当前离线，显示预设参考汇率";
     }
     const jpyIn = document.getElementById("tk-jpy-in");
     if (jpyIn && jpyIn.value) updateFromJpy();
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs) {
+    const hasAbort = typeof AbortController !== "undefined";
+    const controller = hasAbort ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const opts = controller ? { cache: "no-store", signal: controller.signal } : { cache: "no-store" };
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   async function syncRate() {
     try {
       const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || "null");
       if (cached && cached.rate && cached.rate > 5 && cached.rate < 100 && (Date.now() - cached.ts) < FX_TTL_MS) {
-        applyCnyJpyRate(Number(cached.rate), true);
+        applyCnyJpyRate(Number(cached.rate), true, cached.ts, cached.source || "");
         return;
       }
     } catch (_) {}
 
     const sources = [
-      async () => {
-        const res = await fetch("https://open.er-api.com/v6/latest/CNY", { cache: "no-store" });
-        if (!res.ok) throw new Error("er-api failed");
-        const data = await res.json();
-        return data && data.rates && Number(data.rates.JPY);
+      {
+        name: "Coinbase",
+        get: async () => {
+          const data = await fetchJsonWithTimeout("https://api.coinbase.com/v2/exchange-rates?currency=CNY", 4000);
+          return data && data.data && data.data.rates && Number(data.data.rates.JPY);
+        }
       },
-      async () => {
-        const res = await fetch("https://api.frankfurter.dev/v1/latest?base=CNY&symbols=JPY", { cache: "no-store" });
-        if (!res.ok) throw new Error("frankfurter failed");
-        const data = await res.json();
-        return data && data.rates && Number(data.rates.JPY);
+      {
+        name: "ExchangeRate-API",
+        get: async () => {
+          const data = await fetchJsonWithTimeout("https://open.er-api.com/v6/latest/CNY", 6000);
+          return data && data.rates && Number(data.rates.JPY);
+        }
+      },
+      {
+        name: "ECB",
+        get: async () => {
+          const data = await fetchJsonWithTimeout("https://api.frankfurter.dev/v1/latest?base=CNY&symbols=JPY", 6000);
+          return data && data.rates && Number(data.rates.JPY);
+        }
       }
     ];
 
-    for (const get of sources) {
+    for (const src of sources) {
       try {
-        const rate = await get();
+        const rate = await src.get();
         if (rate && Number.isFinite(rate) && rate > 5 && rate < 100) {
-          applyCnyJpyRate(rate, true);
+          const ts = Date.now();
+          applyCnyJpyRate(rate, true, ts, src.name);
           try {
-            localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate, ts: Date.now() }));
+            localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate, ts, source: src.name }));
           } catch (_) {}
           return;
         }
       } catch (_) {}
     }
-    applyCnyJpyRate(FALLBACK_CNY_JPY, false);
+    applyCnyJpyRate(FALLBACK_CNY_JPY, false, 0, "");
   }
 
   function updateFromJpy() {
@@ -564,7 +616,7 @@
               <span style="font-weight:700;font-size:0.85rem;">CNY ¥</span>
               <input id="tk-cny-in" type="number" inputmode="decimal" placeholder="0" />
             </div>
-            <span id="tk-fx-rate-text" style="font-size:0.78rem;color:var(--muted,#64748b);">参考汇率：100 JPY ≈ ${(fxRate * 100).toFixed(2)} CNY</span>
+            <span id="tk-fx-rate-text" style="font-size:0.78rem;color:var(--muted,#64748b);"${fxSource ? ` title="数据源：${fxSource} · 每 30 分钟自动刷新"` : ""}>${formatRateText()}</span>
           </div>
           <div class="tk-quick-pills">
             ${[1000, 3000, 5500, 10000, 20000, 50000].map((v) => `<button class="tk-pill" type="button" data-jpy="${v}">¥${v.toLocaleString()}</button>`).join("")}
@@ -609,7 +661,17 @@
     bar.querySelectorAll("[data-tk]").forEach((btn) => {
       btn.addEventListener("click", () => renderPanel(btn.dataset.tk));
     });
-    syncRate();
+    window.addEventListener("jp2027:fx-updated", (e) => {
+      if (e && e.detail && e.detail.rate) {
+        applyCnyJpyRate(e.detail.rate, e.detail.isLive, e.detail.ts, e.detail.source);
+      }
+    });
+    if (window.__JP2027_FX__ && window.__JP2027_FX__.rate) {
+      const fx = window.__JP2027_FX__;
+      applyCnyJpyRate(fx.rate, fx.isLive, fx.ts, fx.source);
+    } else {
+      syncRate();
+    }
   }
 
   if (document.readyState === "loading") {
