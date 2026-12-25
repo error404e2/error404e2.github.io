@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-26 01:38 JST",
-  "fetched_at_utc": "2026-12-25T16:38:50Z",
+  "fetched_at": "2026-12-26 06:35 JST",
+  "fetched_at_utc": "2026-12-25T21:35:45Z",
   "airports": {
     "ZGSZ": {
       "ok": true,
@@ -10,23 +10,23 @@
       "name": "深圳宝安机场",
       "source": "深圳机场官网实时航班动态",
       "source_url": "https://www.szairport.com/szairport/cfhb/Departure_Arrival.shtml",
-      "source_updated": "2026-12-26 00:38 CST",
-      "fetched_at_utc": "2026-12-25T16:38:50Z",
+      "source_updated": "2026-12-26 05:35 CST",
+      "fetched_at_utc": "2026-12-25T21:35:45Z",
       "total": 1183,
-      "delayed": 16,
-      "delayed_today": 19,
+      "delayed": 5,
+      "delayed_today": 20,
       "cancelled": 0,
       "diverted": 0,
       "diverted_supported": true,
       "dep": {
         "total": 590,
-        "delayed": 4,
+        "delayed": 3,
         "cancelled": 0,
         "diverted": 0
       },
       "arr": {
         "total": 593,
-        "delayed": 12,
+        "delayed": 2,
         "cancelled": 0,
         "diverted": 0
       },
@@ -40,26 +40,41 @@
       "name": "羽田机场",
       "source": "羽田机场官网实时汇总",
       "source_url": "https://tokyo-haneda.com/en/flight/dms_search.html",
-      "source_updated": "2026/12/26 01:34:10",
-      "fetched_at_utc": "2026-12-25T16:38:50Z",
+      "source_updated": "2026/12/26 06:34:10",
+      "fetched_at_utc": "2026-12-25T21:35:45Z",
       "total": null,
-      "delayed": 7,
-      "cancelled": 15,
+      "delayed": 27,
+      "cancelled": 10,
       "diverted": null,
       "diverted_supported": false,
       "dep": {
         "total": null,
-        "delayed": 2,
-        "cancelled": 8,
+        "delayed": 21,
+        "cancelled": 4,
         "diverted": null
       },
       "arr": {
         "total": null,
-        "delayed": 5,
-        "cancelled": 7,
+        "delayed": 6,
+        "cancelled": 6,
         "diverted": null
       },
-      "route_alerts": [],
+      "route_alerts": [
+        {
+          "code": "HKD",
+          "label": "函馆",
+          "delayed": 3,
+          "cancelled": 0,
+          "diverted": null
+        },
+        {
+          "code": "AKJ",
+          "label": "旭川",
+          "delayed": 2,
+          "cancelled": 0,
+          "diverted": null
+        }
+      ],
       "note": "羽田官网公开汇总未单列返航/备降"
     },
     "RJCH": {
@@ -69,31 +84,31 @@
       "name": "函馆机场",
       "source": "北海道エアポート公式 (v1)",
       "source_url": "https://www.airport.ne.jp/",
-      "source_updated": "2026-12-26T00:00:04",
-      "fetched_at_utc": "2026-12-25T16:38:50Z",
+      "source_updated": "2026-12-26T06:35:07+0900",
+      "fetched_at_utc": "2026-12-25T21:35:45Z",
       "total": 50,
-      "delayed": 0,
-      "cancelled": 6,
+      "delayed": 9,
+      "cancelled": 0,
       "diverted": 1,
       "diverted_supported": true,
       "dep": {
         "total": 25,
         "delayed": 0,
-        "cancelled": 4,
+        "cancelled": 0,
         "diverted": 0
       },
       "arr": {
         "total": 25,
-        "delayed": 0,
-        "cancelled": 2,
+        "delayed": 9,
+        "cancelled": 0,
         "diverted": 1
       },
       "route_alerts": [
         {
           "code": "HND",
           "label": "羽田",
-          "delayed": 0,
-          "cancelled": 2,
+          "delayed": 3,
+          "cancelled": 0,
           "diverted": 1
         }
       ],
@@ -106,21 +121,21 @@
       "name": "旭川机场",
       "source": "北海道エアポート公式 (v2)",
       "source_url": "https://www.aapb.co.jp/en/",
-      "source_updated": "2026-12-26T01:38:03",
-      "fetched_at_utc": "2026-12-25T16:38:50Z",
-      "total": 20,
+      "source_updated": "2026-12-26T06:35:03",
+      "fetched_at_utc": "2026-12-25T21:35:45Z",
+      "total": 18,
       "delayed": 0,
       "cancelled": 0,
       "diverted": 0,
       "diverted_supported": true,
       "dep": {
-        "total": 10,
+        "total": 9,
         "delayed": 0,
         "cancelled": 0,
         "diverted": 0
       },
       "arr": {
-        "total": 10,
+        "total": 9,
         "delayed": 0,
         "cancelled": 0,
         "diverted": 0

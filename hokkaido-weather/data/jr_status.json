@@ -1,102 +1,15 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-26 01:38 JST",
-  "jrh_time": "2026年12月26日01点38分现在",
+  "fetched_at": "2026-12-26 06:35 JST",
+  "jrh_time": "2026年12月26日06点35分现在",
   "today": {
-    "date_text": "12/25",
-    "area_status": {
-      "spo": 2,
-      "doo": 2,
-      "donan": 1,
-      "dohoku": 2
-    },
-    "lines": [
-      {
-        "key": "express",
-        "name": "特急列车（北斗·宗谷·佐吕别）",
-        "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
-        "area_key": "doo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "soya",
-        "name": "宗谷线（旭川 ↔ 稚内）",
-        "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
-        "area_key": "dohoku",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "hakodate",
-        "name": "函馆线（函馆 ↔ 札幌 ↔ 旭川）",
-        "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
-        "area_key": "donan",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "muroran",
-        "name": "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）",
-        "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
-        "area_key": "doo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "hakochise",
-        "name": "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）",
-        "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
-        "area_key": "spo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "airport",
-        "name": "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）",
-        "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
-        "area_key": "spo",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
-        "is_weather": false
-      },
-      {
-        "key": "furano",
-        "name": "富良野线（旭川 ↔ 美瑛）",
-        "trip": "1/19 旭川↔美瑛青池往返",
-        "area_key": "dohoku",
-        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
-        "is_weather": false
-      }
-    ],
-    "notices": [
-      {
-        "time": "2026年12月25日23点57分现在",
-        "title_sc": "列车行驶状况",
-        "title_ja": "【雪による列車への影響について】",
-        "body_zh": "由于大雪，一些火车被取消或延误。",
-        "body_ja": "雪の影響により、一部列車に運休または遅れが発生しています。",
-        "affected_areas": [
-          "donan"
-        ],
-        "is_weather": true
-      }
-    ]
-  },
-  "tomorrow": {
     "date_text": "12/26",
     "area_status": {
       "spo": 1,
       "doo": 1,
       "donan": 1,
-      "dohoku": 2
+      "dohoku": 1
     },
     "lines": [
       {
@@ -105,7 +18,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -114,7 +27,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -132,8 +45,8 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 2,
-        "is_weather": false
+        "status": 1,
+        "is_weather": true
       },
       {
         "key": "hakochise",
@@ -150,7 +63,7 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       },
       {
@@ -159,17 +72,17 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 2,
+        "status": 0,
         "is_weather": false
       }
     ],
     "notices": [
       {
-        "time": "2026年12月25日23点05分现在",
-        "title_sc": "原因：车辆故障",
-        "title_ja": "【車両不具合による列車への影響について】",
-        "body_zh": "由于机车车辆故障，一些列车被取消或延误。",
-        "body_ja": "車両不具合が発生した影響により、一部列車に運休または遅れが発生しています。",
+        "time": "2026年12月26日04点58分现在",
+        "title_sc": "原因：运营调度",
+        "title_ja": "【運用上の都合による列車への影響について】",
+        "body_zh": "由于昨天发生的车辆检查导致运行问题，部分列车已暂停运行。",
+        "body_ja": "昨日発生した車両点検による運用上の都合により、一部の列車に運休が出ています。",
         "affected_areas": [
           "spo",
           "doo"
@@ -177,16 +90,104 @@
         "is_weather": false
       },
       {
-        "time": "2026年12月25日16点59分现在",
+        "time": "2026年12月26日06点28分现在",
         "title_sc": "原因：大雪",
         "title_ja": "【雪による列車への影響について】",
-        "body_zh": "由于 12 月 25 日夜间开始的大雪预计将导致交通中断，部分列车将于 12 月 26 日停运。 <BR><BR>[12/26 运行暂停]<BR> - 钏毛线全线（钏路～网走间）：从首趟列车至 14:00 左右<BR> - 花崎线全线（钏路～根室间）：从首趟列车至 13:30 左右",
-        "body_ja": "12月25日夜間からの大雪により輸送障害が見込まれることから、12月26日の一部の列車に運休が出ています。<BR><BR>【12/26 運転見合わせ】<BR>・釧網線　全線（釧路～網走間）：始発から１４時００分頃まで<BR>・花咲線　全線（釧路～根室間）：始発から１３時３０分頃まで",
+        "body_zh": "部分列车因降雪而停运。 <BR>请注意，快速机场照常运营。 <BR>此外，函馆线（经大岛砂原）的列车正在实行绕行运行。<BR><BR>[12/26运行停止]<BR> ・Sensmo线全线（钏路〜网走之间）：从首班列车到14:00左右<BR> ・花崎线全线（钏路〜根室之间）：从首班列车到13:30左右<BR>・根室线（新德～钏路之间）普通列车：从首趟列车到10:30左右<BR> *从札幌到带广、钏路的特急大空、十胜正在运行。",
+        "body_ja": "降雪の影響により、一部の列車に運休が出ています。<BR>なお、快速エアポートは通常通り運転しています。<BR>また、函館線（渡島砂原経由）の列車で迂回運転を実施しています、<BR><BR>【12/26 運転見合わせ】<BR>・釧網線　全線（釧路～網走間）：始発から１４時００分頃まで<BR>・花咲線　全線（釧路～根室間）：始発から１３時３０分頃まで<BR>・根室線　（新得～釧路間）普通列車：始発から１０時３０分頃まで<BR>　※札幌～帯広・釧路の特急おおぞら・とかちは運転しています。",
         "affected_areas": [
-          "donan"
+          "doo",
+          "donan",
+          "dohoku"
         ],
         "is_weather": true
+      },
+      {
+        "time": "2026年12月26日06点19分现在",
+        "title_sc": "原因：车辆故障",
+        "title_ja": "【車両不具合による列車への影響について】",
+        "body_zh": "由于苗保火车站的车辆故障，部分列车已停运。",
+        "body_ja": "苗穂運転所構内で車両不具合が発生した影響により、一部の列車に運休が出ています。",
+        "affected_areas": [
+          "doo"
+        ],
+        "is_weather": false
       }
     ]
+  },
+  "tomorrow": {
+    "date_text": "12/27",
+    "area_status": {
+      "spo": 0,
+      "doo": 0,
+      "donan": 0,
+      "dohoku": 0
+    },
+    "lines": [
+      {
+        "key": "express",
+        "name": "特急列车（北斗·宗谷·佐吕别）",
+        "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
+        "area_key": "doo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "soya",
+        "name": "宗谷线（旭川 ↔ 稚内）",
+        "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
+        "area_key": "dohoku",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "hakodate",
+        "name": "函馆线（函馆 ↔ 札幌 ↔ 旭川）",
+        "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
+        "area_key": "donan",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "muroran",
+        "name": "室兰线（登别 ↔ 竹浦 ↔ 苫小牧）",
+        "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
+        "area_key": "doo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "hakochise",
+        "name": "函馆·千岁线（小樽 ↔ 札幌 ↔ 南千岁）",
+        "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
+        "area_key": "spo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "airport",
+        "name": "快速 Airport（新千岁 ↔ 札幌 ↔ 小樽）",
+        "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
+        "area_key": "spo",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
+        "status": 0,
+        "is_weather": false
+      },
+      {
+        "key": "furano",
+        "name": "富良野线（旭川 ↔ 美瑛）",
+        "trip": "1/19 旭川↔美瑛青池往返",
+        "area_key": "dohoku",
+        "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
+        "status": 0,
+        "is_weather": false
+      }
+    ],
+    "notices": []
   }
 }
