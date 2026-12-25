@@ -1,6 +1,7 @@
 /* ==================== Live Airport/Ropeway Status, Flights & Sunset/Wind-Chill Module ==================== */
 (function () {
   const WORKER_URL = "https://hokkaido-ops.a2083077314.workers.dev/";
+  const FLIGHT_STATUS_URL = "./data/airport_flights.json";
 
   const CITIES = [
     { id: "sapporo", name: "札幌", lat: 43.0618, lon: 141.3545 },
@@ -11,7 +12,7 @@
   ];
 
   const AIRPORT_META = {
-    ZGSZ: { label: "深圳宝安机场", url: "https://www.szairport.com/", order: 0 },
+    ZGSZ: { label: "深圳宝安机场", url: "https://www.szairport.com/szairport/cfhb/Departure_Arrival.shtml", order: 0 },
     RJTT: { label: "羽田机场", url: "https://tokyo-haneda.com/en/flight/dms_search.html", order: 1 },
     RJCH: { label: "函馆机场", url: "https://www.airport.ne.jp/", order: 2 },
     RJEC: { label: "旭川机场", url: "https://www.aapb.co.jp/en/", order: 3 }
@@ -113,6 +114,45 @@
         color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
+      .ops-flt-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 3px;
+        padding-top: 5px;
+        border-top: 1px dashed var(--border);
+      }
+      .ops-flt-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 0.67rem;
+        font-weight: 700;
+        line-height: 1.45;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .ops-flt-tag.f-ok { background: rgba(16, 185, 129, 0.14); color: #059669; }
+      .ops-flt-tag.f-dly { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+      .ops-flt-tag.f-can { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
+      .ops-flt-tag.f-div { background: rgba(190, 24, 93, 0.14); color: #be185d; }
+      .ops-flt-tag.f-zero { background: rgba(148, 163, 184, 0.14); color: var(--muted); font-weight: 600; }
+      .ops-flt-tag.f-na { background: rgba(148, 163, 184, 0.12); color: var(--muted); font-weight: 600; }
+      .ops-flt-route {
+        font-size: 0.66rem;
+        color: #b45309;
+        font-weight: 600;
+        line-height: 1.35;
+        margin-top: 1px;
+      }
+      .ops-flt-route.is-severe { color: #dc2626; }
+      [data-theme="dark"] .ops-flt-tag.f-ok { color: #34d399; }
+      [data-theme="dark"] .ops-flt-tag.f-dly { color: #fbbf24; }
+      [data-theme="dark"] .ops-flt-tag.f-can { color: #f87171; }
+      [data-theme="dark"] .ops-flt-tag.f-div { color: #f472b6; }
+      [data-theme="dark"] .ops-flt-route { color: #fbbf24; }
+      [data-theme="dark"] .ops-flt-route.is-severe { color: #f87171; }
       .ops-link-row {
         display: flex;
         flex-wrap: wrap;
@@ -193,6 +233,12 @@
         :root:not([data-theme="light"]) .ops-chill-pill.c-mild { color: #38bdf8; }
         :root:not([data-theme="light"]) .ops-chill-pill.c-cold { color: #fbbf24; }
         :root:not([data-theme="light"]) .ops-chill-pill.c-severe { color: #f87171; }
+        :root:not([data-theme="light"]) .ops-flt-tag.f-ok { color: #34d399; }
+        :root:not([data-theme="light"]) .ops-flt-tag.f-dly { color: #fbbf24; }
+        :root:not([data-theme="light"]) .ops-flt-tag.f-can { color: #f87171; }
+        :root:not([data-theme="light"]) .ops-flt-tag.f-div { color: #f472b6; }
+        :root:not([data-theme="light"]) .ops-flt-route { color: #fbbf24; }
+        :root:not([data-theme="light"]) .ops-flt-route.is-severe { color: #f87171; }
       }
       @media (max-width: 1024px) {
         .ops-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -312,6 +358,82 @@
     }
   }
 
+  function escapeAttr(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function renderFlightStrip(apFlt) {
+    if (!apFlt || !apFlt.ok) {
+      return `<div class="ops-flt-strip"><span class="ops-flt-tag f-na">✈ 航班统计暂不可用</span></div>`;
+    }
+    const dly = Number(apFlt.delayed || 0);
+    const can = Number(apFlt.cancelled || 0);
+    const div = apFlt.diverted == null ? null : Number(apFlt.diverted);
+    const noteAttr = escapeAttr(apFlt.note || "未单列返航/备降");
+    const dlyTip = apFlt.delayed_today != null
+      ? ` title="${escapeAttr(`当前待起降延误 ${dly} 班（今日累计延误 ${apFlt.delayed_today} 班）`)}"`
+      : "";
+
+    const tags = [];
+    if (dly === 0 && can === 0 && (div === 0 || div === null)) {
+      tags.push(`<span class="ops-flt-tag f-ok">✈ 延误0 · 取消0${div === 0 ? " · 返航0" : ""}</span>`);
+      if (div === null) {
+        tags.push(`<span class="ops-flt-tag f-na" title="${noteAttr}">返航未单列</span>`);
+      }
+    } else {
+      if (div !== null) {
+        tags.push(`<span class="ops-flt-tag ${div > 0 ? "f-div" : "f-zero"}">返航/备降 ${div}</span>`);
+      } else {
+        tags.push(`<span class="ops-flt-tag f-na" title="${noteAttr}">返航 —</span>`);
+      }
+      tags.push(`<span class="ops-flt-tag ${can > 0 ? "f-can" : "f-zero"}">取消 ${can}</span>`);
+      tags.push(`<span class="ops-flt-tag ${dly > 0 ? "f-dly" : "f-zero"}"${dlyTip}>延误 ${dly}</span>`);
+    }
+    if (apFlt.stale) {
+      tags.push(`<span class="ops-flt-tag f-na" title="本次抓取失败，显示6小时内缓存">缓存</span>`);
+    }
+
+    let routeHtml = "";
+    if (Array.isArray(apFlt.route_alerts) && apFlt.route_alerts.length) {
+      let hasSevere = false;
+      const parts = apFlt.route_alerts.map((r) => {
+        const sub = [];
+        if (r.diverted > 0) { sub.push(`返航${r.diverted}`); hasSevere = true; }
+        if (r.cancelled > 0) { sub.push(`取消${r.cancelled}`); hasSevere = true; }
+        if (r.delayed > 0) sub.push(`延误${r.delayed}`);
+        return `${r.label} ${sub.join("/")}`;
+      }).filter(Boolean);
+      if (parts.length) {
+        routeHtml = `<div class="ops-flt-route${hasSevere ? " is-severe" : ""}">行程航线：${parts.join(" · ")}</div>`;
+      }
+    }
+
+    return `<div class="ops-flt-strip">${tags.join("")}</div>${routeHtml}`;
+  }
+
+  function buildFlightTooltip(apFlt) {
+    if (!apFlt || !apFlt.ok) return "";
+    const parts = [];
+    if (apFlt.total != null) parts.push(`今日航班 ${apFlt.total} 班`);
+    parts.push(`延误 ${apFlt.delayed || 0}`);
+    if (apFlt.delayed_today != null) parts.push(`今日累计延误 ${apFlt.delayed_today}`);
+    parts.push(`取消 ${apFlt.cancelled || 0}`);
+    parts.push(apFlt.diverted == null ? "返航/备降 未单列" : `返航/备降 ${apFlt.diverted}`);
+    if (apFlt.source_updated) parts.push(`数据源时间 ${apFlt.source_updated}`);
+    if (apFlt.note) parts.push(apFlt.note);
+    return parts.join(" · ");
+  }
+
+  async function fetchAirportFlights() {
+    const res = await fetch(`${FLIGHT_STATUS_URL}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
   function renderLivePlaceholder(msg) {
     const grid = document.getElementById("ops-live-grid");
     if (!grid) return;
@@ -333,7 +455,7 @@
     `).join("");
   }
 
-  function renderLiveOps(data) {
+  function renderLiveOps(data, fltData) {
     const grid = document.getElementById("ops-live-grid");
     if (!grid) return;
 
@@ -361,11 +483,38 @@
       </a>
     `;
 
+    const fltAirports = (fltData && fltData.airports) ? fltData.airports : {};
     const airports = Array.isArray(data && data.airports) ? data.airports.slice() : [];
-    airports.sort((a, b) => ((AIRPORT_META[a.icao]?.order || 9) - (AIRPORT_META[b.icao]?.order || 9)));
+    const present = new Set(airports.map((a) => a && a.icao).filter(Boolean));
+    Object.keys(AIRPORT_META).forEach((icao) => {
+      if (!present.has(icao) && fltAirports[icao]) {
+        airports.push({ icao, missingWeather: true });
+      }
+    });
+    airports.sort((a, b) => ((AIRPORT_META[a.icao]?.order ?? 9) - (AIRPORT_META[b.icao]?.order ?? 9)));
 
     const airportCards = airports.map((ap) => {
       const meta = AIRPORT_META[ap.icao] || { label: ap.name || ap.icao, url: "#" };
+      const apFlt = fltAirports[ap.icao];
+      const icon = (ap.icao === "RJTT" || ap.icao === "ZGSZ") ? "🛫" : "❄️";
+      const fltTip = buildFlightTooltip(apFlt);
+      const rawTip = ap.raw || "";
+      const tip = escapeAttr([rawTip, fltTip].filter(Boolean).join("\n"));
+      const fltStrip = renderFlightStrip(apFlt);
+
+      if (ap.missingWeather) {
+        return `
+          <a class="ops-live-item" href="${meta.url}" target="_blank" rel="noopener noreferrer" title="${tip}">
+            <div class="ops-live-top">
+              <span>${icon} ${meta.label}</span>
+              <span class="ops-status-pill s-idle">气象待定</span>
+            </div>
+            <div class="ops-live-sub">实况气象暂不可达 · 点击查看官网 ↗</div>
+            ${fltStrip}
+          </a>
+        `;
+      }
+
       const badge = fltBadge(ap.fltCat);
       const badgeText = ap.isOpenMeteo
         ? (ap.fltCat === "VFR" ? "良好" : ap.fltCat === "MVFR" ? "边缘" : ap.fltCat === "IFR" ? "受限" : "实况")
@@ -375,15 +524,15 @@
       const vis = fmtVisib(ap.visibMi);
       const wind = fmtWindMs(ap.windKt, ap.gustKt);
       const tStr = ap.isOpenMeteo ? (ap.localTimeStr || "") : fmtJstTime(ap.reportTime);
-      const icon = (ap.icao === "RJTT" || ap.icao === "ZGSZ") ? "🛫" : "❄️";
       return `
-        <a class="ops-live-item" href="${meta.url}" target="_blank" rel="noopener noreferrer" title="${ap.raw || ""}">
+        <a class="ops-live-item" href="${meta.url}" target="_blank" rel="noopener noreferrer" title="${tip}">
           <div class="ops-live-top">
             <span>${icon} ${meta.label}</span>
             <span class="ops-status-pill ${badge.cls}">${badgeText}</span>
           </div>
           <div class="ops-live-main">${temp} · ${wx}</div>
           <div class="ops-live-sub">能见度 ${vis} · 风 ${wind}${tStr ? ` · ${tStr}` : ""}</div>
+          ${fltStrip}
         </a>
       `;
     }).join("");
@@ -392,33 +541,53 @@
 
     const syncEl = document.getElementById("ops-sync-meta");
     if (syncEl) {
-      const ts = fmtJstTime(data && data.updatedAt);
-      syncEl.textContent = ts ? `实况更新 ${ts}（每 2 分钟自动刷新）` : "已同步最新实况";
+      const wxTs = fmtJstTime(data && data.updatedAt);
+      const fltTs = fltData && fltData.fetched_at ? String(fltData.fetched_at).replace(/^\d{4}-\d{2}-\d{2}\s+/, "") : "";
+      const parts = [];
+      if (wxTs) parts.push(`实况 ${wxTs}`);
+      if (fltTs) parts.push(`航班统计 ${fltTs}（每20分更新）`);
+      syncEl.textContent = parts.length ? parts.join(" · ") : "已同步最新实况";
     }
   }
 
   async function fetchLiveOps() {
     const syncEl = document.getElementById("ops-sync-meta");
     if (syncEl) syncEl.textContent = "正在同步机场与缆车实况…";
-    try {
-      const res = await fetch(WORKER_URL, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const airports = Array.isArray(data && data.airports) ? data.airports.slice() : [];
+
+    const [workerRes, fltRes] = await Promise.allSettled([
+      fetch(WORKER_URL, { cache: "no-store" }).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }),
+      fetchAirportFlights()
+    ]);
+
+    const fltData = fltRes.status === "fulfilled" ? fltRes.value : null;
+
+    if (workerRes.status === "fulfilled" && workerRes.value) {
+      const data = workerRes.value;
+      const airports = Array.isArray(data.airports) ? data.airports.slice() : [];
       if (!airports.some((ap) => ap && ap.icao === "ZGSZ")) {
         const zgsz = await fetchZgszFallback();
         if (zgsz) airports.push(zgsz);
       }
-      renderLiveOps({ ...data, airports });
-    } catch (_) {
-      const zgsz = await fetchZgszFallback();
-      if (zgsz) {
-        renderLiveOps({ ropeway: null, airports: [zgsz], updatedAt: new Date().toISOString() });
-        if (syncEl) syncEl.textContent = "日本实况接口暂不可达，已显示深圳宝安实时气象";
-      } else {
-        renderLivePlaceholder("直连受限");
-        if (syncEl) syncEl.textContent = "实时接口暂不可达，可直接点击下方官网按钮查看";
+      renderLiveOps({ ...data, airports }, fltData);
+      return;
+    }
+
+    const zgsz = await fetchZgszFallback();
+    if (zgsz || (fltData && fltData.airports)) {
+      const airports = zgsz ? [zgsz] : [];
+      renderLiveOps({ ropeway: null, airports, updatedAt: "" }, fltData);
+      if (syncEl) {
+        const fltTs = fltData && fltData.fetched_at ? String(fltData.fetched_at).replace(/^\d{4}-\d{2}-\d{2}\s+/, "") : "";
+        syncEl.textContent = fltTs
+          ? `日本气象接口暂不可达 · 航班统计 ${fltTs}`
+          : "日本实况接口暂不可达，已显示深圳宝安实时气象";
       }
+    } else {
+      renderLivePlaceholder("直连受限");
+      if (syncEl) syncEl.textContent = "实时接口暂不可达，可直接点击下方官网按钮查看";
     }
   }
 
@@ -473,7 +642,7 @@
       <div class="card-head">
         <div class="card-head-left">
           <h2 class="card-title">🚡 函馆山缆车 & 四机场实时状态</h2>
-          <span class="card-sub">实时接入函馆山缆车运行公告 + 深圳宝安/羽田/函馆/旭川机场实况（鼠标悬停看原始报文）</span>
+          <span class="card-sub">实时接入函馆山缆车 + 深圳宝安/羽田/函馆/旭川气象实况与航班延误/取消/返航统计（鼠标悬停看原始报文与明细）</span>
         </div>
         <div class="ops-head-tools">
           <span class="ops-sync-meta" id="ops-sync-meta">读取中…</span>

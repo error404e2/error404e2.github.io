@@ -1,4 +1,4 @@
-name: Update JR Hokkaido Train Status
+name: Update JR Hokkaido & Airport Status
 
 on:
   schedule:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  update-jr:
+  update-ops:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -24,7 +24,100 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Fetch and commit JR Hokkaido operation status
+      - name: Fetch JR Hokkaido operation status
+        run: python3 hokkaido-weather/scripts/update_jr_status.py
+
+      - name: Fetch airport flight disruption stats
+        continue-on-error: true
+        run: python3 hokkaido-weather/scripts/update_airport_flights.py
+
+      - name: Commit and push updated status files
         env:
           EVENT_NAME: ${{ github.event_name }}
-        run: python3 hokkaido-weather/scripts/update_jr_status.py --commit
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          def load_head(rel_path: str):
+              try:
+                  raw = subprocess.check_output(
+                      ["git", "show", f"HEAD:{rel_path}"],
+                      stderr=subprocess.DEVNULL,
+                  ).decode("utf-8")
+                  return json.loads(raw)
+              except Exception:
+                  return None
+
+          def load_disk(rel_path: str):
+              p = Path(rel_path)
+              if not p.exists():
+                  return None
+              try:
+                  return json.loads(p.read_text(encoding="utf-8"))
+              except Exception:
+                  return None
+
+          def airport_sig(data):
+              if not isinstance(data, dict):
+                  return None
+              airports = data.get("airports") or {}
+              sig = {}
+              for k in sorted(airports.keys()):
+                  ap = airports.get(k) or {}
+                  sig[k] = (
+                      ap.get("ok"),
+                      ap.get("delayed"),
+                      ap.get("delayed_today"),
+                      ap.get("cancelled"),
+                      ap.get("diverted"),
+                      ap.get("route_alerts"),
+                  )
+              return sig
+
+          jr_path = "hokkaido-weather/data/jr_status.json"
+          ap_path = "hokkaido-weather/data/airport_flights.json"
+
+          jr_old, jr_new = load_head(jr_path), load_disk(jr_path)
+          ap_old, ap_new = load_head(ap_path), load_disk(ap_path)
+
+          jr_changed = (
+              jr_new is not None
+              and (
+                  jr_old is None
+                  or jr_old.get("today") != jr_new.get("today")
+                  or jr_old.get("tomorrow") != jr_new.get("tomorrow")
+              )
+          )
+          ap_changed = (
+              ap_new is not None
+              and (ap_old is None or airport_sig(ap_old) != airport_sig(ap_new))
+          )
+
+          is_hourly = datetime.now(timezone.utc).minute < 20
+          is_manual = os.environ.get("EVENT_NAME", "") == "workflow_dispatch"
+          changed = jr_changed or ap_changed
+
+          if not (changed or is_hourly or is_manual):
+              print(f"No status change (jr={jr_changed}, ap={ap_changed}) and not hourly heartbeat; skipping commit.")
+              raise SystemExit(0)
+
+          print(f"Proceeding to commit (jr={jr_changed}, ap={ap_changed}, is_hourly={is_hourly}, is_manual={is_manual}).")
+          subprocess.check_call(["git", "config", "user.name", "github-actions[bot]"])
+          subprocess.check_call(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
+
+          for p in (jr_path, ap_path):
+              if Path(p).exists():
+                  subprocess.check_call(["git", "add", p])
+
+          diff = subprocess.run(["git", "diff", "--cached", "--quiet"])
+          if diff.returncode != 0:
+              subprocess.check_call(["git", "commit", "-m", "chore(ops-status): update JR Hokkaido & airport flight status"])
+              subprocess.check_call(["git", "pull", "--rebase", "--autostash", "origin", "main"])
+              subprocess.check_call(["git", "push"])
+          else:
+              print("No staged diff to commit.")
+          PY
