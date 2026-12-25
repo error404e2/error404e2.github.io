@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-25 11:03 JST",
-  "jrh_time": "2026年12月25日11点03分现在",
+  "fetched_at": "2026-12-25 18:05 JST",
+  "jrh_time": "2026年12月25日18点05分现在",
   "today": {
     "date_text": "12/25",
     "area_status": {
@@ -83,7 +83,7 @@
     "area_status": {
       "spo": 0,
       "doo": 0,
-      "donan": 0,
+      "donan": 1,
       "dohoku": 0
     },
     "lines": [
@@ -111,8 +111,8 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 0,
-        "is_weather": false
+        "status": 1,
+        "is_weather": true
       },
       {
         "key": "muroran",
@@ -151,6 +151,18 @@
         "is_weather": false
       }
     ],
-    "notices": []
+    "notices": [
+      {
+        "time": "2026年12月25日16点59分现在",
+        "title_sc": "原因：大雪",
+        "title_ja": "【雪による列車への影響について】",
+        "body_zh": "由于 12 月 25 日夜间开始的大雪预计将导致交通中断，部分列车将于 12 月 26 日停运。 <BR><BR>[12/26 运行暂停]<BR> - 钏毛线全线（钏路～网走间）：从首趟列车至 14:00 左右<BR> - 花崎线全线（钏路～根室间）：从首趟列车至 13:30 左右",
+        "body_ja": "12月25日夜間からの大雪により輸送障害が見込まれることから、12月26日の一部の列車に運休が出ています。<BR><BR>【12/26 運転見合わせ】<BR>・釧網線　全線（釧路～網走間）：始発から１４時００分頃まで<BR>・花咲線　全線（釧路～根室間）：始発から１３時３０分頃まで",
+        "affected_areas": [
+          "donan"
+        ],
+        "is_weather": true
+      }
+    ]
   }
 }
