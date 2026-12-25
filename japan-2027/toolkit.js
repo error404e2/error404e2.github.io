@@ -1,71 +1,5 @@
 /* ==================== Japan 2027 On-Trip Mobile Toolkit ==================== */
 (function () {
-  const HOTELS = [
-    {
-      dates: "1/10–1/11 (D1 · 1晚)",
-      city: "东京 · 大森",
-      name: "Tmark City Hotel Tokyo Omori",
-      jpName: "ティーマークシティホテル東京大森",
-      address: "〒143-0016 東京都大田区大森北1-28-8",
-      note: "大件行李已存羽田机场，轻装入住",
-      map: "https://www.google.com/maps/search/?api=1&query=Tmark+City+Hotel+Tokyo+Omori"
-    },
-    {
-      dates: "1/11–1/13 (D2–D3 · 2晚)",
-      city: "函馆",
-      name: "HOTEL MYSTAYS Hakodate Station",
-      jpName: "ホテルマイステイズ函館駅前",
-      address: "〒040-0063 北海道函館市若松町20-7",
-      note: "JR 函馆站旁；1/12 记得在函馆站兑 JR 7 日券并领齐 4 段指定席实体票",
-      map: "https://www.google.com/maps/search/?api=1&query=HOTEL+MYSTAYS+Hakodate+Station"
-    },
-    {
-      dates: "1/13–1/14 (D4 · 1晚)",
-      city: "登别 / 白老竹浦",
-      name: "MUROYA HOUSE（竹浦民宿）",
-      jpName: "MUROYA HOUSE（ムロヤハウス）",
-      address: "〒059-0642 北海道白老郡白老町字竹浦198-332",
-      note: "JR 竹浦站步行约 3 分钟；房东同住型，12:25 提前放箱需提前联系",
-      map: "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%B5%B7%E9%81%93%E7%99%BD%E8%80%81%E7%94%BA%E5%AD%97%E7%AB%B9%E6%B5%A6198-332"
-    },
-    {
-      dates: "1/14–1/17 (D5–D7 · 3晚)",
-      city: "札幌",
-      name: "カサオリエンタル（札幌民宿）",
-      jpName: "カサオリエンタル",
-      address: "〒064-0805 北海道札幌市中央区南5条西12丁目1297-20",
-      note: "近西11丁目/薄野一带；1/16 晚早睡备战次日 07:30 宗谷号",
-      map: "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%B5%B7%E9%81%93%E6%9C%AD%E5%B9%8C%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%975%E6%9D%A1%E8%A5%BF12%E4%B8%81%E7%9B%AE1297-20"
-    },
-    {
-      dates: "1/17–1/18 (D8 · 1晚)",
-      city: "稚内",
-      name: "Surfeel Hotel Wakkanai（稚内斯菲尔酒店）",
-      jpName: "サフィールホテル稚内",
-      address: "〒097-0023 北海道稚内市開運1丁目2-2",
-      note: "JR 稚内站步行约 3 分钟，紧邻北防波堤穹顶",
-      map: "https://www.google.com/maps/search/?api=1&query=Surfeel+Hotel+Wakkanai"
-    },
-    {
-      dates: "1/18–1/20 (D9–D10 · 2晚)",
-      city: "旭川",
-      name: "Hotel Crescent Asahikawa",
-      jpName: "ホテルクレッセント旭川",
-      address: "〒070-0035 北海道旭川市5条通8丁目",
-      note: "三人间禁烟；1/16 00:00 前免费取消",
-      map: "https://www.google.com/maps/search/?api=1&query=Hotel+Crescent+Asahikawa"
-    },
-    {
-      dates: "1/20–1/21 (D11 · 1晚)",
-      city: "东京 · 蒲田",
-      name: "Chisun Hotel Kamata（蒲田知乡酒店）",
-      jpName: "チサンホテル蒲田",
-      address: "〒144-0051 東京都大田区西蒲田8-20-11",
-      note: "需完成邮件线上预登记；1/21 早建议打车或京急线去羽田 T2",
-      map: "https://www.google.com/maps/search/?api=1&query=Chisun+Hotel+Kamata"
-    }
-  ];
-
   const JR_TICKETS = [
     { day: "D4 · 1/13 (三)", train: "特急 Hokuto 5（北斗 5 号）", route: "函馆 → 登别", time: "08:56 → 11:28", seats: "6号车 6C / 6D / 7D" },
     { day: "D5 · 1/14 (四)", train: "快速 Airport 63（核对票面 61/63）", route: "南千岁 → 札幌", time: "11:42 → 12:22", seats: "4号车 10D / 11C / 11D" },
@@ -80,7 +14,6 @@
   let fxIsLive = false;
   let fxUpdatedTs = 0;
   let fxSource = "";
-  let hotelIdx = 0;
 
   function injectStyles() {
     if (document.getElementById("j27-toolkit-style")) return;
@@ -228,56 +161,6 @@
         font-size: 0.8rem;
         font-weight: 700;
       }
-      /* Fullscreen Driver Address Modal */
-      .tk-modal {
-        position: fixed;
-        inset: 0;
-        z-index: 1200;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background: rgba(2, 6, 23, 0.86);
-        backdrop-filter: blur(6px);
-      }
-      .tk-modal.open { display: flex; }
-      .tk-modal-box {
-        width: 100%;
-        max-width: 640px;
-        background: var(--card, #fff);
-        color: var(--text, #1e293b);
-        border: 1px solid var(--border, #e2e8f0);
-        border-radius: 16px;
-        padding: 18px 20px;
-        max-height: 90dvh;
-        overflow-y: auto;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      }
-      .tk-driver-jp {
-        font-size: 1.45rem;
-        font-weight: 800;
-        line-height: 1.35;
-        margin: 8px 0 6px;
-        word-break: break-all;
-      }
-      .tk-driver-addr {
-        font-size: 1.15rem;
-        font-weight: 700;
-        padding: 12px 14px;
-        border-radius: 10px;
-        background: var(--tag-bg, #f1f5f9);
-        border: 2px dashed var(--accent, #2563eb);
-        margin: 10px 0;
-        line-height: 1.45;
-      }
-      .tk-modal-foot {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 14px;
-      }
       [data-theme="dark"] .tk-panel {
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       }
@@ -294,9 +177,6 @@
       [data-theme="dark"] .tk-seat {
         background: rgba(56, 189, 248, 0.16);
         color: #7dd3fc;
-      }
-      [data-theme="dark"] .tk-driver-addr {
-        background: #0f172a;
       }
       @media (max-width: 680px) {
         .tk-bar {
@@ -322,84 +202,12 @@
         }
         #tk-fx-rate-text { flex-basis: 100%; }
         .tk-pill { min-height: 34px; padding: 5px 11px; }
-        .tk-driver-jp { font-size: 1.25rem; }
-        .tk-driver-addr { font-size: 1.02rem; }
       }
       @media print {
-        .tk-bar, .tk-panel, .tk-modal { display: none !important; }
+        .tk-bar, .tk-panel { display: none !important; }
       }
     `;
     document.head.appendChild(style);
-  }
-
-  function ensureModal() {
-    let modal = document.getElementById("tk-driver-modal");
-    if (modal) return modal;
-    modal = document.createElement("div");
-    modal.id = "tk-driver-modal";
-    modal.className = "tk-modal";
-    modal.innerHTML = `
-      <div class="tk-modal-box" role="dialog" aria-modal="true" aria-label="住宿日文大字卡">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span id="tk-m-dates" style="font-size:0.82rem;font-weight:700;color:var(--accent,#2563eb);"></span>
-          <button id="tk-m-close" class="tk-btn" type="button">✕ 关闭</button>
-        </div>
-        <div style="font-size:0.78rem;color:var(--muted,#64748b);margin-top:4px;">運転手さんへ（请给司机或前台出示此页）</div>
-        <div id="tk-m-jp" class="tk-driver-jp"></div>
-        <div id="tk-m-en" style="font-size:0.9rem;color:var(--muted,#64748b);"></div>
-        <div id="tk-m-addr" class="tk-driver-addr"></div>
-        <div id="tk-m-note" style="font-size:0.8rem;color:var(--muted,#475569);"></div>
-        <div class="tk-modal-foot">
-          <div style="display:flex;gap:6px;">
-            <button id="tk-m-prev" class="tk-btn" type="button">← 上一家</button>
-            <button id="tk-m-next" class="tk-btn" type="button">下一家 →</button>
-          </div>
-          <a id="tk-m-map" class="tk-btn is-active" href="#" target="_blank" rel="noopener noreferrer">📍 谷歌地图导航 ↗</a>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
-    document.getElementById("tk-m-close").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("tk-m-prev").addEventListener("click", () => {
-      hotelIdx = (hotelIdx - 1 + HOTELS.length) % HOTELS.length;
-      renderHotelModal();
-    });
-    document.getElementById("tk-m-next").addEventListener("click", () => {
-      hotelIdx = (hotelIdx + 1) % HOTELS.length;
-      renderHotelModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (!modal.classList.contains("open")) return;
-      if (e.key === "Escape") {
-        modal.classList.remove("open");
-      } else if (e.key === "ArrowLeft") {
-        hotelIdx = (hotelIdx - 1 + HOTELS.length) % HOTELS.length;
-        renderHotelModal();
-      } else if (e.key === "ArrowRight") {
-        hotelIdx = (hotelIdx + 1) % HOTELS.length;
-        renderHotelModal();
-      }
-    });
-    return modal;
-  }
-
-  function renderHotelModal() {
-    const h = HOTELS[hotelIdx];
-    if (!h) return;
-    document.getElementById("tk-m-dates").textContent = `${h.dates} · ${h.city}（${hotelIdx + 1}/${HOTELS.length}）`;
-    document.getElementById("tk-m-jp").textContent = h.jpName;
-    document.getElementById("tk-m-en").textContent = h.name;
-    document.getElementById("tk-m-addr").textContent = h.address;
-    document.getElementById("tk-m-note").textContent = `备注：${h.note}`;
-    document.getElementById("tk-m-map").href = h.map;
-  }
-
-  function openHotelModal(idx) {
-    hotelIdx = idx;
-    const modal = ensureModal();
-    renderHotelModal();
-    modal.classList.add("open");
   }
 
   function fmtTimeHm(ts) {
@@ -547,7 +355,6 @@
     bar.id = "j27-tk-bar";
     bar.className = "tk-bar";
     bar.innerHTML = `
-      <button class="tk-btn" type="button" data-tk="hotels">🏨 住宿大字卡 (7)</button>
       <button class="tk-btn" type="button" data-tk="tickets">🎫 JR 车票夹 (4)</button>
       <button class="tk-btn" type="button" data-tk="fx">🧮 日元换算</button>
       <button class="tk-btn" type="button" data-tk="sos">🆘 应急与停运预案</button>
@@ -572,26 +379,7 @@
       bar.querySelectorAll("[data-tk]").forEach((b) => b.classList.toggle("is-active", b.dataset.tk === tab));
       panel.classList.add("open");
 
-      if (tab === "hotels") {
-        panel.innerHTML = `
-          <div style="font-size:0.8rem;color:var(--muted,#64748b);margin-bottom:8px;">点击任意住宿即可弹出<strong>全屏日文大字地址卡</strong>，打车或问路时直接给司机/前台看：</div>
-          <div class="tk-grid">
-            ${HOTELS.map((h, i) => `
-              <div class="tk-card" style="cursor:pointer;" data-hotel-idx="${i}">
-                <div class="tk-card-title">${h.city} · ${h.name}</div>
-                <div class="tk-card-sub">${h.dates}<br/>${h.address}</div>
-                <div style="margin-top:6px;display:flex;gap:8px;align-items:center;">
-                  <span style="font-size:0.75rem;font-weight:700;color:var(--accent,#2563eb);">🔍 放大给司机看</span>
-                  <a href="${h.map}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.75rem;color:var(--muted,#64748b);text-decoration:none;">📍 导航 ↗</a>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        `;
-        panel.querySelectorAll("[data-hotel-idx]").forEach((el) => {
-          el.addEventListener("click", () => openHotelModal(Number(el.dataset.hotelIdx)));
-        });
-      } else if (tab === "tickets") {
+      if (tab === "tickets") {
         panel.innerHTML = `
           <div class="tk-alert"><strong>取票红线提醒：</strong>4 趟指定席均通过 JR-EAST 用 JR Pass 预约（大人 3 人 · ¥0），<strong>须于乘车前一日 21:00 前领取实体票</strong>（否则自动取消）。建议 <strong>1/12 在函馆站（10:00–18:00）一次兑券并领齐全部 4 张实体票</strong>。</div>
           <div class="tk-grid">
@@ -652,6 +440,21 @@
                 1. <strong>1/16 晚 & 1/17 06:00</strong> 先看天气看板的 JR 运行状态。<br/>
                 2. 若 07:30 宗谷号停运：第一时间联系稚内酒店说明不可抗力取消，改留札幌或直接 JR 去旭川。<br/>
                 3. 若在稚内遇 1/18 佐吕别 4 号停运：凭 JR 停运证明到稚内站窗口改签，或改乘宗谷巴士高速「わっかない号」南下札幌/旭川。
+              </div>
+            </div>
+            <div class="tk-card" style="grid-column: 1 / -1;">
+              <div class="tk-card-title">🌊 海啸紧急避难 · 最快找避难所（一键直达 + 离线撤离方向）</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+                <a class="tk-tel-btn" href="https://www.google.com/maps/search/?api=1&query=%E6%B4%A5%E6%B3%A2%E9%81%BF%E9%9B%A3%E5%A0%B4%E6%89%80" target="_blank" rel="noopener noreferrer">📍 谷歌地图搜最近避难所 ↗</a>
+                <a class="tk-tel-btn" href="https://disaportal.gsi.go.jp/maps/" target="_blank" rel="noopener noreferrer">🗺️ 国土地理院海啸图 ↗</a>
+                <a class="tk-tel-btn" href="https://www.jma.go.jp/bosai/map.html#contents=tsunami" target="_blank" rel="noopener noreferrer">🌊 JMA 海啸实况 ↗</a>
+              </div>
+              <div class="tk-card-sub">
+                <strong>黄金原则</strong>：强震或海啸警报立刻徒步往高处或绿白「津波避難場所/ビル」标志跑，进 RC 建筑 3F 以上；勿开车、勿在第一波后返回。<br/>
+                • <strong>函馆（站前/朝市/金森）</strong>：往南/西南跑上元町坡道、函馆山山麓高地，或入高层 RC 酒店 3F+。<br/>
+                • <strong>竹浦/白老（MUROYA HOUSE 靠海）</strong>：切勿往海边！立刻向北（内陆山侧，跨过国道36号与JR线）撤往高台。<br/>
+                • <strong>稚内（斯菲尔/防波堤/宗谷岬）</strong>：斯菲尔高层可垂直避难；室外往西上稚内公园高台（海拔50m+）；宗谷岬直接上宗谷丘陵高台。<br/>
+                • <strong>小樽（运河/堺町通）</strong>：立刻向西（JR小樽站/手宫山坡方向）往高坡撤离。
               </div>
             </div>
           </div>
