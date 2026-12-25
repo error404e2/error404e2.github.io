@@ -1,0 +1,1418 @@
+{
+  "title": "2027年1月 日本关东 × 北海道 12天11晚行程表",
+  "dateRange": "2027/01/10（周日）— 01/21（周四）",
+  "travelers": 3,
+  "jrPassWindow": "1/13 — 1/19",
+  "passHighlight": "函馆游览特别套票 2026：Trip.com 已订成人×2（含 1 张交通票 + 12 张设施点数票），需 1/12 在函馆站观光案内所凭 QR 兑换；第 3 人现场补购 ¥3,700。",
+  "seasonAlerts": [
+    "法定假日：1 月 11 日（周一）为日本「成人の日」，1/9–1/11 三连休，江之岛白天客流明显偏高。",
+    "气温与日落：东京 2.9°C～11.8°C（日落约 16:43）；函馆 -6.0°C～0.9°C（16:29）；札幌 -4.9°C～1.1°C（16:17～16:35）；稚内 -9°C～-2°C 海风极强（16:15～16:25）；旭川 -13°C～-4°C（16:15）。",
+    "冬季停办 / 闭馆核验：札幌白色灯树节大通公园主会场已于 12/25 结束（但站前通至 2/11、南一条通/北三条广场/札幌站南口至 3/14、中岛公园 1 月正常亮灯）；稚内野寒布岬水族馆 12/1–1/31 维护闭馆；札幌啤酒园ポプラ馆已于 2027/1/1 恢复营业（以官网当日为准）；小樽音乐盒堂手作体验 12/20–1/15 停办。"
+  ],
+  "flights": [
+    {
+      "date": "1 月 10 日（日）",
+      "route": "深圳宝安 (SZX) → 羽田 T2 (HND)",
+      "flightNo": "NH966",
+      "localTime": "17:25 → 22:20",
+      "note": "经济舱含餐；每人 2 件 23kg 托运"
+    },
+    {
+      "date": "1 月 11 日（一）",
+      "route": "羽田 T2 (HND) → 函馆 (HKD)",
+      "flightNo": "NH559",
+      "localTime": "18:25 → 19:45",
+      "note": "经济舱无餐；每人 2 件 23kg 托运"
+    },
+    {
+      "date": "1 月 20 日（三）",
+      "route": "旭川 (AKJ) → 羽田 T2 (HND)",
+      "flightNo": "NH4782 (Air Do HD082)",
+      "localTime": "09:25 → 11:10",
+      "note": "经济舱无餐；每人 2 件 23kg 托运"
+    },
+    {
+      "date": "1 月 21 日（四）",
+      "route": "羽田 T2 (HND) → 深圳宝安 (SZX)",
+      "flightNo": "NH965",
+      "localTime": "11:00 → 15:30",
+      "note": "经济舱含餐；每人 2 件 23kg 托运"
+    }
+  ],
+  "jrTickets": [
+    {
+      "day": "1 月 13 日（三）D4",
+      "route": "函馆 → 登别",
+      "train": "特急 Hokuto 5（北斗 5 号）",
+      "time": "08:56 → 11:28",
+      "seats": "6号车 6C / 6D / 7D",
+      "note": "¥0；乘车前需领取实体票，无需绑定 IC 卡"
+    },
+    {
+      "day": "1 月 14 日（四）D5",
+      "route": "南千岁 → 札幌",
+      "train": "快速 Airport 63",
+      "time": "11:42 → 12:22",
+      "seats": "4号车 10D / 11C / 11D",
+      "note": "¥0；乘车前需领取实体票，无需绑定 IC 卡"
+    },
+    {
+      "day": "1 月 17 日（日）D8",
+      "route": "札幌 → 稚内",
+      "train": "特急 Soya（宗谷号）",
+      "time": "07:30 → 12:42",
+      "seats": "3号车 8D / 9C / 9D",
+      "note": "¥0；乘车前需领取实体票，无需绑定 IC 卡"
+    },
+    {
+      "day": "1 月 18 日（一）D9",
+      "route": "稚内 → 旭川",
+      "train": "特急 Sarobetsu 4（佐吕别 4 号）",
+      "time": "13:01 → 16:45",
+      "seats": "2号车 7D / 8C / 8D",
+      "note": "¥0；乘车前需领取实体票，无需绑定 IC 卡"
+    }
+  ],
+  "hotels": [
+    {
+      "dates": "1/10–1/11 (D1 · 1晚)",
+      "city": "东京 · 大森",
+      "name": "Tmark City Hotel Tokyo Omori",
+      "jpName": "ティーマークシティホテル東京大森",
+      "address": "〒143-0016 東京都大田区大森北1-28-8",
+      "note": "大件行李已存羽田机场，轻装入住",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tmark+City+Hotel+Tokyo+Omori"
+    },
+    {
+      "dates": "1/11–1/13 (D2–D3 · 2晚)",
+      "city": "函馆",
+      "name": "HOTEL MYSTAYS Hakodate Station",
+      "jpName": "ホテルマイステイズ函館駅前",
+      "address": "〒040-0063 北海道函館市若松町20-7",
+      "note": "JR 函馆站旁；1/12 记得在函馆站兑 JR 7 日券并领齐 4 段指定席实体票",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=HOTEL+MYSTAYS+Hakodate+Station"
+    },
+    {
+      "dates": "1/13–1/14 (D4 · 1晚)",
+      "city": "登别 / 白老竹浦",
+      "name": "MUROYA HOUSE（竹浦民宿）",
+      "jpName": "MUROYA HOUSE（ムロヤハウス）",
+      "address": "〒059-0642 北海道白老郡白老町字竹浦198-332",
+      "note": "JR 竹浦站步行约 3 分钟；房东同住型，12:25 提前放箱需提前联系",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%B5%B7%E9%81%93%E7%99%BD%E8%80%81%E7%94%BA%E5%AD%97%E7%AB%B9%E6%B5%A6198-332"
+    },
+    {
+      "dates": "1/14–1/17 (D5–D7 · 3晚)",
+      "city": "札幌",
+      "name": "カサオリエンタル（札幌民宿）",
+      "jpName": "カサオリエンタル",
+      "address": "〒064-0805 北海道札幌市中央区南5条西12丁目1297-20",
+      "note": "近西11丁目/薄野一带；1/16 晚早睡备战次日 07:30 宗谷号",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%B5%B7%E9%81%93%E6%9C%AD%E5%B9%8C%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%975%E6%9D%A1%E8%A5%BF12%E4%B8%81%E7%9B%AE1297-20"
+    },
+    {
+      "dates": "1/17–1/18 (D8 · 1晚)",
+      "city": "稚内",
+      "name": "Surfeel Hotel Wakkanai（稚内斯菲尔酒店）",
+      "jpName": "サフィールホテル稚内",
+      "address": "〒097-0023 北海道稚内市開運1丁目2-2",
+      "note": "JR 稚内站步行约 3 分钟，紧邻北防波堤穹顶",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Surfeel+Hotel+Wakkanai"
+    },
+    {
+      "dates": "1/18–1/20 (D9–D10 · 2晚)",
+      "city": "旭川",
+      "name": "Hotel Crescent Asahikawa",
+      "jpName": "ホテルクレッセント旭川",
+      "address": "〒070-0035 北海道旭川市5条通8丁目",
+      "note": "三人间禁烟；1/16 00:00 前免费取消",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Hotel+Crescent+Asahikawa"
+    },
+    {
+      "dates": "1/20–1/21 (D11 · 1晚)",
+      "city": "东京 · 蒲田",
+      "name": "Chisun Hotel Kamata（蒲田知乡酒店）",
+      "jpName": "チサンホテル蒲田",
+      "address": "〒144-0051 東京都大田区西蒲田8-20-11",
+      "note": "需完成邮件线上预登记；1/21 早建议打车或京急线去羽田 T2",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Chisun+Hotel+Kamata"
+    }
+  ],
+  "days": [
+    {
+      "id": "day1",
+      "dayNumber": 1,
+      "date": "2027-01-10",
+      "title": "深圳飞抵东京 · 羽田寄存行李入住",
+      "subtitle": "2027 年 1 月 10 日（周日）",
+      "sunsetBadge": "🌅 深圳 17:57 · 东京 16:46",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "14:00–14:30",
+          "place": "抵达深圳宝安国际机场",
+          "transport": "建议起飞前 3 小时到达",
+          "cost": "NH966 含餐；每人 2×23kg 托运",
+          "note": "随身备齐 1/10 当晚过夜衣物（大箱将寄存羽田）",
+          "mapUrl": "https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%AE%9D%E5%AE%89%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=440300&callnative=1",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 东京 16:46 日落（蓝调 16:46–17:14 JST）·深圳 17:57 日落（蓝调 17:57–18:21 CST）航程中落日"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "17:25–22:20",
+          "place": "飞往羽田机场 T2 (HND)",
+          "transport": "当地时间 JST（快 1 小时）",
+          "cost": "已出票",
+          "note": "入境通关与取行李预留约 45–60 分钟",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Haneda+Airport+Terminal+2%2C+Tokyo&destination_place_id=ChIJU1q2SPRjGGARCVGfybuffMA",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "23:00–23:25",
+          "place": "羽田寄存大件行李",
+          "transport": "T2 航站楼内步行",
+          "cost": "T2 人工寄存 19:30 已关；直接使用 T2 投币储物柜（S ¥400 / M ¥500 / L ¥600 / XL ¥1,000–¥1,500 / 24h）",
+          "note": "若柜满可搭免费摆渡车至 T3 2F 抵达大厅 24 小时人工寄存（S ¥800 / M ¥1,000 / L ¥2,000）",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "23:25–00:10",
+          "place": "前往东京大森住宿（Tmark City Hotel Tokyo Omori）办理入住",
+          "transport": "京急空港线经平和岛转京急本线至大森海岸，约 25 分钟（IC ¥278 / 纸票 ¥280）",
+          "cost": "深夜抵达",
+          "note": "提前确认自助入住密码与末班车；夜宵可在周边便利店解决",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Tmark+City+Hotel+Tokyo+Omori&destination_place_id=ChIJA3iADsxhGGARFjhsSg7gltA",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "dayNumber": 2,
+      "date": "2027-01-11",
+      "title": "江之岛轻装一日游 → 飞抵函馆",
+      "subtitle": "2027 年 1 月 11 日（周一・成人の日）",
+      "sunsetBadge": "🌅 江之岛 16:49 · 函馆 16:26",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "08:00–09:30",
+          "place": "早餐后轻装前往江之岛",
+          "transport": "大森海岸乘京急→横滨→JR 东海道线→藤泽→小田急至片濑江之岛，约 80 分钟（IC ¥920–¥1,020）",
+          "cost": "三连休最后一天，建议 09:30 前过桥",
+          "note": "大箱留羽田，直接刷 Suica 出行",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E6%B1%9F%E3%83%8E%E5%B3%B6+%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E8%97%A4%E6%B2%A2%E5%B8%82&destination_place_id=ChIJpQqJoOZOGGAR7FpKUYhZ_gQ",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "09:45–12:00",
+          "place": "参道上山 · 展望区 · 江之岛海蜡烛展望灯塔",
+          "transport": "岛上步行 + 扶梯 Escar",
+          "cost": "展望塔 09:00–20:00；日间套票含岩屋 ¥1,550/人，不含岩屋 ¥1,100/人",
+          "note": "天气晴朗可远眺富士山；人多优先坐扶梯省力",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:00–13:15",
+          "place": "午餐：弁财天仲见世通 / 渔港周边",
+          "transport": "岛内步行 5–10 分钟",
+          "cost": "约 ¥1,500–¥2,500/人（吻仔鱼盖饭/海鲜简餐）",
+          "note": "节假日等位久，建议 12 点前落座",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:15–14:30",
+          "place": "岩屋海蚀洞（可选）+ 自由咖啡休整",
+          "transport": "步行往返约 25 分钟",
+          "cost": "岩屋冬季约 09:00–17:00（单买 ¥500/人）",
+          "note": "洞内潮湿且折返台阶多，若风大改为岛上自由活动",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "14:45–16:40",
+          "place": "返羽田 T2 提取寄存行李 + 值机托运",
+          "transport": "片濑江之岛→藤泽→JR 东海道线→横滨/川崎转京急，约 80–97 分钟（IC ¥1,007–¥1,120）",
+          "cost": "国内线建议 16:55 前到 T2",
+          "note": "务必 14:45 前离开江之岛；NH559 无餐，候机可买便当",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Haneda+Airport+Terminal+2%2C+Tokyo&destination_place_id=ChIJU1q2SPRjGGARCVGfybuffMA",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 江之岛 16:49 日落（蓝调 16:49–17:16）·函馆 16:26 日落（蓝调 16:26–16:57）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:25–19:45",
+          "place": "羽田 T2 飞往函馆机场 (HKD)",
+          "transport": "航程 1 小时 20 分钟",
+          "cost": "NH559 已出票（无餐）",
+          "note": "函馆夜间约 -5°C，出舱前穿好羽绒与防滑靴",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "20:05–21:00",
+          "place": "机场巴士至 JR 函馆站 → 入住 HOTEL MYSTAYS 函馆站 & 晚餐",
+          "transport": "20:20 机场发 → 20:40 抵函馆站（¥700/人）",
+          "cost": "站前盐拉面 / 幸运小丑汉堡站前店（08:00–22:00，约 ¥1,000–¥1,800/人）",
+          "note": "观光案内所 18:00 已关，函馆套票留待明早兑换",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E5%87%BD%E9%A4%A8%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day3",
+      "dayNumber": 3,
+      "date": "2027-01-12",
+      "title": "函馆全天（换套票 · 朝市 · 五稜郭 · 元町 · 夜景）",
+      "subtitle": "2027 年 1 月 12 日（周二）",
+      "sunsetBadge": "🌅 函馆 16:27",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "08:00–09:00",
+          "place": "早餐：函馆朝市广场",
+          "transport": "函馆站旁步行 3–5 分钟",
+          "cost": "06:00–15:00（多数店铺至 14:00），约 ¥2,000–¥3,500/人",
+          "note": "海鲜丼/烤帆贝，可视供应体验钓乌贼",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%87%BD%E9%A4%A8%E6%9C%9D%E5%B8%82%E3%81%B2%E3%82%8D%E3%81%B0&destination_place_id=ChIJ__8_-aHznl8RZ3sWVLjqLr8",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "09:00–09:20",
+          "place": "兑换「函馆游览特别套票 2026」",
+          "transport": "JR 函馆站内观光案内所",
+          "cost": "09:00–18:00；Trip.com 已订成人×2（含 1 张交通票 + 12 张 Trip Coins 设施点数票），第 3 人现场补购 ¥3,700 或单买 ¥4,100",
+          "note": "12 点黄金用法：函馆山缆车 7 点 + 五稜郭塔 4 点 + 旧公会堂 1 点 = 12 点",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E5%87%BD%E9%A4%A8%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "09:20–10:25",
+          "place": "兑换 JR 7 日券并一次领齐 4 段实体指定席票",
+          "transport": "JR 函馆站 Rail Pass 窗口（10:00–18:00）",
+          "cost": "严防取消：JR-EAST 用第三方 JR Pass 预约的指定席须在乘车日前一日 21:00 前领实体票（¥0，无需绑定 IC 卡）",
+          "note": "先在站内/周边休整咖啡，10:00 窗口一开即办：指定 1/13 启用，一次领齐 1/13 北斗 5 号、1/14 快速 Airport 63、1/17 宗谷号、1/18 佐吕别 4 号",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E5%87%BD%E9%A4%A8%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "10:30–12:15",
+          "place": "五稜郭塔 + 五稜郭公园漫步",
+          "transport": "市电至「五稜郭公園前」17 分钟 + 步行 10 分钟（用市电 1 日券）",
+          "cost": "09:00–18:00（售票截止 17:50）；普通票 ¥1,200（套票抵 4 点）",
+          "note": "公园石墙修缮中；日落后至 19:00 有护城河冬灯",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E4%BA%94%E7%A8%9C%E9%83%AD%E3%82%BF%E3%83%AF%E3%83%BC+%E5%87%BD%E9%A4%A8",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:15–13:30",
+          "place": "午餐：五稜郭商圈",
+          "transport": "步行 5 分钟",
+          "cost": "盐拉面/洋食咖喱约 ¥1,200–¥2,000/人",
+          "note": "注意部分老店周二公休",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:50–15:20",
+          "place": "金森红砖仓库 + 元町坡道散步",
+          "transport": "市电至「十字街」约 25 分钟 + 步行 5 分钟",
+          "cost": "仓库 09:30–19:00，免费进入",
+          "note": "自由选购，元町上坡注意雪地防滑",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E9%87%91%E6%A3%AE%E8%B5%A4%E3%83%AC%E3%83%B3%E3%82%AC%E5%80%89%E5%BA%AB+%E5%87%BD%E9%A4%A8",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "15:15–16:15",
+          "place": "旧函馆区公会堂",
+          "transport": "步行上坡约 10–12 分钟",
+          "cost": "冬季 09:00–17:00，门票 ¥300（套票抵 1 点）",
+          "note": "西式复古阳台俯瞰港湾，室内暖气足",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E6%97%A7%E5%87%BD%E9%A4%A8%E5%8C%BA%E5%85%AC%E4%BC%9A%E5%A0%82",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:27 函馆日落·🌌 蓝调 16:27–16:58（上函馆山看黄昏转夜景黄金时段，约 16:58 全黑）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "16:15–17:45",
+          "place": "函馆山缆车（山麓站 · 日落 + 百万夜景）",
+          "transport": "公会堂步行 10 分钟至山麓站",
+          "cost": "冬季 10:00–21:00（末班上 20:30 / 下 21:00）；往返 ¥1,800（套票抵 7 点）",
+          "note": "日落约 16:27，16:15 前上山收蓝调与夜景；山顶极风大备好防风帽手套",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%87%BD%E9%A4%A8%E5%B1%B1%E3%83%AD%E3%83%BC%E3%83%97%E3%82%A6%E3%82%A7%E3%82%A4+%E5%B1%B1%E9%BA%93%E9%A7%85&destination_place_id=ChIJ3y9gWwDznl8RQN0L-QFS-qY",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:30–20:00",
+          "place": "晚餐：函馆湾或站前大门横丁",
+          "transport": "市电返十字街/函馆站约 15 分钟",
+          "cost": "成吉思汗/海鲜居酒屋/盐拉面约 ¥2,500–¥4,500/人",
+          "note": "回酒店休息，收拾次日退房行李",
+          "mapUrl": "",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day4",
+      "dayNumber": 4,
+      "date": "2027-01-13",
+      "title": "启用 JR 7 日券 · 先去竹浦放箱 → 登别温泉 → 地狱谷鬼火之路点灯",
+      "subtitle": "2027 年 1 月 13 日（周三）· JR 7 日券 Day 1",
+      "sunsetBadge": "🌅 登别 16:25 · 竹浦 16:24",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "07:45–08:35",
+          "place": "酒店早餐、退房并步行至 JR 函馆站直接进站",
+          "transport": "前一日（1/12）已领齐 JR 7 日券与全部实体指定席票",
+          "cost": "无需窗口排队，提前 15–20 分钟到站台即可",
+          "note": "随身确认携带 7 日券与 1/13 北斗 5 号实体票（无需绑定 IC 卡）",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E5%87%BD%E9%A4%A8%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "08:56–11:28",
+          "place": "特急 Hokuto 5（北斗 5 号） 函馆 → JR 登别站",
+          "transport": "2 小时 32 分钟直达（7 日券全含，¥0）",
+          "cost": "已订指定席（大人 3 人）：6号车 6C / 6D / 7D",
+          "note": "右侧座位赏内浦湾雪景；JR 登别站 2025/10 已启用新站房与电梯，拖大箱免爬楼梯",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E7%99%BB%E5%88%A5%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "11:28–12:21",
+          "place": "登别站候车补给 → JR 室兰本线 12:13→12:21 抵 JR 竹浦站",
+          "transport": "普通车 8 分钟（7 日券全含，¥0）",
+          "cost": "站内休整约 45 分钟",
+          "note": "不在登别站存箱；竹浦附近最近便利店步行要 45 分钟，趁此刻或函馆提前备好次日早餐与饮水",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E7%AB%B9%E6%B5%A6%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:24–12:55",
+          "place": "竹浦民宿 MUROYA HOUSE 提前放箱 → 返回竹浦站",
+          "transport": "距 JR 竹浦站约 200 米（步行 3 分钟）",
+          "cost": "省去登别寄存费（¥0）",
+          "note": "务必提前联系房东：该民宿为房东同住型（常规入住 15:00–23:00），出发前需在 Airbnb / IG 确认 12:25 有人开门收箱",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=198-332+Takeura%2C+Shiraoi%2C+Hokkaido&destination_place_id=ChIJw09wsYxldV8R1hm22p19g7U",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:01–13:09",
+          "place": "JR 室兰本线普通车 竹浦 → JR 登别站",
+          "transport": "8 分钟直达（7 日券全含，¥0）",
+          "cost": "免划座，轻装上阵",
+          "note": "13:09 到站后不赶 13:13 巴士（仅 4 分钟易误），在站内避寒等 13:50",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:50–14:15",
+          "place": "道南巴士 JR 登别站 → 登别温泉",
+          "transport": "约 20–25 分钟（单程 ¥450，JR 券不含）",
+          "cost": "不支持 Suica/Kitaca，备现金/VISA 感应",
+          "note": "往返共 ¥900/人；回程 18:00 班次仅收现金，建议直接备足零钱",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%99%BB%E5%88%A5%E6%B8%A9%E6%B3%89%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB&destination_place_id=ChIJVVVqVsZmdV8RSGz8DEzq1FU",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "14:15–16:25",
+          "place": "登别温泉街午餐 / 日归温泉泡汤 / 白天地狱谷外围",
+          "transport": "温泉街内步行",
+          "cost": "午餐约 ¥1,200–¥2,000/人；日归温泉约 ¥1,000–¥2,000/人",
+          "note": "趁天亮先认清地狱谷路况并在温泉街吃好晚餐（竹浦夜间无餐饮）；道道 350 号冬季封路至 2027/4/16，大汤沼/奥之汤关闭",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 登别 16:25 日落·🌌 蓝调 16:25–16:56（鬼火之路点灯亮起至 21:30）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "16:25–17:45",
+          "place": "登别地狱谷「鬼火之路」夜间点灯",
+          "transport": "温泉街步行约 10 分钟",
+          "cost": "日落–21:30 免费开放",
+          "note": "展望台至铁泉池木道约 1 小时；1 月夜间步道结冰严重且脚灯偏暗，务必带防滑鞋钉与手机照明；1 月无鬼花火",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%99%BB%E5%88%A5%E5%9C%B0%E7%8D%84%E8%B0%B7&destination_place_id=ChIJ___jisJmdV8RzL7_3Cqwtcc",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:00–18:15",
+          "place": "道南巴士（黄金返程） 登别温泉 → JR 登别站",
+          "transport": "约 15 分钟（单程 ¥450，JR 券不含）",
+          "cost": "普通班次仅收现金（不收 VISA 感应与 Suica）",
+          "note": "备选 19:10→19:22（赶 19:26 JR 仅 4 分钟太紧，需等 20:01）；末班 20:35→20:47（JR 需干等到 22:00）",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:28–18:35",
+          "place": "JR 室兰本线 登别 → 竹浦 → 返回 MUROYA HOUSE 入住",
+          "transport": "普通车 7 分钟 + 步行 3 分钟（13 分钟换乘缓冲）",
+          "cost": "晚餐已在温泉街解决",
+          "note": "无需赶 Nupur 17:00 取箱死线，到民宿直接泡源泉温泉休息",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=198-332+Takeura%2C+Shiraoi%2C+Hokkaido&destination_place_id=ChIJw09wsYxldV8R1hm22p19g7U",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day5",
+      "dayNumber": 5,
+      "date": "2027-01-14",
+      "title": "竹浦出发 → 札幌市区初探 · 冬季灯饰",
+      "subtitle": "2027 年 1 月 14 日（周四）· JR 7 日券 Day 2",
+      "sunsetBadge": "🌅 札幌 16:23",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "08:33–11:30",
+          "place": "从 JR 竹浦站 出发 → JR 南千岁站 换乘（两套车次方案）",
+          "transport": "方案 A（推荐·冬季零风险）：08:33 竹浦 → 09:18 苫小牧 ，转 09:38 千岁线普通车 → 约 10:00 抵南千岁\n方案 B（晚起·紧衔接）：10:33 竹浦 → 11:05 苫小牧，转 11:14 千岁线普通车 → 约 11:36 抵南千岁",
+          "cost": "JR 7 日券全含；竹浦 9 点档无车；方案 B 苫小牧换乘 9 分钟、南千岁仅约 6 分钟，雪天易延误",
+          "note": "选方案 A 多出约 1.5 小时，可刷 JR 券坐 1 站（3 分钟）去新千岁机场 逛拉面道场/伴手礼，11:25 折返南千岁登车",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E7%AB%B9%E6%B5%A6%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "11:42–12:22",
+          "place": "快速 Airport 63 南千岁 → JR 札幌站",
+          "transport": "40 分钟直达（JR-EAST 用 JR Pass 预约，¥0）",
+          "cost": "已订指定席（大人 3 人）：4号车 10D / 11C / 11D",
+          "note": "持已领实体票进站（11:42 档次请以实体票面车次号 Airport 61/63 为准），无需绑定 IC 卡",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E6%9C%AD%E5%B9%8C%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:22–13:30",
+          "place": "抵札幌站放行李（民宿 カサオリエンタル 或站内柜）+ 午餐",
+          "transport": "站内/民宿步行",
+          "cost": "约 ¥1,500–¥2,200/人",
+          "note": "先放行李至民宿或站内储物柜，饭后暖身展开市内漫步",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Casa+Oriental+Sapporo&destination_place_id=ChIJX_Aw440pC18RoZE21XkY6iA",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:45–14:45",
+          "place": "札幌市时计台（可选入内）",
+          "transport": "札幌站南口步行约 10 分钟",
+          "cost": "08:45–17:10；推荐买电视塔+时计台联票 ¥1,300/人（省 ¥250）",
+          "note": "约 30–45 分钟逛完",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E6%9C%AD%E5%B9%8C%E5%B8%82%E6%99%82%E8%A8%88%E5%8F%B0",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "15:00–16:00",
+          "place": "自由活动 / 地下步行空间躲雪取暖",
+          "transport": "步行 5–10 分钟",
+          "cost": "自由安排",
+          "note": "札幌站—大通—薄野地下通道全程贯通",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:23 札幌日落·🌌 蓝调 16:23–16:55（衔接电视塔黄昏城景与灯饰亮灯）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "16:15–17:45",
+          "place": "札幌电视塔日落城景 + 冬季灯饰步行",
+          "transport": "步行 5 分钟",
+          "cost": "09:00–22:00（末次入场 21:50）；单票 ¥1,200（已含联票）",
+          "note": "大通会场 12/25 已结束，顺着站前通（至 2/11）与南一条通/北三条广场（至 3/14）赏灯",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E3%81%95%E3%81%A3%E3%81%BD%E3%82%8D%E3%83%86%E3%83%AC%E3%83%93%E5%A1%94",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:30–20:30",
+          "place": "晚餐：薄野 / 狸小路商店街",
+          "transport": "地下街步行约 10 分钟",
+          "cost": "成吉思汗烤肉/味噌拉面约 ¥2,500–¥4,500/人",
+          "note": "可顺便步行至中岛公园 看 1 月限定灯饰",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%8B%B8%E5%B0%8F%E8%B7%AF%E5%95%86%E5%BA%97%E8%A1%97+%E6%9C%AD%E5%B9%8C",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day6",
+      "dayNumber": 6,
+      "date": "2027-01-15",
+      "title": "小樽运河与音乐盒堂一日往返",
+      "subtitle": "2027 年 1 月 15 日（周五）· JR 7 日券 Day 3",
+      "sunsetBadge": "🌅 小樽 16:25",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "09:15–10:00",
+          "place": "JR 札幌站 → JR 小樽站",
+          "transport": "快速 Airport/普通车约 35 分钟（7 日券全含，无需划座）",
+          "cost": "约每 15–20 分钟一班",
+          "note": "选周五避开周末高峰；靠右侧赏海岸雪景",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E6%9C%AD%E5%B9%8C%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "10:15–11:30",
+          "place": "小樽运河雪景漫步 & 仓库群",
+          "transport": "小樽站步行约 10 分钟",
+          "cost": "全天 24 小时免费开放",
+          "note": "桥栏积雪湿滑注意安全；游览船视当日冰情现场看",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%B0%8F%E6%A8%BD%E9%81%8B%E6%B2%B3+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "11:45–13:15",
+          "place": "午餐：堺町通商店街 或寿司街周边",
+          "transport": "步行 8–10 分钟",
+          "cost": "海鲜/寿司约 ¥2,500–¥4,500/人",
+          "note": "饭后可品尝甜品、逛北一硝子玻璃店",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%B0%8F%E6%A8%BD%E5%A0%BA%E7%94%BA%E9%80%9A%E3%82%8A%E5%95%86%E5%BA%97%E8%A1%97&destination_place_id=ChIJ6XWWhVrgCl8Rf9vktzxsHI0",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:30–15:30",
+          "place": "堺町通 → 小樽音乐盒堂本馆（整点蒸汽钟）",
+          "transport": "单向向南小樽方向步行，不走回头路",
+          "cost": "09:00–18:00 免费；注意：手作体验 12/20–1/15 停办",
+          "note": "逛完直接步行 7 分钟至 JR 南小樽站 乘车回札幌，免折返",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%B0%8F%E6%A8%BD%E3%82%AA%E3%83%AB%E3%82%B4%E3%83%BC%E3%83%AB%E5%A0%82+%E6%9C%AC%E9%A4%A8",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:25 小樽日落·🌌 蓝调 16:25–16:57（运河蓝调亮灯黄金时段，约 16:57 全黑）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "16:00–17:00（若看运河蓝调亮灯建议延至 17:15 后返程）",
+          "place": "南小樽返札幌 + 站区自由补逛",
+          "transport": "JR 南小樽 → 札幌约 35–40 分钟（7 日券全含）",
+          "cost": "自由活动",
+          "note": "百货/药妆店补冬装与暖贴",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:30–20:30",
+          "place": "晚餐：札幌站或薄野商圈",
+          "transport": "站内/地铁步行",
+          "cost": "汤咖喱/居酒屋/海鲜约 ¥2,000–¥4,000/人",
+          "note": "次日仍住札幌，节奏轻松",
+          "mapUrl": "",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day7",
+      "dayNumber": 7,
+      "date": "2027-01-16",
+      "title": "札幌深度（北海道神宫 · 白色恋人 · 札幌啤酒博物馆）",
+      "subtitle": "2027 年 1 月 16 日（周六）· JR 7 日券 Day 4",
+      "sunsetBadge": "🌅 札幌 16:26",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "08:30–09:45",
+          "place": "北海道神宫冬季参拜（雪中林道）",
+          "transport": "地铁东西线至「圆山公园」站 + 步行 15 分钟（地铁约 ¥250，JR 券不含）",
+          "cost": "07:00–16:00 免费；注意 1/1–1/25 期间通常暂停手写御朱印（仅提供书置朱印）",
+          "note": "上午光线通透人少，参道结冰注意防滑",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%8C%97%E6%B5%B7%E9%81%93%E7%A5%9E%E5%AE%AE+%E6%9C%AD%E5%B9%8C",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "10:00–12:00",
+          "place": "白色恋人公园",
+          "transport": "东西线至「宫之泽」站 10 分钟 + 步行 7 分钟",
+          "cost": "冬季 10:00–19:00；付费参观区 ¥1,200/人",
+          "note": "巧克力工坊见学 + 欧风中庭雪景",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%99%BD%E3%81%84%E6%81%8B%E4%BA%BA%E3%83%91%E3%83%BC%E3%82%AF+%E6%9C%AD%E5%B9%8C",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:15–13:30",
+          "place": "午餐：宫之泽或返市中心用餐",
+          "transport": "地铁约 20–25 分钟",
+          "cost": "约 ¥1,200–¥2,200/人",
+          "note": "下午回札幌站北口换乘巴士",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "14:00–15:30",
+          "place": "自由活动 / 札幌站采买补给",
+          "transport": "札幌站周边",
+          "cost": "自由安排",
+          "note": "提前备好次日 5 小时北上长途列车的零食饮水",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:26 札幌日落·🌌 蓝调 16:26–16:57（啤酒博物馆红砖雪夜亮灯时段）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "16:00–17:30",
+          "place": "札幌啤酒博物馆（雪夜红砖亮灯）",
+          "transport": "札幌站北口 2 号站台 188 路直达巴士约 10 分钟（约 ¥240，可刷 IC）",
+          "cost": "11:00–18:00（最晚入馆 17:30）；自由参观 ¥1,000/人（2026/7 新规已收费），导览团含 2 杯试饮 ¥2,000（需前一天 15:00 前预约）",
+          "note": "16:30 后外墙点灯最美；带好护照备查饮酒年龄（日本法定 20 岁）",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E3%82%B5%E3%83%83%E3%83%9D%E3%83%AD%E3%83%93%E3%83%BC%E3%83%AB%E5%8D%9A%E7%89%A9%E9%A4%A8+%E6%9C%AD%E5%B9%8C",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "17:45–19:45",
+          "place": "晚餐：札幌啤酒园（开拓使馆 / Lilac / ポプラ馆） 或札幌站",
+          "transport": "园区内步行",
+          "cost": "约 ¥3,500–¥5,500/人（ポプラ馆已于 2027/1/1 恢复营业，以官网当日为准）",
+          "note": "晚间确认次日 07:30 宗谷号运行状态，20:00 后早回民宿打包并买好次日早饭/零食",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E3%82%B5%E3%83%83%E3%83%9D%E3%83%AD%E3%83%93%E3%83%BC%E3%83%AB%E5%9C%92+%E6%9C%AD%E5%B9%8C",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day8",
+      "dayNumber": 8,
+      "date": "2027-01-17",
+      "title": "日本最北铁路纵贯 · 札幌 → 稚内（防波堤 & 野寒布岬）",
+      "subtitle": "2027 年 1 月 17 日（周日）· JR 7 日券 Day 5",
+      "sunsetBadge": "🌅 稚内（野寒布岬）16:18",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "06:45–07:15",
+          "place": "退房抵 JR 札幌站 · 补买火车便当与热饮",
+          "transport": "地铁/步行抵札幌站",
+          "cost": "持已领实体票进站候车",
+          "note": "提前核查 JR 宗谷线当日运行状态",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E6%9C%AD%E5%B9%8C%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "07:30–12:42",
+          "place": "特急 Soya（宗谷号） 札幌 → JR 稚内站",
+          "transport": "5 小时 12 分钟直达（JR-EAST 用 JR Pass 预约，¥0）",
+          "cost": "已订指定席（大人 3 人）：3号车 8D / 9C / 9D",
+          "note": "暴雪预警：若宗谷线停运，改搭高速巴士或直接南下旭川；天气备选：若 1/17 下午晴朗且预报 1/18 暴雪，可于 12:42 抵站存箱后改搭 13:30 巴士先去宗谷岬（15:20 返程，16:18 回站）",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E7%A8%9A%E5%86%85%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:55–13:45",
+          "place": "稚内斯菲尔酒店（Surfeel Hotel Wakkanai）寄存行李 + 简餐补给",
+          "transport": "稚内站步行约 3 分钟（北海道稚内市开运 1-2-2）",
+          "cost": "站内或港口简餐约 ¥1,200–¥2,000/人",
+          "note": "酒店紧邻北防波堤穹顶，海风极冷戴好防风面罩/围巾",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Surfeel+Hotel+Wakkanai&destination_place_id=ChIJC4FObLw8EF8Rl-gXt2cvVM4",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "14:00–14:40",
+          "place": "稚内港北防波堤穹顶",
+          "transport": "斯菲尔酒店旁步行即达",
+          "cost": "全天 24 小时免费开放",
+          "note": "古罗马廊柱配冬季冰柱积雪，风大拍完快撤",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%A8%9A%E5%86%85%E6%B8%AF%E5%8C%97%E9%98%B2%E6%B3%A2%E5%A0%A4%E3%83%89%E3%83%BC%E3%83%A0",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "14:55–16:35",
+          "place": "野寒布岬眺望礼文/利尻岛与夕阳",
+          "transport": "站前宗谷巴士约 15 分钟 + 步行 5 分钟（单程 ¥250 / 往返 ¥500）",
+          "cost": "岬角免费；野寒布岬水族馆 12/1–1/31 闭馆",
+          "note": "日落约 16:15–16:25，风雪过大可提前搭巴士返站",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E3%83%8E%E3%82%B7%E3%83%A3%E3%83%83%E3%83%97%E5%B2%AC+%E7%A8%9A%E5%86%85",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:18 稚内（野寒布岬）日落·🌌 蓝调 16:18–16:51（海角观赏夕阳与蓝调海面，约 16:51 全黑）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "17:00–18:00",
+          "place": "入住稚内斯菲尔酒店（Surfeel Hotel Wakkanai） · 暖身休整",
+          "transport": "巴士返稚内站后步行约 3 分钟",
+          "cost": "自由休整",
+          "note": "确认次日天气与宗谷岬巴士运行情况",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Surfeel+Hotel+Wakkanai&destination_place_id=ChIJC4FObLw8EF8Rl-gXt2cvVM4",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:15–20:00",
+          "place": "晚餐：稚内当地海鲜 / 帆立贝拉面 / 居酒屋",
+          "transport": "站前及中央商店街步行",
+          "cost": "约 ¥2,000–¥3,800/人",
+          "note": "稚内餐饮打烊早，建议 19:00 前入座",
+          "mapUrl": "",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day9",
+      "dayNumber": 9,
+      "date": "2027-01-18",
+      "title": "日本最北端宗谷岬 → JR 南下旭川",
+      "subtitle": "2027 年 1 月 18 日（周一）· JR 7 日券 Day 6",
+      "sunsetBadge": "🌅 宗谷岬 16:18 · 旭川 16:22",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "08:15–09:15",
+          "place": "早餐、斯菲尔酒店 退房并寄存行李（前台或稚内站，步行 3 分钟）",
+          "transport": "步行 5 分钟",
+          "cost": "09:20 前抵达稚内站前巴士总站 1 号站台",
+          "note": "备好现金（宗谷巴士不支持 Suica/Kitaca），确认取箱动线",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Surfeel+Hotel+Wakkanai&destination_place_id=ChIJC4FObLw8EF8Rl-gXt2cvVM4",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "09:30–12:04",
+          "place": "往返宗谷岬（日本最北端纪念碑）",
+          "transport": "天北宗谷岬线（1 号站台）：09:30 发 → 10:20 抵（停留约 44 分钟）→ 11:04 返程 → 12:04 返抵稚内站前",
+          "cost": "全天 24 小时免费；单程 ¥1,600（窗口购纪念往返券 ¥2,880 省 ¥320，仅现金/PayPay）",
+          "note": "冬季班次固定且精准衔接 13:01 列车；若遇暴雪停运则改逛站旁稚内副港市场",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%AE%97%E8%B0%B7%E5%B2%AC+%E6%97%A5%E6%9C%AC%E6%9C%80%E5%8C%97%E7%AB%AF%E3%81%AE%E5%9C%B0%E3%81%AE%E7%A2%91",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:05–12:45",
+          "place": "午餐：稚内站内简餐 / 买便当 + 取回寄存行李",
+          "transport": "步行 3–5 分钟",
+          "cost": "约 ¥1,000–¥1,800/人",
+          "note": "12:45 持已领实体票进站候车",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:01–16:45",
+          "place": "特急 Sarobetsu 4（佐吕别 4 号） 稚内 → JR 旭川站",
+          "transport": "3 小时 44 分钟直达（JR-EAST 用 JR Pass 预约，¥0）",
+          "cost": "已订指定席（大人 3 人）：2号车 7D / 8C / 8D",
+          "note": "乘车前需领取实体票，无需绑定 IC 卡；穿越宗谷雪原抵达旭川（运行以当日 JR 北海道公告为准）",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E6%97%AD%E5%B7%9D%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 宗谷岬 16:18 / 旭川 16:22 日落·🌌 蓝调 16:22–16:54（佐吕别号车窗可赏雪原黄昏）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "17:00–18:00",
+          "place": "入住 Hotel Crescent Asahikawa",
+          "transport": "旭川站步行约 8–10 分钟（雪厚可 3 人打车起步价）",
+          "cost": "已确认（15:00 后入住）",
+          "note": "放箱暖身休整 1 小时",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Hotel+Crescent+Asahikawa&destination_place_id=ChIJN9CBZg3mDF8RTtiM020WhcU",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:30–20:30",
+          "place": "晚餐：旭川站前 / 绿桥通・さんろく街（3・6 街）",
+          "transport": "酒店步行 5–10 分钟",
+          "cost": "旭川酱油拉面/新子烧/成吉思汗约 ¥2,000–¥4,000/人",
+          "note": "夜间低温可达 -13°C，注意保暖防滑",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E6%97%AD%E5%B7%9D%E5%B8%823%E6%9D%A1%E9%80%9A6%E4%B8%81%E7%9B%AE+%E3%81%95%E3%82%93%E3%82%8D%E3%81%8F%E8%A1%97",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day10",
+      "dayNumber": 10,
+      "date": "2027-01-19",
+      "title": "旭川市人文 + 美瑛白金青池冬季点灯 已更新 · 不去动物园",
+      "subtitle": "2027 年 1 月 19 日（周二）· JR 7 日券最后一天",
+      "sunsetBadge": "🌅 旭川 / 美瑛青池 16:23",
+      "noteBox": "本天弹性说明：上午松弛逛永山酒造与拉面村；下午用好 JR 7 日券最后一天往返美瑛看冬季青池点灯。若当天严寒或不想户外等待点灯，可直接跳过美瑛，全程留给常磐公园美术馆 + 平和通买物公园 + 旭川站 Aeon Mall 休闲购物。",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "09:10–10:45",
+          "place": "男山酒造资料馆（男山 Sake Park）",
+          "transport": "旭川站搭道北巴士约 20 分钟（约 ¥280–¥350，不收 Suica，备现金）",
+          "cost": "09:00–17:00 免费入馆",
+          "note": "冬季酿酒季，可试饮与购伴手礼（带好护照备查年龄）",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%94%B7%E5%B1%B1%E9%85%92%E9%80%A0%E3%82%8A%E8%B3%87%E6%96%99%E8%88%98&destination_place_id=ChIJDe8g6qDmDF8RbXtV31xC5Ng",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "11:00–12:15",
+          "place": "午餐：旭川拉面村（Powers 购物中心内）",
+          "transport": "男山打车 5–10 分钟或搭巴士至永山 11 条 4 丁目",
+          "cost": "11:00–20:00 免费入场；拉面约 ¥850–¥1,250/碗",
+          "note": "建议 11:00 开门就到避开团队高峰；旁有 Uniqlo / GU / ABC-Mart",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E3%81%82%E3%81%95%E3%81%B2%E3%81%8B%E3%82%8F%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E6%9D%91+%E6%97%AD%E5%B7%9D",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:30–14:15",
+          "place": "返回市区 · 自由活动 / 北海道立旭川美术馆",
+          "transport": "永山 6 条 4 丁目搭道北巴士 62/63/663 路返旭川站（22–25 分钟，¥330；或南永山站刷 JR 7 日券约 10 分钟）",
+          "cost": "美术馆周二正常开放 09:30–17:00（末次 16:30），常设展 ¥260/人",
+          "note": "就在酒店旁的常磐公园内；也可改去旭川站 Aeon Mall 喝咖啡休整",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E5%8C%97%E6%B5%B7%E9%81%93%E7%AB%8B%E6%97%AD%E5%B7%9D%E7%BE%8E%E8%A1%93%E9%A4%A8&destination_place_id=ChIJVbfn4QrmDF8Rc6OtJgEh-vU",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "14:35–15:08",
+          "place": "JR 富良野线 JR 旭川站 → JR 美瑛站",
+          "transport": "33 分钟（JR 7 日券全含，普通车免划座）",
+          "cost": "提前 15 分钟回旭川站候车",
+          "note": "如放弃美瑛，下午起自由留旭川市区",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E6%97%AD%E5%B7%9D%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "15:34–15:56",
+          "place": "道北巴士 39/42 路 美瑛站 → 白金青池入口",
+          "transport": "约 22 分钟，单程 ¥800/人（请备现金）",
+          "cost": "冬季班次稀疏，务必核对当日站牌",
+          "note": "下车步行约 5 分钟至观景步道",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:23 旭川 / 美瑛青池日落·🌌 蓝调 16:23–16:54（抵青池后即迎蓝调与冬季点灯）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "16:00–17:50",
+          "place": "美瑛白金青池（冬季点灯）",
+          "transport": "步道步行（注意结冰防滑）",
+          "cost": "免费免预约；1 月固定 17:00 亮灯至 21:00（约 15 分钟循环）",
+          "note": "青池売店约 16:00 关门（15:56 抵达基本赶不上），务必在美瑛站前先买好热饮与暖贴，准备在 -10°C 户外等约 1 小时",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E7%99%BD%E9%87%91%E9%9D%92%E3%81%84%E6%B1%A0&destination_place_id=ChIJbyoi3mLMDF8RnndLnx8YzQQ",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:05–18:30",
+          "place": "道北巴士 42 路（末班） 白金青池入口 → 美瑛站",
+          "transport": "约 20–25 分钟，单程 ¥800/人",
+          "cost": "务必 17:45 前排队（末班有满员风险）",
+          "note": "18:30 抵美瑛站换乘 JR 仅约 10 分钟，偏紧；若遇暴雪先确认是否停运或改提前班次/包车",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:40–19:13",
+          "place": "JR 富良野线 美瑛站 → 旭川站",
+          "transport": "33 分钟（JR 7 日券全含）",
+          "cost": "备选晚一班：19:54 → 20:27",
+          "note": "JR 7 日券今晚到期",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "19:25–20:45",
+          "place": "晚餐：旭川站前 / さんろく街",
+          "transport": "步行 5–10 分钟",
+          "cost": "约 ¥2,000–¥4,000/人",
+          "note": "确认次日 07:06 机场巴士（旭川站 9 号站台，¥1,000 现金），完成蒲田酒店线上预登记",
+          "mapUrl": "",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day11",
+      "dayNumber": 11,
+      "date": "2027-01-20",
+      "title": "飞回东京 · 蒲田寄存 · 机动自由行（拟逛秋叶原） 已更新 · 弹性安排",
+      "subtitle": "2027 年 1 月 20 日（周三）",
+      "sunsetBadge": "🌅 东京 16:55",
+      "noteBox": "本天弹性说明：已取消明治神宫与 Shibuya Sky 固定场次，无需抢票。JR 京滨东北线可从蒲田一站直达秋叶原，也可同线顺逛上野阿美横丁、东京站一番街或银座，随到随走。",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "06:40–07:50",
+          "place": "退房 → JR 旭川站 9 号站台 → 旭川机场",
+          "transport": "07:06 → 07:50（¥1,000/人，不收 Suica 备现金）",
+          "cost": "衔接 09:25 航班",
+          "note": "大雪备选打车约 ¥5,600–¥7,200/车；早餐可在机场简餐",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E6%97%AD%E5%B7%9D%E9%A7%85+%E5%8C%97%E6%B5%B7%E9%81%93",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "09:25–11:10",
+          "place": "旭川机场 → 羽田机场 T2 （NH4782 / HD082）",
+          "transport": "航程 1 小时 45 分钟",
+          "cost": "已出票（无餐，2×23kg 托运）",
+          "note": "取箱后直奔蒲田酒店寄存",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Haneda+Airport+Terminal+2%2C+Tokyo&destination_place_id=ChIJU1q2SPRjGGARCVGfybuffMA",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "11:45–12:30",
+          "place": "蒲田知乡酒店（Chisun Hotel Kamata）寄存行李",
+          "transport": "京急巴士 蒲95 约 35–43 分钟（¥310，注意为普通公交无行李舱，3 人大箱建议改搭京急电车或打车）",
+          "cost": "入住 15:00–00:00；退房 10:00 前",
+          "note": "请确认已完成邮件要求的线上预登记",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Chisun+Hotel+Kamata&destination_place_id=ChIJ89HaNCiGil8RxAiy3VJVz3Q",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "12:30–13:30",
+          "place": "午餐：蒲田站周边",
+          "transport": "步行 5–10 分钟",
+          "cost": "炸猪排 / 羽根饺子 / 拉面约 ¥1,200–¥2,000/人",
+          "note": "饭后视体力决定下午逛街方向",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "13:30–18:30",
+          "place": "【机动自由行】主力推荐：秋叶原自由逛",
+          "transport": "JR 京滨东北线直达（JR 蒲田站 → JR 秋叶原站 约 24–27 分钟，单程 ¥350（往返 ¥700））",
+          "cost": "周三常规营业：\n• Yostar Official Shop JR 秋叶原站店：11:00–21:00（饮品区 12:00–20:00）\n• 秋叶原无线电会馆：10:00–20:00（4F AmiAmi 11:00–20:00）\n• 寿屋秋叶原馆：12:00–20:00\n• Yodobashi Akiba：09:30–22:00",
+          "note": "• 2026/11/1 起日本免税改为先付含税全款后退税，大额采购务必随身带护照\n• 备选：同线多坐 2 站逛上野阿美横丁，或东京站一番街 / 银座",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=JR%E8%92%B2%E7%94%B0%E9%A7%85+%E6%9D%B1%E4%BA%AC",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 16:55 东京日落·🌌 蓝调 16:55–17:23（秋叶原自由逛期间天黑亮灯）"
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "18:30–20:30",
+          "place": "晚餐：Yodobashi Akiba 8F 餐厅层 / 秋叶原或蒲田",
+          "transport": "8F 营业 11:00–23:00；JR 直达返蒲田约 26 分钟",
+          "cost": "约 ¥2,000–¥4,000/人",
+          "note": "回酒店整理打包 2×23kg 托运行李，准备次日早班机",
+          "mapUrl": "",
+          "sunsetText": ""
+        }
+      ]
+    },
+    {
+      "id": "day12",
+      "dayNumber": 12,
+      "date": "2027-01-21",
+      "title": "羽田直飞返回深圳",
+      "subtitle": "2027 年 1 月 21 日（周四）",
+      "sunsetBadge": "🌅 东京 16:57 · 深圳 18:04",
+      "noteBox": "",
+      "items": [
+        {
+          "isSunsetDivider": false,
+          "time": "06:45–07:20",
+          "place": "起床简餐、退房",
+          "transport": "蒲田知乡酒店前台/自助退房",
+          "cost": "10:00 前退房",
+          "note": "核查护照、2026/11 新规退税单据及待核验商品（勿提前托运）、充电宝（严禁托运）",
+          "mapUrl": "",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "07:20–08:00",
+          "place": "蒲田 → 羽田机场 T2",
+          "transport": "注意 蒲95 为普通公交无行李舱且平日无 07:20 整点发车，3 人多箱建议改搭出租车或经京急蒲田站 换乘",
+          "cost": "建议国际线起飞前 3 小时（08:00）抵达",
+          "note": "2026/11 起日本实施机场核验退税新规，务必 08:00 前抵 T2 预留退税核验、托运与安检时间（机场早餐约 ¥800–¥1,500/人）",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Haneda+Airport+Terminal+2%2C+Tokyo&destination_place_id=ChIJU1q2SPRjGGARCVGfybuffMA",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": false,
+          "time": "11:00–15:30",
+          "place": "NH965 羽田 T2 → 深圳宝安国际机场 (SZX)",
+          "transport": "当地时间 15:30 抵达（慢于日本 1 小时）",
+          "cost": "已出票（含餐，2×23kg 托运）",
+          "note": "行程圆满结束 🎉",
+          "mapUrl": "https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%AE%9D%E5%AE%89%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=440300&callnative=1",
+          "sunsetText": ""
+        },
+        {
+          "isSunsetDivider": true,
+          "time": "",
+          "place": "",
+          "transport": "",
+          "cost": "",
+          "note": "",
+          "mapUrl": "",
+          "sunsetText": "🌅 东京 16:57 日落（蓝调 16:57–17:24）·深圳 18:04 日落（蓝调 18:04–18:28）"
+        }
+      ]
+    }
+  ],
+  "checklistGroups": [
+    {
+      "title": "🛂 证件、金融与通信",
+      "items": [
+        {
+          "id": "p1",
+          "title": "护照原件 + 签证与入境码",
+          "detail": "检查护照有效期 ≥ 6 个月，备好电子/纸质签与 Visit Japan Web (VJW) 入境/海关二维码截图；全程随身携带护照（用于 2026/11 免税新规核验及购酒查龄）。"
+        },
+        {
+          "id": "c5",
+          "title": "日元现金与硬币零钱",
+          "detail": "旭川/永山/美瑛道北巴士、旭川机场巴士（¥1,000）、登别返程道南巴士及宗谷岬纪念往返券（¥2,880）均不支持 Suica/Kitaca，建议每人随身备足日元纸币与 ¥100/¥500 硬币。"
+        },
+        {
+          "id": "p2",
+          "title": "信用卡 & 交通卡（Suica / PASMO）",
+          "detail": "携带 Visa / Mastercard 实体卡（支持感应支付，适用札幌周六地铁 ¥520 封顶与酒店/大额消费），提前开通境外支付提醒；手机 Apple Pay 或实体 Suica 预先充值（东京电车、便利店、札幌地铁/188 路巴士使用）。"
+        },
+        {
+          "id": "p3",
+          "title": "日本流量卡 / eSIM & 离线备份",
+          "detail": "提前买好并测试日本上网卡或开通国际漫游；将本行程单「添加到主屏幕」离线缓存，并保存机票、酒店及 JR 预约确认单截图（宗谷线雪原段信号弱）。"
+        }
+      ]
+    },
+    {
+      "title": "🧥 北海道 -13°C 冬季保暖与防滑装备",
+      "items": [
+        {
+          "id": "p4",
+          "title": "防风保暖「洋葱式」穿搭",
+          "detail": "防风防水中长款羽绒服（应对稚内/函馆山顶强海风）、发热内衣/羊毛打底、中层抓绒/毛衣、防风加绒裤（日本室内暖气很足，内层方便穿脱）。"
+        },
+        {
+          "id": "p5",
+          "title": "防水防滑雪地靴 + 简易冰爪（鞋钉）",
+          "detail": "登别地狱谷夜间木道、函馆元町坡道、小樽运河与美瑛青池步道冬季结冰严重，防滑靴必备，建议再备一副便携可拆卸防滑鞋钉。"
+        },
+        {
+          "id": "p6",
+          "title": "护耳帽、触屏手套、围巾/面罩与厚羊毛袜",
+          "detail": "稚内海边与函馆山顶风寒体感常低于 -15°C，务必保护耳朵、面部和手指；厚羊毛袜多备 1–2 双防湿。"
+        },
+        {
+          "id": "p7",
+          "title": "暖贴 / 足贴 & 保湿用品",
+          "detail": "贴身暖贴与鞋底足贴（1/19 美瑛青池 -10°C 户外等点灯 1 小时极实用）；冬季暖气房极干燥，备好润唇膏、护手霜与保湿面霜。"
+        },
+        {
+          "id": "p10",
+          "title": "防风折叠伞（务必带伞）",
+          "detail": "函馆、登别沿海在 0°C 附近常遇湿雪或雨夹雪，东京/江之岛也有偶发阵雨；建议备一把轻便结实的防风折叠伞（遇到稚内/山顶强风吹雪时改用防风帽）。"
+        }
+      ]
+    },
+    {
+      "title": "🧳 行李分装、数码与日用药品",
+      "items": [
+        {
+          "id": "c6",
+          "title": "1/10 羽田过夜随身包分装",
+          "detail": "深圳打包时把 1/10 当晚过夜衣物、洗漱小样和次日江之岛轻装用品装入随身背包，落地羽田 T2 后直接将大行李箱存入储物柜或 T3 24h 人工寄存。"
+        },
+        {
+          "id": "p8",
+          "title": "充电宝（严禁托运！）& 充电插头",
+          "detail": "充电宝（≤100Wh、标识清晰）必须随身登机，低温掉电快建议人手备一个；日本两脚扁插（100V）与国内两脚通用，如带三脚插头请备 3 转 2 转换头及多口充电器。"
+        },
+        {
+          "id": "p9",
+          "title": "行李箱预留空间 & 常用药品/日用品",
+          "detail": "ANA 经济舱每人含 2×23kg 托运，预留秋叶原及北海道伴手礼空间（可带折叠购物袋、便携保温杯、雪地墨镜）；备好常用感冒药、肠胃药、晕车药与创可贴（避开含麻黄碱/可待因违禁成分）。"
+        }
+      ]
+    },
+    {
+      "title": "🎫 行前预约、取票与防踩坑核验",
+      "items": [
+        {
+          "id": "c1",
+          "title": "JR 7 日券兑换与 4 段实体指定席票提前领取（务必 1/12 办完）",
+          "detail": "函馆站 JR Pass 窗口营业时间为 10:00–18:00，且 JR-EAST 用第三方 JR Pass 预约的指定席须在乘车日前一日 21:00 前领实体票，逾期自动取消。务必于 1/12 10:00 后在函馆站指定 1/13 启用并一次领齐：1/13 北斗 5 号 (08:56)、1/14 快速 Airport 63 (11:42)、1/17 宗谷号 (07:30)、1/18 佐吕别 4 号 (13:01)（无需绑定 IC 卡）；1/19 旭川↔美瑛为普通车免划座。"
+        },
+        {
+          "id": "c2",
+          "title": "「函馆游览特别套票 2026」兑换与第 3 人确认",
+          "detail": "Trip.com 已订成人 × 2（含 1 张交通票 + 12 张 Trip Coins 设施点数票），需 1/12 09:00 后在 JR 函馆站内观光案内所凭 QR 兑换纸本票；请确认第 3 人是否现场补购（¥3,700）或单买。"
+        },
+        {
+          "id": "c3",
+          "title": "札幌啤酒博物馆导览团（可选，1/16）",
+          "detail": "如需参加含 2 杯试饮的日文导览（¥2,000），最晚前一天 15:00 JST 官网预约；否则现场购自由参观票（¥1,000）。"
+        },
+        {
+          "id": "c4",
+          "title": "酒店免费取消、线上预登记与竹浦放箱确认",
+          "detail": "旭川 Hotel Crescent Asahikawa 为 2027/1/16 00:00 前免费取消；东京蒲田知乡酒店为 2027/1/19 23:59 前免费取消，且必须提前完成线上预登记（online pre-check-in）；出发前请在 Airbnb/IG 联系竹浦民宿 MUROYA HOUSE 确认 1/13 12:25 提前放箱。"
+        },
+        {
+          "id": "c7",
+          "title": "出发前与在日暴雪/免税核验",
+          "detail": "1/16 晚与 1/17 早重点查看天气看板的 JR 宗谷线运行状态；1/21 返程羽田 T2 提前 3 小时到达，2026/11 新规免税待核验商品勿提前托运。"
+        }
+      ]
+    }
+  ],
+  "budgetItems": [
+    {
+      "name": "羽田行李寄存（18–20h）",
+      "date": "1/10–1/11",
+      "amountText": "¥600 – ¥2,000",
+      "minJpy": 600,
+      "maxJpy": 2000,
+      "note": "T2 投币柜 ¥600–¥1,500 或 T3 24h 人工 ¥1,000–¥2,000"
+    },
+    {
+      "name": "东京机场及江之岛电车（3 段）",
+      "date": "1/10–1/11",
+      "amountText": "¥2,205 – ¥2,420",
+      "minJpy": 2205,
+      "maxJpy": 2420,
+      "note": "Google Maps 实查：羽田→大森海岸 ¥278–¥280 + 大森→江之岛 ¥920–¥1,020 + 江之岛→羽田 ¥1,007–¥1,120"
+    },
+    {
+      "name": "江之岛景点套票",
+      "date": "1/11",
+      "amountText": "¥1,100 – ¥1,550",
+      "minJpy": 1100,
+      "maxJpy": 1550,
+      "note": "官方日间套票（不含岩屋 ¥1,100 / 含岩屋 ¥1,550）"
+    },
+    {
+      "name": "函馆机场巴士 → JR 函馆站",
+      "date": "1/11",
+      "amountText": "¥500 – ¥700",
+      "minJpy": 500,
+      "maxJpy": 700,
+      "note": "20:20 空港直达巴士 ¥700 / 路线巴士 ¥500"
+    },
+    {
+      "name": "函馆套票现场补购（未购票者）",
+      "date": "1/12",
+      "amountText": "¥0 – ¥3,700",
+      "minJpy": 0,
+      "maxJpy": 3700,
+      "note": "已购 Trip.com 套票者 ¥0；未购票者现场补购 ¥3,700（单买 ¥4,100）"
+    },
+    {
+      "name": "登别地方巴士（JR 登别站↔登别温泉）",
+      "date": "1/13",
+      "amountText": "¥900",
+      "minJpy": 900,
+      "maxJpy": 900,
+      "note": "道南巴士单程 ¥450 × 2（不支持 Suica；18:00 返程普通班次仅收现金）"
+    },
+    {
+      "name": "札幌市内地铁 / 巴士（3 天）",
+      "date": "1/14–1/16",
+      "amountText": "¥1,000 – ¥1,650",
+      "minJpy": 1000,
+      "maxJpy": 1650,
+      "note": "1/16 地铁 3 段 ¥750（周六感应支付封顶 ¥520）+ 188 路往返 ¥480 + 机动地铁 ¥0–¥420"
+    },
+    {
+      "name": "札幌景点门票（白色恋人+啤酒+电视塔）",
+      "date": "1/14–1/16",
+      "amountText": "¥3,400 – ¥4,500",
+      "minJpy": 3400,
+      "maxJpy": 4500,
+      "note": "白色恋人 ¥1,200 + 啤酒自由 ¥1,000/导览 ¥2,000 + 电视塔 ¥1,200/联票 ¥1,300"
+    },
+    {
+      "name": "稚内地方巴士（野寒布岬+宗谷岬）",
+      "date": "1/17–1/18",
+      "amountText": "¥3,380 – ¥3,700",
+      "minJpy": 3380,
+      "maxJpy": 3700,
+      "note": "野寒布岬往返 ¥500 + 宗谷岬纪念往返券 ¥2,880（单买 ¥1,600×2=¥3,200，仅现金/PayPay）"
+    },
+    {
+      "name": "旭川市区巴士 + 美瑛青池巴士（+可选美术馆）",
+      "date": "1/19",
+      "amountText": "¥1,850 – ¥2,520",
+      "minJpy": 1850,
+      "maxJpy": 2520,
+      "note": "市区巴士 ¥250–¥660 + 美瑛↔青池往返 ¥1,600（+可选美术馆 ¥260）"
+    },
+    {
+      "name": "旭川站 → 旭川机场巴士",
+      "date": "1/20",
+      "amountText": "¥1,000",
+      "minJpy": 1000,
+      "maxJpy": 1000,
+      "note": "07:06 班次，2026/12/1 调价后 ¥1,000（现金）"
+    },
+    {
+      "name": "东京交通（羽田→蒲田 + 蒲田↔秋叶原）",
+      "date": "1/20",
+      "amountText": "¥1,010",
+      "minJpy": 1010,
+      "maxJpy": 1010,
+      "note": "京急巴士 蒲95 直达 ¥310 + JR 京滨东北线往返 ¥700（单程 ¥350）"
+    },
+    {
+      "name": "蒲田 → 羽田机场 T2",
+      "date": "1/21",
+      "amountText": "¥310",
+      "minJpy": 310,
+      "maxJpy": 310,
+      "note": "京急电车/蒲95 约 ¥310–¥350；3 人多箱建议打车约 ¥2,500–¥3,500/车"
+    },
+    {
+      "name": "现场城市住宿税（若适用）",
+      "date": "1/18–1/20",
+      "amountText": "¥0 – ¥600",
+      "minJpy": 0,
+      "maxJpy": 600,
+      "note": "估算"
+    }
+  ],
+  "diningMinJpy": 49500,
+  "diningMaxJpy": 82500
+}
