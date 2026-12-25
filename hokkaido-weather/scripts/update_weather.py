@@ -22,6 +22,7 @@ import gzip
 import http.client
 import json
 import math
+import random
 import re
 import sys
 import time
@@ -39,6 +40,10 @@ JST = timezone(timedelta(hours=9))
 USER_AGENT = "hokkaido-weather-dashboard/2.0 (+https://github.com)"
 
 
+class RateLimitedError(RuntimeError):
+    """Raised when an upstream API remains rate-limited (HTTP 429) after all retries."""
+
+
 def http_get_text(url: str, timeout: int = 20, retries: int = 3) -> str:
     headers = {
         "User-Agent": USER_AGENT,
@@ -46,6 +51,7 @@ def http_get_text(url: str, timeout: int = 20, retries: int = 3) -> str:
     }
     last_exc = None
     for attempt in range(retries + 1):
+        retry_after = None
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -61,17 +67,37 @@ def http_get_text(url: str, timeout: int = 20, retries: int = 3) -> str:
                 return raw.decode("utf-8", errors="replace")
         except urllib.error.HTTPError as exc:
             last_exc = exc
-            if exc.code not in (408, 429) and exc.code < 500:
+            if exc.code == 429:
+                ra = exc.headers.get("Retry-After") if exc.headers else None
+                if ra:
+                    try:
+                        retry_after = max(10.0, min(70.0, float(ra.strip())))
+                    except ValueError:
+                        retry_after = None
+            elif exc.code != 408 and exc.code < 500:
                 raise
         except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, OSError) as exc:
             last_exc = exc
         if attempt < retries:
-            time.sleep(1.5 * (2 ** attempt))
+            if isinstance(last_exc, urllib.error.HTTPError) and last_exc.code == 429:
+                schedule = (20.0, 40.0, 65.0)
+                base_wait = retry_after if retry_after is not None else schedule[min(attempt, len(schedule) - 1)]
+                wait = base_wait + random.uniform(0.5, 3.5)
+                print(
+                    f"[warn] HTTP 429 on {url[:80]}... sleeping {wait:.1f}s (attempt {attempt + 1}/{retries})",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            else:
+                wait = 1.5 * (2 ** attempt)
+            time.sleep(wait)
+    if isinstance(last_exc, urllib.error.HTTPError) and last_exc.code == 429:
+        raise RateLimitedError(f"HTTP 429 persisted after {retries} retries: {url[:100]}") from last_exc
     raise last_exc
 
 
-def http_get_json(url: str, timeout: int = 20):
-    return json.loads(http_get_text(url, timeout=timeout))
+def http_get_json(url: str, timeout: int = 20, retries: int = 3):
+    return json.loads(http_get_text(url, timeout=timeout, retries=retries))
 
 
 def r1(v):
@@ -211,17 +237,36 @@ def fetch_open_meteo_layers():
         print(f"[warn] JMA 1-3d temp fetch skipped (falling back to ECMWF): {exc}", file=sys.stderr)
 
     # 1) ECMWF IFS HRES 9km (up to 15 days + past 31 days for smooth overlap/fallback)
+    #    Pace requests slightly to avoid bursting Open-Meteo shared-IP limits.
+    time.sleep(2.0)
     ecmwf_url = (
         f"https://api.open-meteo.com/v1/ecmwf"
         f"?latitude={lats}&longitude={lons}"
         f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum"
         f"&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo"
     )
-    ecmwf_raw = http_get_json(ecmwf_url, timeout=25)
-    ecmwf_list = ecmwf_raw if isinstance(ecmwf_raw, list) else [ecmwf_raw]
+    try:
+        ecmwf_raw = http_get_json(ecmwf_url, timeout=25, retries=4)
+        ecmwf_list = ecmwf_raw if isinstance(ecmwf_raw, list) else [ecmwf_raw]
+        if len(ecmwf_list) != len(STATIONS):
+            raise ValueError(f"Expected {len(STATIONS)} ECMWF items, got {len(ecmwf_list)}")
+    except Exception as exc:
+        print(f"[warn] ECMWF HRES batch failed, falling back to per-station: {exc}", file=sys.stderr, flush=True)
+        ecmwf_list = []
+        for idx, s in enumerate(STATIONS):
+            if idx > 0:
+                time.sleep(2.5)
+            single_url = (
+                f"https://api.open-meteo.com/v1/ecmwf"
+                f"?latitude={s['lat']:.4f}&longitude={s['lon']:.4f}"
+                f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum"
+                f"&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo"
+            )
+            ecmwf_list.append(http_get_json(single_url, timeout=25, retries=3))
 
     # 2) ECMWF IFS 0.25° Ensemble (51 members, 15 days)
     #    Batch first; on failure fall back to per-station requests; degrade missing stations to None.
+    time.sleep(2.0)
     ecmwf_ens_url = (
         f"https://ensemble-api.open-meteo.com/v1/ensemble"
         f"?latitude={lats}&longitude={lons}"
@@ -255,6 +300,7 @@ def fetch_open_meteo_layers():
                 ecmwf_ens_list.append(None)
 
     # 3) Optional GEFS 0.5° Ensemble (35 days, coarse extended trend for Days 16-35)
+    time.sleep(2.0)
     gefs_list, land_map = None, {}
     try:
         gefs_url = (
@@ -729,8 +775,29 @@ def main():
     ecmwf_end_idx = 44  # today + 14 days = 15-day ECMWF IFS window
     past_dates = dates[: today_idx + 1]
 
+    out_path = Path(args.out)
     print(f"Updating Hokkaido weather for JST date {today_jst.isoformat()}...")
-    ecmwf_list, ecmwf_ens_list, gefs_list, land_map, jma_list = fetch_open_meteo_layers()
+    try:
+        ecmwf_list, ecmwf_ens_list, gefs_list, land_map, jma_list = fetch_open_meteo_layers()
+    except RateLimitedError as exc:
+        if out_path.exists():
+            is_fresh = False
+            try:
+                existing = json.loads(out_path.read_text(encoding="utf-8"))
+                gen_at = str(existing.get("generated_at") or "").replace(" JST", "").strip()
+                gen_dt = datetime.strptime(gen_at, "%Y-%m-%d %H:%M").replace(tzinfo=JST)
+                age_sec = (now_jst - gen_dt).total_seconds()
+                is_fresh = 0 <= age_sec < 24 * 3600
+            except Exception:
+                age_sec = time.time() - out_path.stat().st_mtime
+                is_fresh = age_sec < 24 * 3600
+            if is_fresh:
+                print(
+                    f"[warn] Open-Meteo shared-IP 429 persisted ({exc}); keeping existing latest.json for next scheduled run.",
+                    file=sys.stderr,
+                )
+                return
+        raise
 
     ecmwf_end_idx = today_idx + 14
     ec0_daily = (ecmwf_list[0].get("daily") or {}) if ecmwf_list else {}
@@ -787,7 +854,6 @@ def main():
         "cities": cities_out,
     }
 
-    out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))

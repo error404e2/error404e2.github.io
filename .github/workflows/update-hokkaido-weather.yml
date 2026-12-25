@@ -2,8 +2,8 @@ name: Update Hokkaido Weather Data
 
 on:
   schedule:
-    # Run every 4 hours (01:15, 05:15, 09:15, 13:15, 17:15, 21:15 JST)
-    - cron: "15 0,4,8,12,16,20 * * *"
+    # Run every 4 hours at off-peak minute :37 (01:37, 05:37, 09:37, 13:37, 17:37, 21:37 JST)
+    - cron: "37 0,4,8,12,16,20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -37,5 +37,6 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "chore(hokkaido-weather): update latest weather data"
+            git pull --rebase --autostash origin main
             git push
           fi
