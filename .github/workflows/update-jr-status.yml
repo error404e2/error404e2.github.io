@@ -75,6 +75,10 @@ jobs:
                       ap.get("cancelled"),
                       ap.get("diverted"),
                       ap.get("route_alerts"),
+                      tuple(
+                          (f.get("no"), f.get("dir"), f.get("status"), f.get("est"))
+                          for f in (ap.get("flights") or [])
+                      ),
                   )
               return sig
 

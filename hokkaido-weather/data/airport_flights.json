@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-26 10:43 JST",
-  "fetched_at_utc": "2026-12-26T01:43:13Z",
+  "fetched_at": "2026-12-26 15:46 JST",
+  "fetched_at_utc": "2026-12-26T06:46:23Z",
   "airports": {
     "ZGSZ": {
       "ok": true,
@@ -10,27 +10,1046 @@
       "name": "深圳宝安机场",
       "source": "深圳机场官网实时航班动态",
       "source_url": "https://www.szairport.com/szairport/cfhb/Departure_Arrival.shtml",
-      "source_updated": "2026-12-26 09:43 CST",
-      "fetched_at_utc": "2026-12-26T01:43:13Z",
+      "source_updated": "2026-12-26 14:46 CST",
+      "fetched_at_utc": "2026-12-26T06:46:23Z",
       "total": 1183,
-      "delayed": 8,
-      "delayed_today": 36,
+      "delayed": 12,
+      "delayed_today": 53,
       "cancelled": 0,
       "diverted": 0,
       "diverted_supported": true,
       "dep": {
         "total": 590,
-        "delayed": 2,
+        "delayed": 3,
         "cancelled": 0,
         "diverted": 0
       },
       "arr": {
         "total": 593,
-        "delayed": 6,
+        "delayed": 9,
         "cancelled": 0,
         "diverted": 0
       },
       "route_alerts": [],
+      "flights_complete": false,
+      "flights": [
+        {
+          "no": "NH965",
+          "al": [
+            "ZH3208"
+          ],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "15:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "NH966",
+          "al": [
+            "ZH3207"
+          ],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "17:25",
+          "est": "",
+          "status": "normal",
+          "status_text": "开始值机",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "ZH9911",
+          "al": [
+            "CA3811",
+            "KY9455"
+          ],
+          "dir": "D",
+          "peer": "青岛",
+          "code": "",
+          "sched": "07:15",
+          "est": "07:52",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ5123",
+          "al": [],
+          "dir": "D",
+          "peer": "盐城",
+          "code": "",
+          "sched": "07:30",
+          "est": "08:03",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HO1890",
+          "al": [
+            "ZH5222",
+            "MU3883"
+          ],
+          "dir": "D",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "07:40",
+          "est": "08:14",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "9C6873",
+          "al": [],
+          "dir": "D",
+          "peer": "宁波",
+          "code": "",
+          "sched": "07:45",
+          "est": "08:17",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9841",
+          "al": [
+            "CA3849",
+            "KY9409"
+          ],
+          "dir": "D",
+          "peer": "南京",
+          "code": "",
+          "sched": "07:55",
+          "est": "08:32",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ3351",
+          "al": [],
+          "dir": "D",
+          "peer": "常州",
+          "code": "",
+          "sched": "08:00",
+          "est": "08:35",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ5101",
+          "al": [
+            "GJ3255"
+          ],
+          "dir": "D",
+          "peer": "义乌",
+          "code": "",
+          "sched": "08:00",
+          "est": "08:34",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ3963",
+          "al": [
+            "MF1216"
+          ],
+          "dir": "D",
+          "peer": "青岛",
+          "code": "",
+          "sched": "08:05",
+          "est": "08:39",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ3089",
+          "al": [
+            "MF9225"
+          ],
+          "dir": "D",
+          "peer": "首尔仁川",
+          "code": "",
+          "sched": "08:15",
+          "est": "08:59",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9501",
+          "al": [
+            "CA3501",
+            "KY9283"
+          ],
+          "dir": "D",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "08:20",
+          "est": "08:52",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9601",
+          "al": [
+            "CA3623",
+            "KY9335"
+          ],
+          "dir": "D",
+          "peer": "沈阳",
+          "code": "",
+          "sched": "08:30",
+          "est": "09:17",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9511",
+          "al": [
+            "CA3475",
+            "KY9293"
+          ],
+          "dir": "D",
+          "peer": "上海浦东",
+          "code": "",
+          "sched": "08:35",
+          "est": "09:09",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ8075",
+          "al": [],
+          "dir": "D",
+          "peer": "曼谷",
+          "code": "",
+          "sched": "09:00",
+          "est": "09:38",
+          "status": "delayed",
+          "status_text": "延误·已于09:38起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH228",
+          "al": [
+            "CA7972"
+          ],
+          "dir": "D",
+          "peer": "哈尔滨",
+          "code": "",
+          "sched": "09:20",
+          "est": "09:58",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9818",
+          "al": [
+            "CA3848",
+            "KY9082"
+          ],
+          "dir": "A",
+          "peer": "无锡",
+          "code": "",
+          "sched": "10:35",
+          "est": "11:36",
+          "status": "delayed",
+          "status_text": "延误·已于11:36到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ6922",
+          "al": [],
+          "dir": "A",
+          "peer": "淮安",
+          "code": "",
+          "sched": "10:40",
+          "est": "11:19",
+          "status": "delayed",
+          "status_text": "延误·已于11:19到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HU7457",
+          "al": [],
+          "dir": "D",
+          "peer": "重庆",
+          "code": "",
+          "sched": "11:10",
+          "est": "12:34",
+          "status": "delayed",
+          "status_text": "延误·航班到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9530",
+          "al": [
+            "CA3800",
+            "KY9308"
+          ],
+          "dir": "A",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "11:30",
+          "est": "11:56",
+          "status": "delayed",
+          "status_text": "延误·已于11:56到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "KE836",
+          "al": [],
+          "dir": "D",
+          "peer": "首尔仁川",
+          "code": "",
+          "sched": "12:40",
+          "est": "13:30",
+          "status": "delayed",
+          "status_text": "延误·已于13:30起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH8966",
+          "al": [
+            "CA3526",
+            "KY9090"
+          ],
+          "dir": "A",
+          "peer": "宁波",
+          "code": "",
+          "sched": "12:50",
+          "est": "13:02",
+          "status": "delayed",
+          "status_text": "延误·已于13:02到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "DZ6285",
+          "al": [],
+          "dir": "D",
+          "peer": "武当山/杭州",
+          "code": "",
+          "sched": "13:00",
+          "est": "13:34",
+          "status": "delayed",
+          "status_text": "延误·已于13:34起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ5124",
+          "al": [],
+          "dir": "A",
+          "peer": "盐城",
+          "code": "",
+          "sched": "13:10",
+          "est": "13:20",
+          "status": "delayed",
+          "status_text": "延误·已于13:20到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "SC2325",
+          "al": [
+            "CA4717",
+            "ZH2633"
+          ],
+          "dir": "A",
+          "peer": "乌鲁木齐",
+          "code": "",
+          "sched": "13:20",
+          "est": "14:29",
+          "status": "delayed",
+          "status_text": "延误·已于14:29到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9452",
+          "al": [
+            "CA3556",
+            "KY9264"
+          ],
+          "dir": "A",
+          "peer": "昆明",
+          "code": "",
+          "sched": "13:45",
+          "est": "13:53",
+          "status": "delayed",
+          "status_text": "延误·已于13:53到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9136",
+          "al": [
+            "CA3434",
+            "KY9632"
+          ],
+          "dir": "A",
+          "peer": "石家庄",
+          "code": "",
+          "sched": "14:00",
+          "est": "14:09",
+          "status": "delayed",
+          "status_text": "延误·已于14:09到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "SC2326",
+          "al": [
+            "CA4718",
+            "ZH2634"
+          ],
+          "dir": "D",
+          "peer": "乌鲁木齐",
+          "code": "",
+          "sched": "14:25",
+          "est": "",
+          "status": "delayed",
+          "status_text": "延误,",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ8798",
+          "al": [
+            "MF1475"
+          ],
+          "dir": "A",
+          "peer": "济南",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ8612",
+          "al": [
+            "MF1454"
+          ],
+          "dir": "A",
+          "peer": "西双版纳",
+          "code": "",
+          "sched": "15:05",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ8076",
+          "al": [],
+          "dir": "A",
+          "peer": "曼谷",
+          "code": "",
+          "sched": "15:55",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH310",
+          "al": [
+            "CA7990",
+            "TG6454"
+          ],
+          "dir": "A",
+          "peer": "曼谷",
+          "code": "",
+          "sched": "15:55",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "DR5003",
+          "al": [
+            "CZ1772"
+          ],
+          "dir": "A",
+          "peer": "无锡",
+          "code": "",
+          "sched": "16:00",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9638",
+          "al": [
+            "CA3630",
+            "KY9346"
+          ],
+          "dir": "A",
+          "peer": "长春",
+          "code": "",
+          "sched": "16:35",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "DR5004",
+          "al": [
+            "CZ1773"
+          ],
+          "dir": "D",
+          "peer": "无锡",
+          "code": "",
+          "sched": "17:05",
+          "est": "",
+          "status": "delayed",
+          "status_text": "延误,",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH888",
+          "al": [
+            "CA3302"
+          ],
+          "dir": "A",
+          "peer": "伦敦",
+          "code": "",
+          "sched": "17:20",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9602",
+          "al": [
+            "CA3624",
+            "KY9336"
+          ],
+          "dir": "A",
+          "peer": "沈阳",
+          "code": "",
+          "sched": "18:00",
+          "est": "",
+          "status": "delayed",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CA8579",
+          "al": [
+            "ZH4789"
+          ],
+          "dir": "A",
+          "peer": "上海浦东",
+          "code": "",
+          "sched": "20:00",
+          "est": "",
+          "status": "delayed",
+          "status_text": "延误,",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CA8580",
+          "al": [
+            "HO5754",
+            "ZH4790"
+          ],
+          "dir": "D",
+          "peer": "上海浦东",
+          "code": "",
+          "sched": "21:15",
+          "est": "",
+          "status": "delayed",
+          "status_text": "延误,",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH661",
+          "al": [
+            "CA7941",
+            "NH6606"
+          ],
+          "dir": "D",
+          "peer": "大阪关西",
+          "code": "KIX",
+          "sched": "09:30",
+          "est": "09:37",
+          "status": "normal",
+          "status_text": "已于09:37起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "ZH651",
+          "al": [
+            "CA3779",
+            "NH6608"
+          ],
+          "dir": "D",
+          "peer": "东京成田",
+          "code": "NRT",
+          "sched": "12:40",
+          "est": "12:54",
+          "status": "normal",
+          "status_text": "已于12:54起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "ZH662",
+          "al": [
+            "CA7942",
+            "NH6607"
+          ],
+          "dir": "A",
+          "peer": "大阪关西",
+          "code": "KIX",
+          "sched": "18:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "ZH652",
+          "al": [
+            "CA3780",
+            "NH6609"
+          ],
+          "dir": "A",
+          "peer": "东京成田",
+          "code": "NRT",
+          "sched": "23:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "CZ3168",
+          "al": [
+            "MF1022",
+            "3U1046"
+          ],
+          "dir": "A",
+          "peer": "北京大兴",
+          "code": "",
+          "sched": "14:35",
+          "est": "14:16",
+          "status": "normal",
+          "status_text": "已于14:16到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ8491",
+          "al": [
+            "MF1439"
+          ],
+          "dir": "D",
+          "peer": "天津",
+          "code": "",
+          "sched": "14:35",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH329",
+          "al": [
+            "CA7999"
+          ],
+          "dir": "D",
+          "peer": "吉隆坡",
+          "code": "",
+          "sched": "14:35",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9073",
+          "al": [
+            "B77152"
+          ],
+          "dir": "D",
+          "peer": "台北桃园",
+          "code": "",
+          "sched": "14:35",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9623",
+          "al": [
+            "CA3633",
+            "KY9343"
+          ],
+          "dir": "D",
+          "peer": "哈尔滨",
+          "code": "",
+          "sched": "14:35",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "9C8882",
+          "al": [],
+          "dir": "D",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "14:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "MU2331",
+          "al": [
+            "MF3166"
+          ],
+          "dir": "A",
+          "peer": "西安",
+          "code": "",
+          "sched": "14:40",
+          "est": "14:38",
+          "status": "normal",
+          "status_text": "已于14:38到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "MU5337",
+          "al": [
+            "3U5193",
+            "HO5594"
+          ],
+          "dir": "A",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "14:40",
+          "est": "14:22",
+          "status": "normal",
+          "status_text": "已于14:22到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9804",
+          "al": [
+            "CA3590",
+            "KY9542"
+          ],
+          "dir": "A",
+          "peer": "无锡",
+          "code": "",
+          "sched": "14:40",
+          "est": "14:25",
+          "status": "normal",
+          "status_text": "已于14:25到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9811",
+          "al": [
+            "CA3597",
+            "KY9389"
+          ],
+          "dir": "D",
+          "peer": "无锡",
+          "code": "",
+          "sched": "14:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "MF8388",
+          "al": [
+            "3U2492",
+            "MU4717"
+          ],
+          "dir": "D",
+          "peer": "杭州",
+          "code": "",
+          "sched": "14:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH8958",
+          "al": [
+            "CA7932",
+            "KY9772"
+          ],
+          "dir": "A",
+          "peer": "包头",
+          "code": "",
+          "sched": "14:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9519",
+          "al": [
+            "CA3483",
+            "KY9299"
+          ],
+          "dir": "D",
+          "peer": "上海浦东",
+          "code": "",
+          "sched": "14:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "MF8332",
+          "al": [
+            "3U2438",
+            "MU4709"
+          ],
+          "dir": "D",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "14:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9126",
+          "al": [
+            "CA3578",
+            "KY9126"
+          ],
+          "dir": "A",
+          "peer": "天津",
+          "code": "",
+          "sched": "14:50",
+          "est": "14:27",
+          "status": "normal",
+          "status_text": "已于14:27到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9512",
+          "al": [
+            "CA3476",
+            "KY9294"
+          ],
+          "dir": "A",
+          "peer": "上海浦东",
+          "code": "",
+          "sched": "14:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ6238",
+          "al": [
+            "3U1582"
+          ],
+          "dir": "A",
+          "peer": "西安",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ6478",
+          "al": [
+            "MF1336",
+            "HO7540"
+          ],
+          "dir": "D",
+          "peer": "郑州",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HU7158",
+          "al": [],
+          "dir": "A",
+          "peer": "重庆",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HU7705",
+          "al": [],
+          "dir": "A",
+          "peer": "北京首都",
+          "code": "",
+          "sched": "14:55",
+          "est": "14:42",
+          "status": "normal",
+          "status_text": "已于14:42到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH307",
+          "al": [
+            "CA7997",
+            "TG6463"
+          ],
+          "dir": "D",
+          "peer": "曼谷",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9324",
+          "al": [
+            "CA3386",
+            "KY9204"
+          ],
+          "dir": "A",
+          "peer": "三亚",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9504",
+          "al": [
+            "CA3312",
+            "KY9286"
+          ],
+          "dir": "A",
+          "peer": "上海虹桥",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "前站起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "ZH9919",
+          "al": [
+            "CA3329",
+            "KY9461"
+          ],
+          "dir": "D",
+          "peer": "青岛",
+          "code": "",
+          "sched": "14:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "结束登机",
+          "trip": false,
+          "my": false
+        }
+      ],
       "note": "延误为当前待起降班次；今日累计延误含已起降班次（含返航/备降/滑回）"
     },
     "RJTT": {
@@ -40,31 +1059,31 @@
       "name": "羽田机场",
       "source": "羽田机场官网实时汇总",
       "source_url": "https://tokyo-haneda.com/en/flight/dms_search.html",
-      "source_updated": "2026/12/26 10:39:10",
-      "fetched_at_utc": "2026-12-26T01:43:13Z",
+      "source_updated": "2026/12/26 15:44:10",
+      "fetched_at_utc": "2026-12-26T06:46:23Z",
       "total": null,
-      "delayed": 73,
-      "cancelled": 20,
+      "delayed": 87,
+      "cancelled": 49,
       "diverted": null,
       "diverted_supported": false,
       "dep": {
         "total": null,
-        "delayed": 41,
-        "cancelled": 8,
+        "delayed": 42,
+        "cancelled": 22,
         "diverted": null
       },
       "arr": {
         "total": null,
-        "delayed": 32,
-        "cancelled": 12,
+        "delayed": 45,
+        "cancelled": 27,
         "diverted": null
       },
       "route_alerts": [
         {
           "code": "HKD",
           "label": "函馆",
-          "delayed": 6,
-          "cancelled": 3,
+          "delayed": 0,
+          "cancelled": 11,
           "diverted": null
         },
         {
@@ -73,6 +1092,1934 @@
           "delayed": 2,
           "cancelled": 0,
           "diverted": null
+        }
+      ],
+      "flights_complete": false,
+      "flights": [
+        {
+          "no": "NH559",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "18:25",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "NH4782",
+          "al": [
+            "HD82"
+          ],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "11:10",
+          "est": "11:48",
+          "status": "delayed",
+          "status_text": "延误38分·已到达",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "NH965",
+          "al": [
+            "ZH3208"
+          ],
+          "dir": "D",
+          "peer": "深圳",
+          "code": "SZX",
+          "sched": "11:00",
+          "est": "11:01",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "NH966",
+          "al": [
+            "ZH3207"
+          ],
+          "dir": "A",
+          "peer": "深圳",
+          "code": "SZX",
+          "sched": "22:20",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "JL584",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "11:00",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL587",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "12:45",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4759",
+          "al": [
+            "HD59"
+          ],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "14:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH556",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "16:20",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL586",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "16:25",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH557",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "16:55",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL589",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "17:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4760",
+          "al": [
+            "HD60"
+          ],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "18:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH558",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "20:35",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL588",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "20:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL277",
+          "al": [],
+          "dir": "D",
+          "peer": "出雲",
+          "code": "IZO",
+          "sched": "07:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL232",
+          "al": [],
+          "dir": "A",
+          "peer": "岡山",
+          "code": "OKJ",
+          "sched": "08:25",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH293",
+          "al": [],
+          "dir": "D",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "09:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL279",
+          "al": [],
+          "dir": "D",
+          "peer": "出雲",
+          "code": "IZO",
+          "sched": "09:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH294",
+          "al": [],
+          "dir": "A",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "10:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH375",
+          "al": [],
+          "dir": "D",
+          "peer": "紋別",
+          "code": "MBE",
+          "sched": "10:35",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL278",
+          "al": [],
+          "dir": "A",
+          "peer": "出雲",
+          "code": "IZO",
+          "sched": "10:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH571",
+          "al": [],
+          "dir": "D",
+          "peer": "稚内",
+          "code": "WKJ",
+          "sched": "10:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH20",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "11:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH296",
+          "al": [],
+          "dir": "A",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "12:25",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH295",
+          "al": [],
+          "dir": "D",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "13:00",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL280",
+          "al": [],
+          "dir": "A",
+          "peer": "出雲",
+          "code": "IZO",
+          "sched": "13:20",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH696",
+          "al": [],
+          "dir": "A",
+          "peer": "山口宇部",
+          "code": "UBJ",
+          "sched": "14:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL283",
+          "al": [],
+          "dir": "D",
+          "peer": "出雲",
+          "code": "IZO",
+          "sched": "14:30",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH376",
+          "al": [],
+          "dir": "A",
+          "peer": "紋別",
+          "code": "MBE",
+          "sched": "14:55",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "MU789",
+          "al": [
+            "JL5678"
+          ],
+          "dir": "A",
+          "peer": "北京大兴",
+          "code": "PKX",
+          "sched": "15:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH572",
+          "al": [],
+          "dir": "A",
+          "peer": "稚内",
+          "code": "WKJ",
+          "sched": "15:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH1088",
+          "al": [],
+          "dir": "A",
+          "peer": "米子",
+          "code": "YGJ",
+          "sched": "15:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH385",
+          "al": [],
+          "dir": "D",
+          "peer": "米子",
+          "code": "YGJ",
+          "sched": "15:20",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH71",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "16:00",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH298",
+          "al": [],
+          "dir": "A",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "16:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH297",
+          "al": [],
+          "dir": "D",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "16:30",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "MU790",
+          "al": [
+            "JL5679"
+          ],
+          "dir": "D",
+          "peer": "北京大兴",
+          "code": "PKX",
+          "sched": "16:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "AA168",
+          "al": [
+            "JL7010"
+          ],
+          "dir": "D",
+          "peer": "ニューヨーク(JFK)",
+          "code": "JFK",
+          "sched": "17:10",
+          "est": "08:00",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH387",
+          "al": [],
+          "dir": "D",
+          "peer": "米子",
+          "code": "YGJ",
+          "sched": "17:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL284",
+          "al": [],
+          "dir": "A",
+          "peer": "出雲",
+          "code": "IZO",
+          "sched": "18:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH756",
+          "al": [],
+          "dir": "A",
+          "peer": "小松",
+          "code": "KMQ",
+          "sched": "18:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL527",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "18:35",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH388",
+          "al": [],
+          "dir": "A",
+          "peer": "米子",
+          "code": "YGJ",
+          "sched": "18:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH658",
+          "al": [],
+          "dir": "A",
+          "peer": "岡山",
+          "code": "OKJ",
+          "sched": "19:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL264",
+          "al": [],
+          "dir": "A",
+          "peer": "広島",
+          "code": "HIJ",
+          "sched": "19:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH299",
+          "al": [],
+          "dir": "D",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "19:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH300",
+          "al": [],
+          "dir": "A",
+          "peer": "鳥取",
+          "code": "TTJ",
+          "sched": "19:45",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL529",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "19:55",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH389",
+          "al": [],
+          "dir": "D",
+          "peer": "米子",
+          "code": "YGJ",
+          "sched": "19:55",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH76",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "20:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL531",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "20:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH390",
+          "al": [],
+          "dir": "A",
+          "peer": "米子",
+          "code": "YGJ",
+          "sched": "21:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL530",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "23:00",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL585",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "07:25",
+          "est": "07:43",
+          "status": "delayed",
+          "status_text": "延误18分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL551",
+          "al": [],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "07:35",
+          "est": "07:57",
+          "status": "delayed",
+          "status_text": "延误22分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH552",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "09:30",
+          "est": "13:25",
+          "status": "delayed",
+          "status_text": "延误235分·已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4758",
+          "al": [
+            "HD58"
+          ],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "10:35",
+          "est": "12:21",
+          "status": "delayed",
+          "status_text": "延误106分·已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL552",
+          "al": [],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "11:55",
+          "est": "12:37",
+          "status": "delayed",
+          "status_text": "延误42分·已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4783",
+          "al": [
+            "HD83"
+          ],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "12:15",
+          "est": "12:31",
+          "status": "delayed",
+          "status_text": "延误16分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH555",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "12:50",
+          "est": "13:13",
+          "status": "delayed",
+          "status_text": "延误23分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH554",
+          "al": [],
+          "dir": "A",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "13:25",
+          "est": "14:59",
+          "status": "delayed",
+          "status_text": "延误94分·已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL554",
+          "al": [],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "15:10",
+          "est": "15:51",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4784",
+          "al": [
+            "HD84"
+          ],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "16:15",
+          "est": "16:34",
+          "status": "delayed",
+          "status_text": "延误19分",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4787",
+          "al": [
+            "HD87"
+          ],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "17:15",
+          "est": "",
+          "status": "delayed",
+          "status_text": "天候调查中·雪",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH64",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "15:10",
+          "est": "16:48",
+          "status": "delayed",
+          "status_text": "延误·其他",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "DL7",
+          "al": [
+            "LAN6700",
+            "HVN3029"
+          ],
+          "dir": "A",
+          "peer": "ロサンゼルス",
+          "code": "LAX",
+          "sched": "15:20",
+          "est": "15:45",
+          "status": "delayed",
+          "status_text": "延误25分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH656",
+          "al": [],
+          "dir": "A",
+          "peer": "岡山",
+          "code": "OKJ",
+          "sched": "15:20",
+          "est": "15:46",
+          "status": "delayed",
+          "status_text": "延误26分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "BC12",
+          "al": [],
+          "dir": "A",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "15:25",
+          "est": "",
+          "status": "delayed",
+          "status_text": "时刻未定·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "BC977",
+          "al": [],
+          "dir": "D",
+          "peer": "鹿児島",
+          "code": "KOJ",
+          "sched": "15:25",
+          "est": "17:00",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL11",
+          "al": [
+            "AA8481",
+            "MH9149"
+          ],
+          "dir": "A",
+          "peer": "ダラス・フォートワース",
+          "code": "DFW",
+          "sched": "15:25",
+          "est": "15:43",
+          "status": "delayed",
+          "status_text": "延误18分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL630",
+          "al": [],
+          "dir": "A",
+          "peer": "熊本",
+          "code": "KMJ",
+          "sched": "15:25",
+          "est": "15:51",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH3824",
+          "al": [
+            "7G24"
+          ],
+          "dir": "A",
+          "peer": "大阪关西",
+          "code": "KIX",
+          "sched": "15:25",
+          "est": "15:49",
+          "status": "delayed",
+          "status_text": "延误24分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH996",
+          "al": [],
+          "dir": "A",
+          "peer": "那霸",
+          "code": "OKA",
+          "sched": "15:25",
+          "est": "16:45",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL521",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "15:30",
+          "est": "16:45",
+          "status": "delayed",
+          "status_text": "恶劣天气延误·雪",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH477",
+          "al": [],
+          "dir": "D",
+          "peer": "那霸",
+          "code": "OKA",
+          "sched": "15:30",
+          "est": "16:10",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "BC519",
+          "al": [],
+          "dir": "D",
+          "peer": "那霸",
+          "code": "OKA",
+          "sched": "15:35",
+          "est": "15:50",
+          "status": "delayed",
+          "status_text": "延误15分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL120",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "15:35",
+          "est": "15:55",
+          "status": "delayed",
+          "status_text": "延误20分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL461",
+          "al": [],
+          "dir": "D",
+          "peer": "徳島",
+          "code": "TKS",
+          "sched": "15:35",
+          "est": "16:00",
+          "status": "delayed",
+          "status_text": "延误25分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH3883",
+          "al": [
+            "7G83"
+          ],
+          "dir": "D",
+          "peer": "北九州",
+          "code": "KKJ",
+          "sched": "15:35",
+          "est": "16:10",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH797",
+          "al": [],
+          "dir": "D",
+          "peer": "大分",
+          "code": "OIT",
+          "sched": "15:35",
+          "est": "16:00",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL316",
+          "al": [],
+          "dir": "A",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "15:40",
+          "est": "16:13",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL436",
+          "al": [],
+          "dir": "A",
+          "peer": "松山",
+          "code": "MYJ",
+          "sched": "15:40",
+          "est": "16:41",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH1105",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "15:40",
+          "est": "17:00",
+          "status": "delayed",
+          "status_text": "恶劣天气延误·雪",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH28",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "15:40",
+          "est": "16:15",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4766",
+          "al": [
+            "HD66"
+          ],
+          "dir": "A",
+          "peer": "带广",
+          "code": "OBO",
+          "sched": "15:40",
+          "est": "17:06",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4778",
+          "al": [
+            "HD78"
+          ],
+          "dir": "A",
+          "peer": "女满别",
+          "code": "MMB",
+          "sched": "15:40",
+          "est": "15:57",
+          "status": "delayed",
+          "status_text": "延误17分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL694",
+          "al": [],
+          "dir": "A",
+          "peer": "宮崎",
+          "code": "KMI",
+          "sched": "15:45",
+          "est": "16:10",
+          "status": "delayed",
+          "status_text": "延误25分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH722",
+          "al": [],
+          "dir": "A",
+          "peer": "大館能代",
+          "code": "ONJ",
+          "sched": "15:45",
+          "est": "16:37",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL325",
+          "al": [],
+          "dir": "D",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "15:50",
+          "est": "16:20",
+          "status": "delayed",
+          "status_text": "延误30分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH256",
+          "al": [],
+          "dir": "A",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "15:50",
+          "est": "16:25",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4729",
+          "al": [
+            "HD29"
+          ],
+          "dir": "D",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "15:50",
+          "est": "",
+          "status": "delayed",
+          "status_text": "天候调查中·雪",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH636",
+          "al": [],
+          "dir": "A",
+          "peer": "岩国",
+          "code": "IWK",
+          "sched": "15:50",
+          "est": "16:10",
+          "status": "delayed",
+          "status_text": "延误20分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL224",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪关西",
+          "code": "KIX",
+          "sched": "15:55",
+          "est": "16:24",
+          "status": "delayed",
+          "status_text": "延误29分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL670",
+          "al": [],
+          "dir": "A",
+          "peer": "大分",
+          "code": "OIT",
+          "sched": "15:55",
+          "est": "16:44",
+          "status": "delayed",
+          "status_text": "延误",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL910",
+          "al": [],
+          "dir": "A",
+          "peer": "那霸",
+          "code": "OKA",
+          "sched": "15:55",
+          "est": "16:43",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL921",
+          "al": [],
+          "dir": "D",
+          "peer": "那霸",
+          "code": "OKA",
+          "sched": "15:55",
+          "est": "18:00",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH626",
+          "al": [],
+          "dir": "A",
+          "peer": "鹿児島",
+          "code": "KOJ",
+          "sched": "15:55",
+          "est": "16:28",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL147",
+          "al": [],
+          "dir": "D",
+          "peer": "青森",
+          "code": "AOJ",
+          "sched": "16:00",
+          "est": "16:20",
+          "status": "delayed",
+          "status_text": "恶劣天气延误·雪",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH697",
+          "al": [],
+          "dir": "D",
+          "peer": "山口宇部",
+          "code": "UBJ",
+          "sched": "16:00",
+          "est": "16:25",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "BC21",
+          "al": [],
+          "dir": "D",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "16:05",
+          "est": "17:05",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL648",
+          "al": [],
+          "dir": "A",
+          "peer": "鹿児島",
+          "code": "KOJ",
+          "sched": "16:05",
+          "est": "16:24",
+          "status": "delayed",
+          "status_text": "延误19分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH567",
+          "al": [],
+          "dir": "D",
+          "peer": "高知",
+          "code": "KCZ",
+          "sched": "16:05",
+          "est": "16:30",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL460",
+          "al": [],
+          "dir": "A",
+          "peer": "徳島",
+          "code": "TKS",
+          "sched": "16:10",
+          "est": "16:28",
+          "status": "delayed",
+          "status_text": "延误18分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH3848",
+          "al": [
+            "7G48"
+          ],
+          "dir": "A",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "16:10",
+          "est": "16:34",
+          "status": "delayed",
+          "status_text": "延误24分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "DL294",
+          "al": [
+            "HVN3010"
+          ],
+          "dir": "D",
+          "peer": "アトランタ",
+          "code": "ATL",
+          "sched": "16:25",
+          "est": "16:40",
+          "status": "delayed",
+          "status_text": "延误15分",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL127",
+          "al": [],
+          "dir": "D",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "16:25",
+          "est": "16:35",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH872",
+          "al": [
+            "UA7952"
+          ],
+          "dir": "A",
+          "peer": "ジャカルタ",
+          "code": "CGK",
+          "sched": "16:25",
+          "est": "16:55",
+          "status": "delayed",
+          "status_text": "延误",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL564",
+          "al": [],
+          "dir": "A",
+          "peer": "女满别",
+          "code": "MMB",
+          "sched": "16:35",
+          "est": "17:16",
+          "status": "delayed",
+          "status_text": "延误",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4779",
+          "al": [
+            "HD79"
+          ],
+          "dir": "D",
+          "peer": "女满别",
+          "code": "MMB",
+          "sched": "16:45",
+          "est": "17:40",
+          "status": "delayed",
+          "status_text": "延误·使用飞机到达延迟",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4781",
+          "al": [
+            "HD81"
+          ],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "07:00",
+          "est": "07:13",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4757",
+          "al": [
+            "HD57"
+          ],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "07:05",
+          "est": "07:11",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH553",
+          "al": [],
+          "dir": "D",
+          "peer": "函馆",
+          "code": "HKD",
+          "sched": "09:45",
+          "est": "09:56",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL553",
+          "al": [],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "11:00",
+          "est": "11:13",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL555",
+          "al": [],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "14:15",
+          "est": "14:22",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL557",
+          "al": [],
+          "dir": "D",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "17:15",
+          "est": "",
+          "status": "normal",
+          "status_text": "办理登机手续",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL556",
+          "al": [],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "18:35",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH4788",
+          "al": [
+            "HD88"
+          ],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "21:25",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL558",
+          "al": [],
+          "dir": "A",
+          "peer": "旭川",
+          "code": "AKJ",
+          "sched": "21:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH113",
+          "al": [
+            "UA7937"
+          ],
+          "dir": "A",
+          "peer": "ヒューストン",
+          "code": "IAH",
+          "sched": "15:25",
+          "est": "15:38",
+          "status": "normal",
+          "status_text": "到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "BC109",
+          "al": [],
+          "dir": "D",
+          "peer": "神戸",
+          "code": "UKB",
+          "sched": "15:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH2461",
+          "al": [
+            "6J61"
+          ],
+          "dir": "D",
+          "peer": "宮崎",
+          "code": "KMI",
+          "sched": "15:30",
+          "est": "15:33",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH645",
+          "al": [],
+          "dir": "D",
+          "peer": "熊本",
+          "code": "KMJ",
+          "sched": "15:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH727",
+          "al": [],
+          "dir": "D",
+          "peer": "萩・石見",
+          "code": "IWJ",
+          "sched": "15:35",
+          "est": "15:38",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH742",
+          "al": [],
+          "dir": "A",
+          "peer": "钏路",
+          "code": "KUH",
+          "sched": "15:35",
+          "est": "15:36",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "SQ632",
+          "al": [
+            "NH6250"
+          ],
+          "dir": "A",
+          "peer": "新加坡",
+          "code": "SIN",
+          "sched": "15:35",
+          "est": "15:25",
+          "status": "normal",
+          "status_text": "正在提取行李",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CZ648",
+          "al": [
+            "JL5075",
+            "CSC7056"
+          ],
+          "dir": "D",
+          "peer": "北京大兴",
+          "code": "PKX",
+          "sched": "15:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "登机结束",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH101",
+          "al": [
+            "SQ5921",
+            "TG6085"
+          ],
+          "dir": "A",
+          "peer": "ワシントン・ダレス",
+          "code": "IAD",
+          "sched": "15:40",
+          "est": "15:27",
+          "status": "normal",
+          "status_text": "到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL93",
+          "al": [
+            "KE5710"
+          ],
+          "dir": "D",
+          "peer": "首尔金浦",
+          "code": "GMP",
+          "sched": "15:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH261",
+          "al": [],
+          "dir": "D",
+          "peer": "福冈",
+          "code": "FUK",
+          "sched": "15:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "登机结束",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "BC110",
+          "al": [],
+          "dir": "A",
+          "peer": "神戸",
+          "code": "UKB",
+          "sched": "15:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CSH895",
+          "al": [
+            "MU8633",
+            "JL8260"
+          ],
+          "dir": "A",
+          "peer": "上海浦东",
+          "code": "PVG",
+          "sched": "15:50",
+          "est": "15:43",
+          "status": "normal",
+          "status_text": "到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL512",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "15:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH397",
+          "al": [],
+          "dir": "D",
+          "peer": "庄内",
+          "code": "SYO",
+          "sched": "15:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH1895",
+          "al": [],
+          "dir": "D",
+          "peer": "八丈島",
+          "code": "HAC",
+          "sched": "15:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "登机结束",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH2460",
+          "al": [
+            "6J60"
+          ],
+          "dir": "A",
+          "peer": "宮崎",
+          "code": "KMI",
+          "sched": "15:55",
+          "est": "16:02",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH592",
+          "al": [],
+          "dir": "A",
+          "peer": "松山",
+          "code": "MYJ",
+          "sched": "15:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH865",
+          "al": [],
+          "dir": "D",
+          "peer": "首尔金浦",
+          "code": "GMP",
+          "sched": "15:55",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "CX549",
+          "al": [
+            "JL7039",
+            "QR5843"
+          ],
+          "dir": "D",
+          "peer": "香港",
+          "code": "HKG",
+          "sched": "16:00",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH33",
+          "al": [],
+          "dir": "D",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "16:00",
+          "est": "",
+          "status": "normal",
+          "status_text": "正在登机",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL73",
+          "al": [
+            "MH9779",
+            "AY5082"
+          ],
+          "dir": "A",
+          "peer": "ホノルル",
+          "code": "HNL",
+          "sched": "16:05",
+          "est": "15:33",
+          "status": "normal",
+          "status_text": "到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH216",
+          "al": [],
+          "dir": "A",
+          "peer": "パリ(CDG)",
+          "code": "CDG",
+          "sched": "16:10",
+          "est": "15:44",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH66",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌（新千歳）",
+          "code": "SPK",
+          "sched": "16:10",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
         }
       ],
       "note": "羽田官网公开汇总未单列返航/备降"
@@ -84,32 +3031,716 @@
       "name": "函馆机场",
       "source": "北海道エアポート公式 (v1)",
       "source_url": "https://www.airport.ne.jp/",
-      "source_updated": "2026-12-26T10:43:15+0900",
-      "fetched_at_utc": "2026-12-26T01:43:13Z",
-      "total": 50,
-      "delayed": 7,
-      "cancelled": 14,
-      "diverted": 3,
+      "source_updated": "2026-12-26T15:46:18+0900",
+      "fetched_at_utc": "2026-12-26T06:46:23Z",
+      "total": 51,
+      "delayed": 0,
+      "cancelled": 33,
+      "diverted": 4,
       "diverted_supported": true,
       "dep": {
         "total": 25,
         "delayed": 0,
-        "cancelled": 8,
+        "cancelled": 18,
         "diverted": 0
       },
       "arr": {
-        "total": 25,
-        "delayed": 7,
-        "cancelled": 6,
-        "diverted": 3
+        "total": 26,
+        "delayed": 0,
+        "cancelled": 15,
+        "diverted": 4
       },
       "route_alerts": [
         {
           "code": "HND",
           "label": "羽田",
-          "delayed": 2,
-          "cancelled": 3,
+          "delayed": 0,
+          "cancelled": 11,
           "diverted": 2
+        }
+      ],
+      "flights_complete": true,
+      "flights": [
+        {
+          "no": "NH559",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "19:45",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "JL585",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "08:45",
+          "est": "",
+          "status": "diverted",
+          "status_text": "返航/备降",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH555",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "14:10",
+          "est": "",
+          "status": "diverted",
+          "status_text": "返航/备降",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "IJ857",
+          "al": [],
+          "dir": "A",
+          "peer": "东京成田",
+          "code": "NRT",
+          "sched": "10:10",
+          "est": "",
+          "status": "diverted",
+          "status_text": "返航/备降",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH499",
+          "al": [],
+          "dir": "A",
+          "peer": "名古屋",
+          "code": "NGO",
+          "sched": "13:15",
+          "est": "",
+          "status": "diverted",
+          "status_text": "返航/备降",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL584",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "09:30",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL587",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "14:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL586",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "14:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH556",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "14:50",
+          "est": "15:10",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD59",
+          "al": [
+            "NH4759"
+          ],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "16:00",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD60",
+          "al": [
+            "NH4760"
+          ],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "16:45",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH557",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "18:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL589",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "18:30",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH558",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "19:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL588",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "19:20",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL2741",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "08:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2742",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "08:45",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2745",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "10:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "IJ858",
+          "al": [],
+          "dir": "D",
+          "peer": "东京成田",
+          "code": "NRT",
+          "sched": "10:55",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2791",
+          "al": [],
+          "dir": "D",
+          "peer": "奥尻",
+          "code": "OIR",
+          "sched": "11:20",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4853",
+          "al": [],
+          "dir": "A",
+          "peer": "新千岁",
+          "code": "CTS",
+          "sched": "11:35",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4854",
+          "al": [],
+          "dir": "D",
+          "peer": "新千岁",
+          "code": "CTS",
+          "sched": "12:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2123",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "12:40",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2792",
+          "al": [],
+          "dir": "A",
+          "peer": "奥尻",
+          "code": "OIR",
+          "sched": "12:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2124",
+          "al": [],
+          "dir": "D",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "13:15",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2748",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "13:20",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HD128",
+          "al": [
+            "NH4828"
+          ],
+          "dir": "A",
+          "peer": "名古屋",
+          "code": "NGO",
+          "sched": "13:30",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HD128",
+          "al": [
+            "NH4828"
+          ],
+          "dir": "D",
+          "peer": "名古屋",
+          "code": "NGO",
+          "sched": "13:30",
+          "est": "15:20",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH500",
+          "al": [],
+          "dir": "D",
+          "peer": "名古屋",
+          "code": "NGO",
+          "sched": "13:55",
+          "est": "15:05",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2749",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "14:50",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2750",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "15:25",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH1269",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "17:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH1270",
+          "al": [],
+          "dir": "D",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "17:45",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2755",
+          "al": [],
+          "dir": "A",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "18:35",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4857",
+          "al": [],
+          "dir": "A",
+          "peer": "新千岁",
+          "code": "CTS",
+          "sched": "18:35",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JL2756",
+          "al": [],
+          "dir": "D",
+          "peer": "札幌丘珠",
+          "code": "OKD",
+          "sched": "19:05",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH4858",
+          "al": [],
+          "dir": "D",
+          "peer": "新千岁",
+          "code": "CTS",
+          "sched": "19:10",
+          "est": "",
+          "status": "cancelled",
+          "status_text": "航班取消",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH552",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "08:00",
+          "est": "11:00",
+          "status": "delayed",
+          "status_text": "延误180分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD57",
+          "al": [
+            "NH4757"
+          ],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "08:25",
+          "est": "08:50",
+          "status": "delayed",
+          "status_text": "延误25分·已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD58",
+          "al": [
+            "NH4758"
+          ],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "09:05",
+          "est": "10:15",
+          "status": "delayed",
+          "status_text": "延误70分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH553",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "11:05",
+          "est": "11:20",
+          "status": "delayed",
+          "status_text": "延误15分·已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH554",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "11:55",
+          "est": "13:20",
+          "status": "delayed",
+          "status_text": "延误85分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "NH745",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "09:55",
+          "est": "10:45",
+          "status": "delayed",
+          "status_text": "延误50分·已到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "NH746",
+          "al": [],
+          "dir": "D",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "10:35",
+          "est": "11:20",
+          "status": "delayed",
+          "status_text": "延误45分·已起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "IT236",
+          "al": [],
+          "dir": "A",
+          "peer": "台北桃园",
+          "code": "TPE",
+          "sched": "11:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "IT237",
+          "al": [],
+          "dir": "D",
+          "peer": "台北桃园",
+          "code": "TPE",
+          "sched": "12:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HD127",
+          "al": [
+            "NH4827"
+          ],
+          "dir": "A",
+          "peer": "名古屋",
+          "code": "NGO",
+          "sched": "13:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "7C1513",
+          "al": [],
+          "dir": "A",
+          "peer": "首尔仁川",
+          "code": "ICN",
+          "sched": "15:30",
+          "est": "15:20",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "7C1514",
+          "al": [],
+          "dir": "D",
+          "peer": "首尔仁川",
+          "code": "ICN",
+          "sched": "16:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JX860",
+          "al": [
+            "EY5169"
+          ],
+          "dir": "A",
+          "peer": "台北桃园",
+          "code": "TPE",
+          "sched": "16:30",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "JX861",
+          "al": [
+            "EY5168"
+          ],
+          "dir": "D",
+          "peer": "台北桃园",
+          "code": "TPE",
+          "sched": "18:00",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": false,
+          "my": false
         }
       ],
       "note": "含当日国内/国际线（引き返し/目的地変更归入返航/备降）"
@@ -121,8 +3752,8 @@
       "name": "旭川机场",
       "source": "北海道エアポート公式 (v2)",
       "source_url": "https://www.aapb.co.jp/en/",
-      "source_updated": "2026-12-26T10:43:03",
-      "fetched_at_utc": "2026-12-26T01:43:13Z",
+      "source_updated": "2026-12-26T15:46:03",
+      "fetched_at_utc": "2026-12-26T06:46:23Z",
       "total": 18,
       "delayed": 0,
       "cancelled": 0,
@@ -141,6 +3772,255 @@
         "diverted": 0
       },
       "route_alerts": [],
+      "flights_complete": true,
+      "flights": [
+        {
+          "no": "NH4782",
+          "al": [
+            "HD82"
+          ],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "09:25",
+          "est": "09:40",
+          "status": "delayed",
+          "status_text": "延误15分·已起飞",
+          "trip": true,
+          "my": true
+        },
+        {
+          "no": "JL552",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "10:00",
+          "est": "10:20",
+          "status": "delayed",
+          "status_text": "延误20分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL554",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "13:20",
+          "est": "13:55",
+          "status": "delayed",
+          "status_text": "延误35分·已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL2112",
+          "al": [],
+          "dir": "D",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "11:10",
+          "est": "11:35",
+          "status": "delayed",
+          "status_text": "延误25分·已起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "GK800",
+          "al": [],
+          "dir": "D",
+          "peer": "东京成田",
+          "code": "NRT",
+          "sched": "15:10",
+          "est": "15:31",
+          "status": "delayed",
+          "status_text": "延误21分·已起飞",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "HD81",
+          "al": [
+            "NH4781"
+          ],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "08:35",
+          "est": "08:48",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL551",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "09:15",
+          "est": "09:24",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL553",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "12:40",
+          "est": "12:50",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD83",
+          "al": [
+            "NH4783"
+          ],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "13:50",
+          "est": "13:54",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD84",
+          "al": [
+            "NH4784"
+          ],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "14:30",
+          "est": "14:41",
+          "status": "normal",
+          "status_text": "已起飞",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL555",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "15:55",
+          "est": "15:50",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL556",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "16:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD87",
+          "al": [
+            "NH4787"
+          ],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "18:50",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL557",
+          "al": [],
+          "dir": "A",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "19:00",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "HD88",
+          "al": [
+            "NH4788"
+          ],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "19:40",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL558",
+          "al": [],
+          "dir": "D",
+          "peer": "东京羽田",
+          "code": "HND",
+          "sched": "19:45",
+          "est": "",
+          "status": "normal",
+          "status_text": "计划正常",
+          "trip": true,
+          "my": false
+        },
+        {
+          "no": "JL2111",
+          "al": [],
+          "dir": "A",
+          "peer": "大阪伊丹",
+          "code": "ITM",
+          "sched": "10:30",
+          "est": "10:28",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": false,
+          "my": false
+        },
+        {
+          "no": "GK801",
+          "al": [],
+          "dir": "A",
+          "peer": "东京成田",
+          "code": "NRT",
+          "sched": "14:30",
+          "est": "14:40",
+          "status": "normal",
+          "status_text": "已到达",
+          "trip": false,
+          "my": false
+        }
+      ],
       "note": "含当日国内/国际线（引き返し/目的地変更归入返航/备降）"
     }
   }
