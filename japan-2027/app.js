@@ -50,6 +50,40 @@
   });
   syncChecklistProgress();
 
+  // 0.5) Inject booked ANA flight seats column into overview flights table
+  (function injectFlightSeats() {
+    const FLIGHT_SEATS = {
+      NH966: '29A(安) / 29B(韩) / 30A(叶)',
+      NH559: '23A(安) / 23B(韩) / 23C(叶)',
+      NH4782: '12F(安) / 12G(韩) / 13G(叶)',
+      NH965: '32H(韩) / 32J(叶) / 32K(安)'
+    };
+    const overview = document.getElementById('overview');
+    if (!overview) return;
+    const flightsTable = Array.from(overview.querySelectorAll('table')).find((t) =>
+      /NH966/.test(t.textContent || '')
+    );
+    if (!flightsTable) return;
+    const headerRow = flightsTable.querySelector('thead tr');
+    if (!headerRow || /已选座位/.test(headerRow.textContent || '')) return;
+    const seatTh = document.createElement('th');
+    seatTh.textContent = '已选座位（3人）';
+    const ths = headerRow.children;
+    headerRow.insertBefore(seatTh, ths[ths.length - 1] || null);
+    flightsTable.querySelectorAll('tbody tr').forEach((tr) => {
+      const text = tr.textContent || '';
+      const key = Object.keys(FLIGHT_SEATS).find((k) => text.includes(k));
+      const td = document.createElement('td');
+      if (key) {
+        const strong = document.createElement('strong');
+        strong.textContent = FLIGHT_SEATS[key];
+        td.appendChild(strong);
+      }
+      const tds = tr.children;
+      tr.insertBefore(td, tds[tds.length - 1] || null);
+    });
+  })();
+
   // 1) Auto-populate data-label on all table cells and hide empty cells on mobile
   document.querySelectorAll('table').forEach((table) => {
     const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());

@@ -1,4 +1,4 @@
-const CACHE_NAME = "japan-2027-v1";
+const CACHE_NAME = "japan-2027-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -31,30 +31,18 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (!url.pathname.includes("/japan-2027/")) return;
-
   event.respondWith(
-    fetch(req)
-      .then((resp) => {
-        if (resp && resp.status === 200) {
-          const cloneExact = resp.clone();
-          const cloneBare = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(req, cloneExact);
-            if (url.search) {
-              cache.put(url.origin + url.pathname, cloneBare);
-            }
-          });
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
-        return resp;
+        return res;
       })
-      .catch(() =>
-        caches.match(req, { ignoreSearch: true })
-          .then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html", { ignoreSearch: true }) : undefined))
-      )
+      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./index.html")))
   );
 });
