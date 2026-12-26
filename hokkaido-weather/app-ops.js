@@ -459,21 +459,90 @@
     const grid = document.getElementById("ops-live-grid");
     if (!grid) return;
 
+    function translateRopewayText(raw) {
+      if (!raw) return "";
+      let s = String(raw).replace(/\s+/g, " ").trim();
+      const rules = [
+        [/(\d+)\s*分間隔/g, "每 $1 分钟一班"],
+        [/急遽運転を見合わせる可能性があり(?:ます)?[。.]?/g, "有可能临时暂停运营"],
+        [/急遽運転を見合わせる場合があり(?:ます)?[。.]?/g, "有可能临时暂停运营"],
+        [/強風のため運転を見合わせる(?:可能性|場合)があり(?:ます)?[。.]?/g, "受强风影响，可能暂停运营"],
+        [/悪天候のため運転を見合わせる(?:可能性|場合)があり(?:ます)?[。.]?/g, "受恶劣天气影响，可能暂停运营"],
+        [/天候(?:により|のため)運転を見合わせる(?:可能性|場合)があり(?:ます)?[。.]?/g, "受天气影响，可能暂停运营"],
+        [/天候(?:により|のため)運休となる(?:可能性|場合)があり(?:ます)?[。.]?/g, "受天气影响，可能停运"],
+        [/運転を見合わせる(?:可能性|場合|恐れ|おそれ)があり(?:ます)?[。.]?/g, "可能暂停运营"],
+        [/運休となる(?:可能性|場合|恐れ|おそれ)があり(?:ます)?[。.]?/g, "可能停运"],
+        [/強風のため運転を見合わせております[。.]?/g, "因强风暂停运营"],
+        [/強風のため運転見合わせ/g, "因强风暂停运营"],
+        [/悪天候のため運転を見合わせております[。.]?/g, "因恶劣天气暂停运营"],
+        [/悪天候のため運転見合わせ/g, "因恶劣天气暂停运营"],
+        [/強風のため運休/g, "因强风停运"],
+        [/悪天候のため運休/g, "因恶劣天气停运"],
+        [/法定整備点検のため運休/g, "因法定检修停运"],
+        [/整備点検のため運休/g, "因设备检修停运"],
+        [/点検のため運休/g, "因检修停运"],
+        [/運転を見合わせております[。.]?/g, "暂停运营"],
+        [/運転見合わせ/g, "暂停运营"],
+        [/終日運休/g, "全天停运"],
+        [/運転休止|運転中止/g, "暂停运营"],
+        [/運休/g, "停运"],
+        [/通常運転|平常運転/g, "正常运行"],
+        [/連続運転/g, "连续发车"],
+        [/本日の営業は終了しました[。.]?/g, "今日营业已结束"],
+        [/営業時間外/g, "非营业时间"],
+        [/営業終了/g, "今日营业已结束"],
+        [/空いている/g, "空闲"],
+        [/やや混雑/g, "略拥挤"],
+        [/大変混雑/g, "非常拥挤"],
+        [/混雑/g, "拥挤"]
+      ];
+      for (const [re, rep] of rules) s = s.replace(re, rep);
+      return s.replace(/\s*（/g, "（").replace(/（\s+/g, "（").replace(/\s+）/g, "）").replace(/\s+/g, " ").trim();
+    }
+
+    function translateRopewayTime(raw) {
+      if (!raw) return "";
+      const m = String(raw).match(/(\d{1,2}:\d{2})\s*頃/);
+      if (m) return `约 ${m[1]}`;
+      return String(raw).replace(/頃/g, "左右").trim();
+    }
+
     const rw = data && data.ropeway ? data.ropeway : null;
     let rwPill = { cls: "s-idle", text: "未知" };
     let rwMain = "请查看官网";
     let rwSub = "强风时可能临时停运";
+    let rwTip = "点击打开函馆山缆车官网运行页";
     if (rw && rw.ok) {
-      rwPill = rw.suspended ? { cls: "s-bad", text: "停运/暂停" } : { cls: "s-ok", text: "正常运行" };
-      rwMain = rw.status + (rw.crowd ? ` · ${rw.crowd}` : "");
+      const rawSrc = rw.rawStatus || rw.status || "";
+      const coreSrc = rawSrc
+        .replace(/[（(][^）)]*(?:可能性|場合|恐れ|おそれ|可能|予定)[^）)]*[）)]/g, " ")
+        .replace(/[^。、（）()]*?(?:可能性|場合|恐れ|おそれ|有可能|可能暂停|可能停运)[^。]*/g, " ");
+      const running = /\d+\s*分間隔|每\s*\d+\s*分钟|通常運転|平常運転|連続運転|正常运行|连续发车/.test(coreSrc);
+      const closed = Boolean(rw.closed) || /営業時間外|営業終了|非营业时间|营业已结束/.test(coreSrc);
+      const suspended = (typeof rw.caution === "boolean" || typeof rw.closed === "boolean")
+        ? Boolean(rw.suspended)
+        : (Boolean(rw.suspended) && !running);
+      const caution = !suspended && !closed && (
+        Boolean(rw.caution) || /(?:見合わせ|運休|暂停|停运)[^。]*?(?:可能性|場合|恐れ|おそれ)|有可能临时暂停|可能暂停|可能停运/.test(rawSrc)
+      );
+
+      if (suspended) rwPill = { cls: "s-bad", text: "停运/暂停" };
+      else if (closed) rwPill = { cls: "s-idle", text: "非营业时间" };
+      else if (caution) rwPill = { cls: "s-warn", text: "正常·预警" };
+      else rwPill = { cls: "s-ok", text: "正常运行" };
+
+      const statusText = translateRopewayText(rw.status);
+      const crowdText = translateRopewayText(rw.crowd);
+      rwMain = statusText + (crowdText ? ` · ${crowdText}` : "");
       const sunParts = [];
-      if (rw.sunset) sunParts.push(`日落 ${rw.sunset}`);
-      if (rw.nightview) sunParts.push(`夜景 ${rw.nightview}`);
+      if (rw.sunset) sunParts.push(`日落 ${translateRopewayTime(rw.sunset)}`);
+      if (rw.nightview) sunParts.push(`夜景 ${translateRopewayTime(rw.nightview)}`);
       rwSub = sunParts.length ? sunParts.join(" · ") : (rw.date || "函馆山缆车官网实况");
+      if (rw.rawStatus) rwTip = escapeAttr(`官网原文：${rw.rawStatus}\n点击打开函馆山缆车官网运行页`);
     }
 
     const ropewayCard = `
-      <a class="ops-live-item" href="https://334.co.jp/ropeway/" target="_blank" rel="noopener noreferrer" title="点击打开函馆山缆车官网运行页">
+      <a class="ops-live-item" href="https://334.co.jp/ropeway/" target="_blank" rel="noopener noreferrer" title="${rwTip}">
         <div class="ops-live-top">
           <span>🚡 函馆山缆车</span>
           <span class="ops-status-pill ${rwPill.cls}">${rwPill.text}</span>
