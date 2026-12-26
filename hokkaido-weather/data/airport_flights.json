@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-26 06:35 JST",
-  "fetched_at_utc": "2026-12-25T21:35:45Z",
+  "fetched_at": "2026-12-26 10:43 JST",
+  "fetched_at_utc": "2026-12-26T01:43:13Z",
   "airports": {
     "ZGSZ": {
       "ok": true,
@@ -10,23 +10,23 @@
       "name": "深圳宝安机场",
       "source": "深圳机场官网实时航班动态",
       "source_url": "https://www.szairport.com/szairport/cfhb/Departure_Arrival.shtml",
-      "source_updated": "2026-12-26 05:35 CST",
-      "fetched_at_utc": "2026-12-25T21:35:45Z",
+      "source_updated": "2026-12-26 09:43 CST",
+      "fetched_at_utc": "2026-12-26T01:43:13Z",
       "total": 1183,
-      "delayed": 5,
-      "delayed_today": 20,
+      "delayed": 8,
+      "delayed_today": 36,
       "cancelled": 0,
       "diverted": 0,
       "diverted_supported": true,
       "dep": {
         "total": 590,
-        "delayed": 3,
+        "delayed": 2,
         "cancelled": 0,
         "diverted": 0
       },
       "arr": {
         "total": 593,
-        "delayed": 2,
+        "delayed": 6,
         "cancelled": 0,
         "diverted": 0
       },
@@ -40,31 +40,31 @@
       "name": "羽田机场",
       "source": "羽田机场官网实时汇总",
       "source_url": "https://tokyo-haneda.com/en/flight/dms_search.html",
-      "source_updated": "2026/12/26 06:34:10",
-      "fetched_at_utc": "2026-12-25T21:35:45Z",
+      "source_updated": "2026/12/26 10:39:10",
+      "fetched_at_utc": "2026-12-26T01:43:13Z",
       "total": null,
-      "delayed": 27,
-      "cancelled": 10,
+      "delayed": 73,
+      "cancelled": 20,
       "diverted": null,
       "diverted_supported": false,
       "dep": {
         "total": null,
-        "delayed": 21,
-        "cancelled": 4,
+        "delayed": 41,
+        "cancelled": 8,
         "diverted": null
       },
       "arr": {
         "total": null,
-        "delayed": 6,
-        "cancelled": 6,
+        "delayed": 32,
+        "cancelled": 12,
         "diverted": null
       },
       "route_alerts": [
         {
           "code": "HKD",
           "label": "函馆",
-          "delayed": 3,
-          "cancelled": 0,
+          "delayed": 6,
+          "cancelled": 3,
           "diverted": null
         },
         {
@@ -84,32 +84,32 @@
       "name": "函馆机场",
       "source": "北海道エアポート公式 (v1)",
       "source_url": "https://www.airport.ne.jp/",
-      "source_updated": "2026-12-26T06:35:07+0900",
-      "fetched_at_utc": "2026-12-25T21:35:45Z",
+      "source_updated": "2026-12-26T10:43:15+0900",
+      "fetched_at_utc": "2026-12-26T01:43:13Z",
       "total": 50,
-      "delayed": 9,
-      "cancelled": 0,
-      "diverted": 1,
+      "delayed": 7,
+      "cancelled": 14,
+      "diverted": 3,
       "diverted_supported": true,
       "dep": {
         "total": 25,
         "delayed": 0,
-        "cancelled": 0,
+        "cancelled": 8,
         "diverted": 0
       },
       "arr": {
         "total": 25,
-        "delayed": 9,
-        "cancelled": 0,
-        "diverted": 1
+        "delayed": 7,
+        "cancelled": 6,
+        "diverted": 3
       },
       "route_alerts": [
         {
           "code": "HND",
           "label": "羽田",
-          "delayed": 3,
-          "cancelled": 0,
-          "diverted": 1
+          "delayed": 2,
+          "cancelled": 3,
+          "diverted": 2
         }
       ],
       "note": "含当日国内/国际线（引き返し/目的地変更归入返航/备降）"
@@ -121,8 +121,8 @@
       "name": "旭川机场",
       "source": "北海道エアポート公式 (v2)",
       "source_url": "https://www.aapb.co.jp/en/",
-      "source_updated": "2026-12-26T06:35:03",
-      "fetched_at_utc": "2026-12-25T21:35:45Z",
+      "source_updated": "2026-12-26T10:43:03",
+      "fetched_at_utc": "2026-12-26T01:43:13Z",
       "total": 18,
       "delayed": 0,
       "cancelled": 0,
