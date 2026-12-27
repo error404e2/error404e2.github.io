@@ -98,10 +98,12 @@
         background: currentColor;
       }
       .ops-status-pill.s-ok { background: rgba(16, 185, 129, 0.15); color: #059669; }
+      .ops-status-pill.s-info { background: rgba(14, 165, 233, 0.15); color: #0284c7; }
       .ops-status-pill.s-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
       .ops-status-pill.s-bad { background: rgba(220, 38, 38, 0.15); color: #dc2626; }
       .ops-status-pill.s-idle { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
       [data-theme="dark"] .ops-status-pill.s-ok { color: #34d399; }
+      [data-theme="dark"] .ops-status-pill.s-info { color: #38bdf8; }
       [data-theme="dark"] .ops-status-pill.s-warn { color: #fbbf24; }
       [data-theme="dark"] .ops-status-pill.s-bad { color: #f87171; }
       .ops-live-main {
@@ -228,6 +230,7 @@
       [data-theme="dark"] .ops-chill-pill.c-severe { color: #f87171; }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) .ops-status-pill.s-ok { color: #34d399; }
+        :root:not([data-theme="light"]) .ops-status-pill.s-info { color: #38bdf8; }
         :root:not([data-theme="light"]) .ops-status-pill.s-warn { color: #fbbf24; }
         :root:not([data-theme="light"]) .ops-status-pill.s-bad { color: #f87171; }
         :root:not([data-theme="light"]) .ops-chill-pill.c-mild { color: #38bdf8; }
@@ -304,8 +307,9 @@
   function fltBadge(cat) {
     const c = (cat || "").toUpperCase();
     if (c === "VFR") return { cls: "s-ok", text: "VFR 良好" };
-    if (c === "MVFR") return { cls: "s-warn", text: "MVFR 边缘" };
-    if (c === "IFR" || c === "LIFR") return { cls: "s-bad", text: `${c} 受限` };
+    if (c === "MVFR") return { cls: "s-info", text: "MVFR 边缘" };
+    if (c === "IFR") return { cls: "s-warn", text: "IFR 仪表" };
+    if (c === "LIFR") return { cls: "s-bad", text: "LIFR 低能见度" };
     return { cls: "s-idle", text: "实况待定" };
   }
 
@@ -336,7 +340,8 @@
       const visM = typeof cur.visibility === "number" ? cur.visibility : null;
       const wCode = typeof cur.weather_code === "number" ? cur.weather_code : null;
       let fltCat = "VFR";
-      if ((visM != null && visM < 4800) || (wCode != null && wCode >= 95)) fltCat = "IFR";
+      if ((visM != null && visM < 1600) || (wCode != null && wCode >= 95)) fltCat = "LIFR";
+      else if (visM != null && visM < 4800) fltCat = "IFR";
       else if (visM != null && visM < 8000) fltCat = "MVFR";
       const timeStr = typeof cur.time === "string" && cur.time.length >= 16 ? `${cur.time.slice(11, 16)} CST` : "";
       return {
@@ -586,7 +591,7 @@
 
       const badge = fltBadge(ap.fltCat);
       const badgeText = ap.isOpenMeteo
-        ? (ap.fltCat === "VFR" ? "良好" : ap.fltCat === "MVFR" ? "边缘" : ap.fltCat === "IFR" ? "受限" : "实况")
+        ? (ap.fltCat === "VFR" ? "良好" : ap.fltCat === "MVFR" ? "边缘" : ap.fltCat === "IFR" ? "仪表" : ap.fltCat === "LIFR" ? "低能见度" : "实况")
         : badge.text;
       const temp = ap.tempC != null ? `${ap.tempC}°C` : "—";
       const wx = ap.isOpenMeteo ? (ap.wxText || "—") : decodeWx(ap.wx);
