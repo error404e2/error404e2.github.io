@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>北海道五城 冬季气温与积雪实时看板</title>
+  <title>东京 · 江之岛 · 北海道五城 气温与降雪降水看板</title>
   <meta name="description" content="札幌、函馆、稚内、旭川、登别四层气象数据源看板：JMA AMeDAS/ETRN 官方地面站实况与历史基准 + JMA MSM 1–3天气温 + ECMWF IFS 9km/51成员 Delta 锚定预报 + JMA 1个月官方概率预报与 NOAA ONI。" />
   <link rel="stylesheet" href="./style.css?v=20261225-mob1" />
   <link rel="stylesheet" href="./cams.css?v=20261225-layout1" />
@@ -11,8 +11,8 @@
 <body>
 <header class="hero">
   <div class="hero-inner">
-    <h1 class="title">❄️ 北海道五城 冬季气温与积雪实时看板</h1>
-    <p id="subtitle" class="subtitle">札幌 · 函馆 · 稚内 · 旭川 · 登别(197m) · 加载中…</p>
+    <h1 class="title">❄️ 东京 · 江之岛 · 北海道五城 气象实时看板</h1>
+    <p id="subtitle" class="subtitle">东京 · 江之岛 · 札幌 · 函馆 · 稚内 · 旭川 · 登别(197m) · 加载中…</p>
     <div class="hero-actions">
       <a class="btn btn-light" href="../japan-2027/">❄️ 12天行程攻略</a>
       <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1as338V0QfEGYuI0F08eoJMmAxj7NmUKg0JZoPkmR9h4/edit" target="_blank" rel="noopener noreferrer">📊 谷歌表格预算</a>
@@ -30,7 +30,7 @@
   <section class="card" id="jma-warnings-card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">⚠️ 日本气象厅（JMA）五城实时气象预警</h2>
+        <h2 class="card-title">⚠️ 日本气象厅（JMA）七城实时气象预警</h2>
         <span id="jma-warn-meta" class="card-sub">直连 JMA 官方防灾接口 · 加载中…</span>
       </div>
       <a class="warn-link" href="https://www.jma.go.jp/bosai/warning/#area_type=offices&area_code=016000" target="_blank" rel="noopener noreferrer">JMA 官网详情 ↗</a>
@@ -119,7 +119,7 @@
     <div id="t-legend" class="legend"></div>
     <div id="t-mob-readout" class="mob-readout">轻触或左右滑动图表查看当日气温数值</div>
     <div id="t-wrap" class="chart-wrap">
-      <svg id="t-svg" class="chart-svg" role="img" aria-label="北海道五城气温趋势图"></svg>
+      <svg id="t-svg" class="chart-svg" role="img" aria-label="七城气温趋势图"></svg>
       <div id="t-tooltip" class="tooltip"></div>
       <div id="t-loading" class="loading-box">正在加载静态聚合气象数据…</div>
     </div>
@@ -132,7 +132,7 @@
   <section class="card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">❄️ 积雪深度与降雪量对比（cm）</h2>
+        <h2 class="card-title">❄️ 积雪深度、降雪量与降水量对比（cm / mm）</h2>
         <span class="card-sub">JMA 官方地面实测 + ECMWF Delta 锚定拼接 · 对比历史基准</span>
       </div>
       <button id="s-ext-toggle" class="btn btn-toggle" type="button">含 16–35 天粗网格推演</button>
@@ -142,9 +142,9 @@
       <div id="s-mode-tabs" class="seg"></div>
     </div>
     <div id="s-legend" class="legend"></div>
-    <div id="s-mob-readout" class="mob-readout">轻触或左右滑动图表查看当日积雪/降雪对比</div>
+    <div id="s-mob-readout" class="mob-readout">轻触或左右滑动图表查看当日积雪/降雪/降水对比</div>
     <div id="s-wrap" class="chart-wrap">
-      <svg id="s-svg" class="chart-svg" role="img" aria-label="北海道五城积雪深度与降雪量对比图"></svg>
+      <svg id="s-svg" class="chart-svg" role="img" aria-label="七城积雪深度、降雪量与降水量对比图"></svg>
       <div id="s-tooltip" class="tooltip"></div>
       <div id="s-loading" class="loading-box">正在加载静态聚合积雪数据…</div>
     </div>
@@ -187,7 +187,7 @@
   <section class="card hw-collapsible is-collapsed" id="summary-card">
     <div class="card-head">
       <div class="card-head-left">
-        <h2 class="card-title">📋 五城核心数据速览与数据源说明</h2>
+        <h2 class="card-title">📋 七城核心数据速览与数据源说明</h2>
       </div>
       <div class="hw-head-right">
         <span id="table-date" class="card-sub">更新基准日：—</span>
@@ -212,9 +212,9 @@
     <div class="note">
       <ul>
         <li><strong>四层静态聚合架构</strong>：由 GitHub Actions 每 4 小时运行后端脚本完成多源拉取、单位对齐与 Delta 锚定拼接，输出静态 <code>data/latest.json</code>；浏览器打开零计算直出，无 CORS 跨域与上游限流问题。</li>
-        <li><strong>实况与历史基准（JMA 官方地面站）</strong>：札幌（47412 / 14163）、旭川（47407 / 12442）、函馆（47430 / 23232）、稚内（47401 / 11016）、登别（AMeDAS 21312）。历史 5 年、10 年及厄尔尼诺均值固化自 JMA ETRN，与当季 AMeDAS 实况同口径，避免全球粗网格把山区厚雪平均进市区。</li>
+        <li><strong>实况与历史基准（JMA 官方地面站）</strong>：东京（47662 / 44132）、江之岛（辻堂海岸站 AMeDAS 46141）、札幌（47412 / 14163）、旭川（47407 / 12442）、函馆（47430 / 23232）、稚内（47401 / 11016）、登别（AMeDAS 21312）。历史 5 年、10 年及厄尔尼诺均值固化自 JMA ETRN，与当季 AMeDAS 实况同口径，避免全球粗网格把山区厚雪平均进市区。</li>
         <li><strong>登别站海拔提示</strong>：AMeDAS 登别站位于<strong>海拔 197 米的温泉一侧</strong>，积雪深度通常显著高于沿海 JR 登别站一带，页面已作专门标注。</li>
-        <li><strong>短期预报与 Delta 锚定拼接</strong>：未来 1–3 天气温优先采用 <strong>JMA MSM 5km</strong>（失败自动回退 ECMWF），4–15 天气温及 1–15 天积雪/降雪采用 Open-Meteo ECMWF IFS HRES (9 km) + 51 成员集合置信带。雪深以今日 JMA 实测为锚点叠加模型日变化量：<code>Ŝ(t) = max(0, S_obs(t₀) + [S_model(t) − S_model(t₀)])</code>，消除跨模型断崖；16–35 天 GEFS 仅作可选粗网格趋势推演。</li>
+        <li><strong>短期预报与 Delta 锚定拼接</strong>：未来 1–3 天气温优先采用 <strong>JMA MSM 5km</strong>（失败自动回退 ECMWF），4–15 天气温及 1–15 天积雪/降雪/降水采用 Open-Meteo ECMWF IFS HRES (9 km) + 51 成员集合置信带。雪深以今日 JMA 实测为锚点叠加模型日变化量：<code>Ŝ(t) = max(0, S_obs(t₀) + [S_model(t) − S_model(t₀)])</code>，消除跨模型断崖；16–35 天 GEFS 仅作可选粗网格趋势推演。</li>
       </ul>
     </div>
     </div>
@@ -223,9 +223,9 @@
   <footer class="footer">GitHub Actions 静态聚合 · 零外部 CDN 依赖 · 已适配手机、微信与电脑端</footer>
 </div>
 
-<script src="./app-charts.js?v=20261225-ux1"></script>
-<script src="./app-live.js?v=20261225-fix1"></script>
-<script src="./app-modules.js?v=20261227-kanto1"></script>
+<script src="./app-charts.js?v=20261227-kanto2"></script>
+<script src="./app-live.js?v=20261227-kanto2"></script>
+<script src="./app-modules.js?v=20261227-kanto2"></script>
 <script src="./app-cams.js?v=20261225-cams2"></script>
 <script src="./app-quake.js?v=20261225-ux1"></script>
 <script src="./app-ops.js?v=20261227-kanto1"></script>

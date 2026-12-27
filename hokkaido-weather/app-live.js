@@ -36,7 +36,7 @@ async function fetchAmedasTodayLive(city, jst) {
     urls.push(`https://www.jma.go.jp/bosai/amedas/data/point/${city.amedas_id}/${jst.ymd}_${String(h).padStart(2, "0")}.json`);
   }
   const results = await Promise.allSettled(urls.map(u => fetchJson(u, 10000)));
-  const temps = [], sds = [], s1h = [];
+  const temps = [], sds = [], s1h = [], p1h = [];
   let latestTs = null;
   for (const r of results) {
     if (r.status !== "fulfilled" || !r.value || typeof r.value !== "object") continue;
@@ -56,6 +56,10 @@ async function fetchAmedasTodayLive(city, jst) {
       if (Array.isArray(s1) && s1.length >= 2 && s1[0] != null && s1[1] === 0 && ts.endsWith("0000")) {
         s1h.push(Number(s1[0]));
       }
+      const p1 = rec.precipitation1h;
+      if (Array.isArray(p1) && p1.length >= 2 && p1[0] != null && p1[1] === 0 && ts.endsWith("0000")) {
+        p1h.push(Number(p1[0]));
+      }
     }
   }
   if (!temps.length && !sds.length) return null;
@@ -65,6 +69,7 @@ async function fetchAmedasTodayLive(city, jst) {
     tmin: temps.length ? r1(Math.min(...temps)) : null,
     sd: sds.length ? r1(Math.max(...sds)) : null,
     sf: s1h.length ? r1(s1h.reduce((a, b) => a + b, 0)) : 0.0,
+    prcp: p1h.length ? r1(p1h.reduce((a, b) => a + b, 0)) : 0.0,
     obs_time: latestTs
   };
 }
@@ -173,7 +178,8 @@ function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLiv
           tmax: ec.daily.temperature_2m_max ? ec.daily.temperature_2m_max[i] : null,
           tmin: ec.daily.temperature_2m_min ? ec.daily.temperature_2m_min[i] : null,
           tmean: ec.daily.temperature_2m_mean ? ec.daily.temperature_2m_mean[i] : null,
-          sf: ec.daily.snowfall_sum && ec.daily.snowfall_sum[i] != null ? Number(ec.daily.snowfall_sum[i]) : 0.0
+          sf: ec.daily.snowfall_sum && ec.daily.snowfall_sum[i] != null ? Number(ec.daily.snowfall_sum[i]) : 0.0,
+          prcp: ec.daily.precipitation_sum && ec.daily.precipitation_sum[i] != null ? Number(ec.daily.precipitation_sum[i]) : 0.0
         };
       });
     }
@@ -191,7 +197,7 @@ function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLiv
     }
 
     const tmax = [], tmin = [], tmean = [], tmean_p25 = [], tmean_p75 = [];
-    const sd = [], sf = [], sd_p25 = [], sd_p75 = [], cum_p25 = [], cum_p75 = [];
+    const sd = [], sf = [], prcp = [], sd_p25 = [], sd_p75 = [], cum_p25 = [], cum_p75 = [];
 
     // Helper: read historical observation from baseLatest if within its obs window
     const getBaseObs = (d, field) => {
@@ -266,16 +272,19 @@ function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLiv
     for (let i = 0; i <= todayIdx; i++) {
       const d = dates[i];
       const ecD = ecDaily[d] || {};
-      let sdV = null, sfV = null;
+      let sdV = null, sfV = null, prcpV = null;
       if (i < todayIdx) {
         sdV = getBaseObs(d, "sd") ?? ecSd[d] ?? (sd.length ? sd[sd.length - 1] : 0);
         sfV = getBaseObs(d, "sf") ?? ecD.sf ?? 0;
+        prcpV = getBaseObs(d, "prcp") ?? ecD.prcp ?? 0;
       } else {
         sdV = (am && am.sd != null) ? am.sd : (getBaseObs(d, "sd") ?? ecSd[d] ?? (sd.length ? sd[sd.length - 1] : 0));
         sfV = (am && am.sf != null) ? am.sf : (getBaseObs(d, "sf") ?? ecD.sf ?? 0);
+        prcpV = (am && am.prcp != null) ? am.prcp : (getBaseObs(d, "prcp") ?? ecD.prcp ?? 0);
       }
       sd.push(r1(Math.max(0, Number(sdV || 0))));
       sf.push(r1(Math.max(0, Number(sfV || 0))));
+      prcp.push(r1(Math.max(0, Number(prcpV || 0))));
     }
 
     const sObsT0 = sd[todayIdx];
@@ -285,8 +294,10 @@ function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLiv
       const sEcT = ecSd[d] !== undefined ? ecSd[d] : sEcT0;
       const sdV = Math.max(0, sObsT0 + (sEcT - sEcT0));
       const sfV = ecDaily[d] ? Number(ecDaily[d].sf || 0) : 0;
+      const prcpV = ecDaily[d] ? Number(ecDaily[d].prcp || 0) : 0;
       sd.push(r1(sdV));
       sf.push(r1(Math.max(0, sfV)));
+      prcp.push(r1(Math.max(0, prcpV)));
     }
 
     // Extended GEFS days preserved via Delta-splice onto Day 15
@@ -297,8 +308,10 @@ function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLiv
       const d = dates[i];
       const bSd = getBaseAny(d, "sd");
       const bSf = getBaseAny(d, "sf");
+      const bPrcp = getBaseAny(d, "prcp");
       sd.push(r1(Math.max(0, bSd != null ? sHat15 + (bSd - baseSd15) : sHat15)));
       sf.push(r1(Math.max(0, bSf != null ? bSf : 0)));
+      prcp.push(r1(Math.max(0, bPrcp != null ? bPrcp : 0)));
     }
 
     // 3) Carry over relative ensemble bands (P25/P75) from baseLatest if present
@@ -342,7 +355,7 @@ function buildLiveMergedLatest(baseLatest, ecmwfList, jmaList, amedasMap, p1mLiv
       ecmwf_raw_t0_sd: r1(sEcT0),
       delta_offset_cm: r1(sObsT0 - sEcT0),
       tmax, tmin, tmean, tmean_p25, tmean_p75,
-      sd, sf, sd_p25, sd_p75, cum_p25, cum_p75
+      sd, sf, prcp, sd_p25, sd_p75, cum_p25, cum_p75
     };
   }
 
@@ -387,7 +400,7 @@ async function liveRefresh() {
     const jst = getJstNow();
     const lats = CITIES.map(c => c.lat.toFixed(4)).join(",");
     const lons = CITIES.map(c => c.lon.toFixed(4)).join(",");
-    const ecmwfUrl = `https://api.open-meteo.com/v1/ecmwf?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo`;
+    const ecmwfUrl = `https://api.open-meteo.com/v1/ecmwf?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum,precipitation_sum&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo`;
     const jmaUrl = `https://api.open-meteo.com/v1/jma?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean&forecast_days=4&timezone=Asia/Tokyo`;
     const p1mUrl = `https://www.jma.go.jp/bosai/season/data/P1M/010100.json`;
 
@@ -428,7 +441,7 @@ async function liveRefresh() {
 
     P = buildModelFromLatest(merged);
     renderAll();
-    const amTag = amHits > 0 ? `AMeDAS ${amHits}/5` : "沿用缓存实况";
+    const amTag = amHits > 0 ? `AMeDAS ${amHits}/${CITIES.length}` : "沿用缓存实况";
     setStatus("live", `实时已刷新 · ${jst.hhmm} JST (${amTag})`, `实时 · ${jst.hhmm}`);
   } catch (err) {
     console.warn("Live refresh failed, falling back to data/latest.json:", err);
@@ -440,7 +453,7 @@ async function liveRefresh() {
 
 
 /* ==================== JMA Official Weather Warnings (Reiwa 8 / r8 API) ==================== */
-const JMA_WARN_CACHE_KEY = "hokkaido_jma_warnings_v2";
+const JMA_WARN_CACHE_KEY = "hokkaido_jma_warnings_v3";
 const JMA_WARN_CODES = {
   "32": { zh: "暴风雪特别警报", ja: "暴風雪特別警報", level: "emergency", rank: 4 },
   "33": { zh: "大雨特别警报", ja: "大雨特別警報", level: "emergency", rank: 4 },
@@ -788,7 +801,7 @@ function renderJmaWarnings(resultsMap, fetchedAt) {
     meta.textContent = "JMA 预警接口暂时不可达 · 请点击右侧查看官网";
   } else {
     const timeLabel = latestReport ? fmtJmaTime(latestReport) : (fetchedAt ? fmtJmaTime(new Date(fetchedAt).toISOString()) : "");
-    const summary = activeCities > 0 ? `当前 ${activeCities}/5 城有生效预警` : "五城当前均无气象预警";
+    const summary = activeCities > 0 ? `当前 ${activeCities}/${CITIES.length} 城有生效预警` : "七城当前均无气象预警";
     meta.textContent = `${summary}${timeLabel ? " · JMA 发布：" + timeLabel : ""} · 点击城市查详情`;
   }
 
@@ -821,7 +834,7 @@ async function loadJmaWarnings(forceLive = false) {
       }
     } catch (_) {}
   }
-  if (meta) meta.textContent = "正在直连日本气象厅（JMA）拉取五城最新预警…";
+  if (meta) meta.textContent = "正在直连日本气象厅（JMA）拉取七城最新预警…";
 
   const settled = await Promise.allSettled(
     CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/warning/data/r8/${c.jma_office}.json`, 10000))

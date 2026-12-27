@@ -1,6 +1,36 @@
-"""Shared station metadata for the 5 Hokkaido JMA ground observation stations."""
+"""Shared station metadata for Tokyo, Enoshima, and the 5 Hokkaido JMA ground observation stations."""
 
 STATIONS = [
+    {
+        "id": "tokyo",
+        "name": "东京",
+        "en": "Tokyo",
+        "lat": 35.6917,
+        "lon": 139.7500,
+        "land": None,
+        "alt_m": 25,
+        "alt_note": "",
+        "amedas_id": "44132",
+        "etrn_type": "s1",
+        "prec_no": "44",
+        "block_no": "47662",
+        "jma_region": "关东甲信",
+    },
+    {
+        "id": "enoshima",
+        "name": "江之岛",
+        "en": "Enoshima",
+        "lat": 35.3200,
+        "lon": 139.4500,
+        "land": None,
+        "alt_m": 5,
+        "alt_note": "辻堂海岸站",
+        "amedas_id": "46141",
+        "etrn_type": "a1",
+        "prec_no": "46",
+        "block_no": "0392",
+        "jma_region": "关东甲信",
+    },
     {
         "id": "sapporo",
         "name": "札幌",

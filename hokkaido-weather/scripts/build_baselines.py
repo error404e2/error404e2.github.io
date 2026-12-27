@@ -124,6 +124,7 @@ def fetch_etrn_month(station: dict, year: int, month: int, delay: float = 0.35):
     #   0:day, 4:tmean, 5:tmax, 6:tmin, last 2 cols (when >=16 cols): snowfall_sum, max_snow_depth
     # We detect snow columns dynamically from header rows when possible, with safe defaults.
     is_s1 = station["etrn_type"] == "s1"
+    idx_prcp = 3 if is_s1 else 1
     idx_tmean, idx_tmax, idx_tmin = (6, 7, 8) if is_s1 else (4, 5, 6)
     idx_sf, idx_sd = (17, 18) if is_s1 else (14, 15)
 
@@ -144,6 +145,7 @@ def fetch_etrn_month(station: dict, year: int, month: int, delay: float = 0.35):
         else:
             sf_i, sd_i = idx_sf, idx_sd
 
+        prcp = parse_jma_num(row[idx_prcp], zero_on_dash=True) if idx_prcp < ncols else None
         tmean = parse_jma_num(row[idx_tmean]) if idx_tmean < ncols else None
         tmax = parse_jma_num(row[idx_tmax]) if idx_tmax < ncols else None
         tmin = parse_jma_num(row[idx_tmin]) if idx_tmin < ncols else None
@@ -151,6 +153,7 @@ def fetch_etrn_month(station: dict, year: int, month: int, delay: float = 0.35):
         sd = parse_jma_num(row[sd_i], zero_on_dash=True) if 0 <= sd_i < ncols else None
 
         out[day] = {
+            "prcp": prcp,
             "tmean": tmean,
             "tmax": tmax,
             "tmin": tmin,

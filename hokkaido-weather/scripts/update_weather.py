@@ -135,7 +135,7 @@ def fetch_amedas_today(station: dict, today_jst: date):
     now_jst = datetime.now(JST)
     max_block = (now_jst.hour // 3) * 3 if now_jst.date() == today_jst else 21
 
-    temps, snow_depths, snow1h_vals = [], [], []
+    temps, snow_depths, snow1h_vals, prcp1h_vals = [], [], [], []
     latest_ts = None
 
     for h3 in range(0, max_block + 1, 3):
@@ -160,6 +160,10 @@ def fetch_amedas_today(station: dict, today_jst: date):
                 # Only count hourly entries (MMSS == 0000) to avoid 10-min double-counting
                 if ts_key.endswith("0000"):
                     snow1h_vals.append(float(s1[0]))
+            p1 = rec.get("precipitation1h")
+            if isinstance(p1, list) and len(p1) >= 2 and p1[0] is not None and p1[1] == 0:
+                if ts_key.endswith("0000"):
+                    prcp1h_vals.append(float(p1[0]))
 
     if not temps and not snow_depths:
         return None
@@ -170,6 +174,7 @@ def fetch_amedas_today(station: dict, today_jst: date):
         "tmin": r1(min(temps)) if temps else None,
         "sd": r1(max(snow_depths)) if snow_depths else None,
         "sf": r1(sum(snow1h_vals)) if snow1h_vals else 0.0,
+        "prcp": r1(sum(prcp1h_vals)) if prcp1h_vals else 0.0,
         "obs_time": latest_ts,
     }
 
@@ -197,6 +202,7 @@ def fetch_past_ground_obs(station: dict, dates_past: list, today_jst: date):
             "tmin": amedas["tmin"] if amedas["tmin"] is not None else prev.get("tmin"),
             "sd": amedas["sd"] if amedas["sd"] is not None else prev.get("sd"),
             "sf": amedas["sf"] if amedas["sf"] is not None else prev.get("sf"),
+            "prcp": amedas["prcp"] if amedas.get("prcp") is not None else prev.get("prcp"),
             "obs_time": amedas.get("obs_time"),
         }
     return etrn_by_date
@@ -242,7 +248,7 @@ def fetch_open_meteo_layers():
     ecmwf_url = (
         f"https://api.open-meteo.com/v1/ecmwf"
         f"?latitude={lats}&longitude={lons}"
-        f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum"
+        f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum,precipitation_sum"
         f"&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo"
     )
     try:
@@ -259,7 +265,7 @@ def fetch_open_meteo_layers():
             single_url = (
                 f"https://api.open-meteo.com/v1/ecmwf"
                 f"?latitude={s['lat']:.4f}&longitude={s['lon']:.4f}"
-                f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum"
+                f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum,precipitation_sum"
                 f"&hourly=snow_depth&past_days=31&forecast_days=15&timezone=Asia/Tokyo"
             )
             ecmwf_list.append(http_get_json(single_url, timeout=25, retries=3))
@@ -307,7 +313,7 @@ def fetch_open_meteo_layers():
             f"https://ensemble-api.open-meteo.com/v1/ensemble"
             f"?latitude={lats}&longitude={lons}"
             f"&models=gfs05"
-            f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum"
+            f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,snowfall_sum,precipitation_sum"
             f"&hourly=snow_depth&forecast_days=35&timezone=Asia/Tokyo"
         )
         gefs_raw = http_get_json(gefs_url, timeout=30)
@@ -482,6 +488,7 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
             "tmin": ecmwf["daily"]["temperature_2m_min"][i],
             "tmean": ecmwf["daily"]["temperature_2m_mean"][i],
             "sf": ecmwf["daily"]["snowfall_sum"][i] or 0.0,
+            "prcp": (ecmwf["daily"].get("precipitation_sum") or [0.0] * len(ecmwf["daily"]["time"]))[i] or 0.0,
         }
     ec_sd = daily_max_depth_cm(ecmwf["hourly"]["time"], ecmwf["hourly"]["snow_depth"])
 
@@ -514,7 +521,7 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
                 ec_ens_sd_p75[d] = pct(dv, 75)
 
     # Parse optional GEFS 16-35d coarse trend
-    g_tmean, g_tmax, g_tmin, g_sf, g_sd, g_sd_p25, g_sd_p75 = {}, {}, {}, {}, {}, {}, {}
+    g_tmean, g_tmax, g_tmin, g_sf, g_prcp, g_sd, g_sd_p25, g_sd_p75 = {}, {}, {}, {}, {}, {}, {}, {}
     g_tmean_p25, g_tmean_p75 = {}, {}
     gefs_scale = 1.0
     if gefs:
@@ -524,6 +531,7 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
             ("tmax", "temperature_2m_max", g_tmax),
             ("tmin", "temperature_2m_min", g_tmin),
             ("sf", "snowfall_sum", g_sf),
+            ("prcp", "precipitation_sum", g_prcp),
         ):
             keys = [k for k in gefs["daily"] if k.startswith(api_var)]
             for i in range(today_idx, len(dates)):
@@ -633,7 +641,7 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
 
     # --- Assemble Snow Depth & Daily Snowfall with Delta Splicing ---
     # 1) Ground obs up to today (t0)
-    sd, sf = [], []
+    sd, sf, prcp = [], [], []
     obs_source_count = 0
     for i in range(today_idx + 1):
         d = dates[i]
@@ -644,8 +652,10 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
         else:
             sd_v = ec_sd.get(d, sd[-1] if sd else 0.0)
         sf_v = float(obs["sf"]) if obs.get("sf") is not None else float(ec_daily.get(d, {}).get("sf", 0.0))
+        prcp_v = float(obs["prcp"]) if obs.get("prcp") is not None else float(ec_daily.get(d, {}).get("prcp", 0.0))
         sd.append(r1(max(0.0, sd_v)))
         sf.append(r1(max(0.0, sf_v)))
+        prcp.append(r1(max(0.0, prcp_v)))
 
     # 2) Days 1..15: ECMWF IFS HRES anchored onto S_obs(t0) via Delta Splicing
     s_obs_t0 = sd[today_idx]
@@ -655,8 +665,10 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
         s_ec_t = ec_sd.get(d, s_ec_t0)
         sd_v = delta_splice_snow(s_obs_t0, s_ec_t0, s_ec_t)
         sf_v = float(ec_daily.get(d, {}).get("sf", 0.0))
+        prcp_v = float(ec_daily.get(d, {}).get("prcp", 0.0))
         sd.append(r1(sd_v))
         sf.append(r1(max(0.0, sf_v)))
+        prcp.append(r1(max(0.0, prcp_v)))
 
     # 3) Days 16..35: GEFS coarse trend anchored onto S_hat(t15) via Delta Splicing
     s_hat_t15 = sd[ecmwf_end_idx]
@@ -666,8 +678,10 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
         s_gefs_t = g_sd.get(d, s_gefs_t15)
         sd_v = max(0.0, s_hat_t15 + gefs_scale * (s_gefs_t - s_gefs_t15))
         sf_v = float(g_sf.get(d, 0.0))
+        prcp_v = float(g_prcp.get(d, 0.0))
         sd.append(r1(sd_v))
         sf.append(r1(max(0.0, sf_v)))
+        prcp.append(r1(max(0.0, prcp_v)))
 
     # Confidence bands (ECMWF 51-member for Days 1-15, GEFS for Days 16-35)
     sd_p25, sd_p75 = [], []
@@ -751,6 +765,7 @@ def assemble_city(st: dict, dates: list, today_idx: int, ecmwf_end_idx: int,
         "tmean_p75": tmean_p75,
         "sd": sd,
         "sf": sf,
+        "prcp": prcp,
         "sd_p25": sd_p25,
         "sd_p75": sd_p75,
         "cum_p25": cum_p25,
