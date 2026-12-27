@@ -1,16 +1,20 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CITIES = [
+  { id: "tokyo", name: "东京", en: "Tokyo", lat: 35.6917, lon: 139.7500, amedas_id: "44132", alt_m: 25, alt_note: "", jma_office: "130000", jma_d0_area: "130010", jma_temp_area: "44132", jma_class20: "1310100", jma_region: "东京都", tenki_url: "https://tenki.jp/forecast/3/16/4410/13101/10days.html" },
+  { id: "enoshima", name: "江之岛", en: "Enoshima", lat: 35.3200, lon: 139.4500, amedas_id: "46141", alt_m: 5, alt_note: "辻堂海岸站", jma_office: "140000", jma_d0_area: "140010", jma_temp_area: "46106", jma_class20: "1420500", jma_region: "神奈川县", tenki_url: "https://tenki.jp/forecast/3/17/4610/14205/10days.html" },
   { id: "sapporo", name: "札幌", en: "Sapporo", lat: 43.0600, lon: 141.3283, amedas_id: "14163", alt_m: 17, alt_note: "", jma_office: "016000", jma_d0_area: "016010", jma_temp_area: "14163", jma_class20: "0110000", jma_region: "石狩地方", tenki_url: "https://tenki.jp/forecast/1/2/1400/1100/10days.html" },
   { id: "hakodate", name: "函馆", en: "Hakodate", lat: 41.8167, lon: 140.7533, amedas_id: "23232", alt_m: 35, alt_note: "", jma_office: "017000", jma_d0_area: "017010", jma_temp_area: "23232", jma_class20: "0120200", jma_region: "渡岛地方", tenki_url: "https://tenki.jp/forecast/1/4/2300/1202/10days.html" },
   { id: "wakkanai", name: "稚内", en: "Wakkanai", lat: 45.4150, lon: 141.6783, amedas_id: "11016", alt_m: 3, alt_note: "", jma_office: "011000", jma_d0_area: "011000", jma_temp_area: "11016", jma_class20: "0121400", jma_region: "宗谷地方", tenki_url: "https://tenki.jp/forecast/1/1/1100/1214/10days.html" },
   { id: "asahikawa", name: "旭川", en: "Asahikawa", lat: 43.7567, lon: 142.3717, amedas_id: "12442", alt_m: 120, alt_note: "", jma_office: "012000", jma_d0_area: "012010", jma_temp_area: "12442", jma_class20: "0120400", jma_region: "上川地方", tenki_url: "https://tenki.jp/forecast/1/1/1200/1204/10days.html" },
   { id: "noboribetsu", name: "登别", en: "Noboribetsu", lat: 42.4583, lon: 141.1183, amedas_id: "21312", alt_m: 197, alt_note: "197m 温泉侧", jma_office: "015000", jma_d0_area: "015010", jma_temp_area: "21323", jma_class20: "0123000", jma_region: "胆振地方", tenki_url: "https://tenki.jp/forecast/1/4/2100/1230/10days.html" }
 ];
-const LIVE_CACHE_KEY = "hokkaido_weather_live_cache_v1";
+const LIVE_CACHE_KEY = "hokkaido_weather_live_cache_v2";
 let BASE_LATEST = null;
 const ORDER = CITIES.map(c => c.id);
 const CITY_MAP = Object.fromEntries(CITIES.map(c => [c.id, c]));
 const FALLBACK_COLORS = {
+  tokyo: "#f43f5e",
+  enoshima: "#14b8a6",
   sapporo: "var(--c1)",
   hakodate: "var(--c2)",
   wakkanai: "var(--c3)",
@@ -103,15 +107,17 @@ function cityBadgeHtml(id) {
 }
 function alignBaselinesForDates(cid, dates) {
   const res = {};
+  const cityBase = BASELINES && BASELINES.baselines ? BASELINES.baselines[cid] : null;
   for (const grp of ["past5", "past10", "elnino"]) {
-    const src = BASELINES.baselines[cid][grp];
-    const sd = [], sf = [];
+    const src = cityBase ? cityBase[grp] : null;
+    const sd = [], sf = [], pr = [];
     for (const d of dates) {
       const idx = CAL_IDX[d.slice(5)];
-      sd.push(idx !== undefined ? src.sd[idx] : 0);
-      sf.push(idx !== undefined ? src.sf[idx] : 0);
+      sd.push(src && idx !== undefined ? src.sd[idx] : 0);
+      sf.push(src && idx !== undefined ? src.sf[idx] : 0);
+      pr.push(0);
     }
-    res[grp] = { snow_depth: sd, daily_snowfall: sf, cum_snowfall: cumSum(sf) };
+    res[grp] = { snow_depth: sd, daily_snowfall: sf, cum_snowfall: cumSum(sf), daily_precip: pr, cum_precip: pr };
   }
   return res;
 }
@@ -137,7 +143,9 @@ function buildModelFromLatest(latest) {
   const cities = {};
   for (const cid of ORDER) {
     const fc = latest.cities[cid];
+    if (!fc) continue;
     const bases = alignBaselinesForDates(cid, dates);
+    const prcp = Array.isArray(fc.prcp) && fc.prcp.length === dates.length ? fc.prcp : dates.map(() => 0);
     cities[cid] = {
       name: CITY_MAP[cid].name,
       alt_note: fc.alt_note || CITY_MAP[cid].alt_note,
@@ -148,6 +156,8 @@ function buildModelFromLatest(latest) {
           snow_depth: fc.sd,
           daily_snowfall: fc.sf,
           cum_snowfall: cumSum(fc.sf),
+          daily_precip: prcp,
+          cum_precip: cumSum(prcp),
           depth_p25: fc.sd_p25,
           depth_p75: fc.sd_p75,
           cum_p25: fc.cum_p25,
@@ -215,7 +225,15 @@ const sState = { city: TRIP_DEFAULT_CITY || "sapporo", metric: "snow_depth", sho
 const T_METRICS = [{ key: "tmean", label: "日均温" }, { key: "tmax", label: "最高温" }, { key: "tmin", label: "最低温" }];
 const T_BANDS = [{ key: "diurnal", label: "昼夜温差带" }, { key: "ens", label: "ECMWF 51成员区间" }];
 const T_SERIES = [{ key: "tmax", label: "最高温", color: "var(--c5)", width: 1.9 }, { key: "tmean", label: "日均温", color: "var(--c1)", width: 2.3 }, { key: "tmin", label: "最低温", color: "var(--c3)", width: 1.9 }];
-const S_METRICS = [{ key: "snow_depth", label: "积雪深度", short: "积雪深度" }, { key: "cum_snowfall", label: "累计降雪量", short: "累计降雪" }, { key: "daily_snowfall", label: "日降雪量", short: "日降雪" }];
+const S_METRICS = [
+  { key: "snow_depth", label: "积雪深度", short: "积雪深度", unit: "cm" },
+  { key: "cum_snowfall", label: "累计降雪量", short: "累计降雪", unit: "cm" },
+  { key: "daily_snowfall", label: "日降雪量", short: "日降雪", unit: "cm" },
+  { key: "daily_precip", label: "日降水量", short: "日降水", unit: "mm" },
+  { key: "cum_precip", label: "累计降水量", short: "累计降水", unit: "mm" }
+];
+function isPrecipMetric(m) { return m === "daily_precip" || m === "cum_precip"; }
+function metricUnit(m) { return isPrecipMetric(m) ? "mm" : "cm"; }
 const S_SERIES = [
   { key: "current", label: "实况 + Delta锚定预报", short: "实况+预报", color: "var(--c1)", width: 2.4, dash: "" },
   { key: "past5", label: "过去5年均值", short: "5年均值", color: "var(--c2)", width: 1.8, dash: "" },
@@ -250,7 +268,7 @@ function renderAll() {
   const jmaNote = P.jma_short_temp_days > 0 ? `1–${P.jma_short_temp_days}d JMA MSM + ` : "";
   document.getElementById("subtitle").textContent = isMobile()
     ? `${P.dates[0].slice(5)} 至 ${end15.slice(5)} · JMA实况(${todayLabel}) + ${jmaNote}ECMWF 15天`
-    : `札幌 · 函馆 · 稚内 · 旭川 · 登别(197m)  |  ${P.dates[0]} 至 ${end15}（JMA 地面站实况 + ${jmaNote}ECMWF 9km 15天预报）`;
+    : `东京 · 江之岛 · 札幌 · 函馆 · 稚内 · 旭川 · 登别(197m)  |  ${P.dates[0]} 至 ${end15}（JMA 地面站实况 + ${jmaNote}ECMWF 9km 15天预报）`;
   document.getElementById("table-date").textContent = `基准日：${P.dates[P.today_idx]}（${isMobile() ? jstShortStr(P.updatedLabel) : P.updatedLabel}）`;
 
   const tExtBtn = document.getElementById("t-ext-toggle");
@@ -331,7 +349,7 @@ function renderTemp() {
   const tLegend = document.getElementById("t-legend");
   const tSummary = document.getElementById("t-summary");
 
-  const cityTabs = [{ id: "all", name: "五城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
+  const cityTabs = [{ id: "all", name: "七城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
   tCityTabs.innerHTML = cityTabs.map(t => `<button class="tab-btn ${tState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.name}</button>`).join("");
   tCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { tState.city = b.dataset.id; tState.hover = null; if (b.dataset.id !== "all") { fc7City = b.dataset.id; render7dForecast(); } renderTemp(); });
 
@@ -542,22 +560,27 @@ function renderSnow() {
   const sLegend = document.getElementById("s-legend");
   const sSummary = document.getElementById("s-summary");
 
-  const cityTabs = [{ id: "all", name: "五城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
+  const cityTabs = [{ id: "all", name: "七城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
   sCityTabs.innerHTML = cityTabs.map(t => `<button class="tab-btn ${sState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.name}</button>`).join("");
   sCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.city = b.dataset.id; sState.hover = null; renderSnow(); });
 
   sModeTabs.innerHTML = S_METRICS.map(m => `<button class="tab-btn ${sState.metric === m.key ? "active" : ""}" data-m="${m.key}">${mob ? m.short : m.label}</button>`).join("");
   sModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.metric = b.dataset.m; renderSnow(); });
 
-  const showBand = sState.city !== "all" && sState.metric !== "daily_snowfall";
+  const isPrcp = isPrecipMetric(sState.metric);
+  const unit = metricUnit(sState.metric);
+  const showBand = sState.city !== "all" && !isPrcp && sState.metric !== "daily_snowfall";
   if (sState.city === "all") {
     sLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${P.cities[id].name}</button>`).join("")
-      + `<span class="leg-note">实线: JMA实测 · 虚线: ECMWF Delta锚定</span>`;
+      + `<span class="leg-note">实线: JMA实测 · 虚线: ${isPrcp ? "ECMWF 9km预报" : "ECMWF Delta锚定"}</span>`;
     sLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
       if (sState.visCities.has(id) && sState.visCities.size > 1) sState.visCities.delete(id); else sState.visCities.add(id);
       renderSnow();
     });
+  } else if (isPrcp) {
+    sLegend.innerHTML = `<span class="leg-btn"><span class="swatch" style="background:${getCssColor("var(--c1)")}"></span>JMA 实测 + ECMWF 15日预报 (mm)</span>`
+      + `<span class="leg-note">含降雨与降雪等效降水量</span>`;
   } else {
     sLegend.innerHTML = S_SERIES.map(s => {
       const sw = s.dash ? `<span class="swatch-dash" style="border-color:${getCssColor(s.color)}"></span>` : `<span class="swatch" style="background:${getCssColor(s.color)}"></span>`;
@@ -575,11 +598,16 @@ function renderSnow() {
   const m = sState.metric, ml = S_METRICS.find(x => x.key === m).short;
   if (sState.city === "all") {
     const ranked = ORDER.map(id => ({ name: P.cities[id].name, v: P.cities[id].snow.current[m][E15] })).sort((a, b) => b.v - a.v);
-    sSummary.innerHTML = `<span>${P.labels[E15]}(+15日)${ml}最高: <strong>${ranked[0].name} ${ranked[0].v.toFixed(1)}cm</strong></span><span>最低: <strong>${ranked[ranked.length - 1].name} ${ranked[ranked.length - 1].v.toFixed(1)}cm</strong></span>`;
+    sSummary.innerHTML = `<span>${P.labels[E15]}(+15日)${ml}最高: <strong>${ranked[0].name} ${ranked[0].v.toFixed(1)}${unit}</strong></span><span>最低: <strong>${ranked[ranked.length - 1].name} ${ranked[ranked.length - 1].v.toFixed(1)}${unit}</strong></span>`;
   } else {
     const c = P.cities[sState.city];
     const nowV = c.snow.current[m][TODAY], end15V = c.snow.current[m][E15];
-    if (m === "daily_snowfall") {
+    if (isPrcp) {
+      const past30 = c.snow.current.cum_precip[TODAY];
+      const fut15 = r1(c.snow.current.cum_precip[E15] - past30);
+      const tot45 = c.snow.current.cum_precip[E15];
+      sSummary.innerHTML = `<span>${c.name}${cityBadgeHtml(sState.city)} ${P.labels[TODAY]}: <strong>${c.snow.current.daily_precip[TODAY].toFixed(1)}mm</strong></span><span>近30日累计: <strong>${past30.toFixed(1)}mm</strong></span><span>未来15日预计: <strong>${fut15.toFixed(1)}mm</strong></span><span>45日总计: <strong>${tot45.toFixed(1)}mm</strong></span>`;
+    } else if (m === "daily_snowfall") {
       const totC = c.snow.current.cum_snowfall[E15], totE = c.snow.elnino.cum_snowfall[E15];
       sSummary.innerHTML = `<span>${c.name}${cityBadgeHtml(sState.city)} ${P.labels[TODAY]}: <strong>${nowV.toFixed(1)}cm</strong></span><span>45日累计: <strong>${totC.toFixed(1)}cm</strong></span><span>较厄尔尼诺: <strong>${fmtPct(totC, totE)}</strong></span>`;
     } else {
@@ -602,9 +630,12 @@ function drawSnow() {
   const cBorderStrong = getCssColor("var(--border-strong)"), cCard = getCssColor("var(--card)"), cBand = getCssColor("var(--c1)");
 
   const m = sState.metric;
+  const isPrcp = isPrecipMetric(m);
+  const unit = metricUnit(m);
+  const activeSeries = isPrcp ? [S_SERIES[0]] : S_SERIES.filter(s => sState.visSeries.has(s.key));
   const lines = sState.city === "all"
     ? ORDER.filter(id => sState.visCities.has(id)).map(id => ({ id, label: P.cities[id].name, color: getCssColor(FALLBACK_COLORS[id]), width: W < 480 ? 1.75 : 2, dash: "", split: true, vals: P.cities[id].snow.current[m] }))
-    : S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => ({ label: s.label, short: s.short, color: getCssColor(s.color), width: W < 480 ? Math.min(2.1, s.width) : s.width, dash: s.dash, split: s.key === "current", vals: P.cities[sState.city].snow[s.key][m] }));
+    : activeSeries.map(s => ({ label: isPrcp ? "降水量" : s.label, short: isPrcp ? "降水" : s.short, color: getCssColor(s.color), width: W < 480 ? Math.min(2.1, s.width) : s.width, dash: s.dash, split: s.key === "current", vals: P.cities[sState.city].snow[s.key][m] }));
 
   let maxV = 0;
   for (const ln of lines) for (let i = 0; i < N; i++) if (ln.vals[i] > maxV) maxV = ln.vals[i];
@@ -632,7 +663,7 @@ function drawSnow() {
     frag.appendChild(svgEl("line", { x1: M.left, y1: y.toFixed(1), x2: M.left + iW, y2: y.toFixed(1), stroke: cBorder, "stroke-width": 1, "stroke-dasharray": t === 0 ? "" : "2,3" }));
     frag.appendChild(svgEl("text", { x: M.left - 5, y: (y + 4).toFixed(1), "text-anchor": "end", fill: cMuted, "font-size": fSize }, `${Math.round(v)}`));
   }
-  frag.appendChild(svgEl("text", { x: M.left, y: 14, fill: cMuted, "font-size": fSize }, "cm"));
+  frag.appendChild(svgEl("text", { x: M.left, y: 14, fill: cMuted, "font-size": fSize }, unit));
   frag.appendChild(svgEl("line", { x1: xT.toFixed(1), y1: M.top, x2: xT.toFixed(1), y2: M.top + iH, stroke: cMuted, "stroke-width": 1.2, "stroke-dasharray": "3,3", "stroke-opacity": 0.7 }));
   frag.appendChild(svgEl("text", { x: xT.toFixed(1), y: 14, "text-anchor": "middle", fill: cFg, "font-size": fSize, "font-weight": 500 }, `今日 ${P.labels[TODAY]}`));
   if (N - 1 > E15) {
@@ -699,14 +730,20 @@ function hoverSnow() {
   for (const ln of m.lines) gFrag.appendChild(svgEl("circle", { cx: x.toFixed(1), cy: m.yFn(ln.vals[idx]).toFixed(1), r: 3.8, fill: ln.color, stroke: m.cCard, "stroke-width": 1.5 }));
   layer.replaceChildren(gFrag);
 
-  const phase = idx <= P.today_idx ? "JMA 实测" : idx <= P.ecmwf_end_idx ? "ECMWF Delta锚定" : "GEFS 粗网格推演";
+  const isPrcp = isPrecipMetric(mk);
+  const unit = metricUnit(mk);
+  const phase = idx <= P.today_idx ? "JMA 实测" : idx <= P.ecmwf_end_idx ? (isPrcp ? "ECMWF 9km" : "ECMWF Delta锚定") : "GEFS 粗网格推演";
   if (isMobile()) {
     tip.classList.remove("show");
     let itemsHtml = "";
     if (sState.city === "all") {
       itemsHtml = [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln =>
-        `<span class="mr-item"><span class="dot" style="background:${ln.color}"></span>${ln.label} <span class="mr-val">${ln.vals[idx].toFixed(1)}</span></span>`
+        `<span class="mr-item"><span class="dot" style="background:${ln.color}"></span>${ln.label} <span class="mr-val">${ln.vals[idx].toFixed(1)}${unit}</span></span>`
       ).join("");
+    } else if (isPrcp) {
+      const sc = P.cities[sState.city].snow.current;
+      itemsHtml = `<span class="mr-item"><span class="dot" style="background:${getCssColor("var(--c1)")}"></span>日降水 <span class="mr-val">${sc.daily_precip[idx].toFixed(1)}mm</span></span>`
+        + `<span class="mr-item">累计 <span class="mr-val">${sc.cum_precip[idx].toFixed(1)}mm</span></span>`;
     } else {
       const sc = P.cities[sState.city].snow;
       itemsHtml = S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s =>
@@ -721,13 +758,17 @@ function hoverSnow() {
   }
   let h = `<div class="tt-head"><span>${P.dates[idx]}</span><span class="tt-phase">${phase}</span></div>`;
   if (sState.city === "all") {
-    h += [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${ln.color}"></span>${ln.label}</span><span class="tt-val">${ln.vals[idx].toFixed(1)} cm</span></div>`).join("");
+    h += [...m.lines].sort((a, b) => b.vals[idx] - a.vals[idx]).map(ln => `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${ln.color}"></span>${ln.label}</span><span class="tt-val">${ln.vals[idx].toFixed(1)} ${unit}</span></div>`).join("");
+  } else if (isPrcp) {
+    const sc = P.cities[sState.city].snow.current;
+    h += `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${getCssColor("var(--c1)")}"></span>当日降水量</span><span class="tt-val">${sc.daily_precip[idx].toFixed(1)} mm</span></div>`;
+    h += `<div class="tt-row"><span class="tt-left">区间累计降水</span><span class="tt-val">${sc.cum_precip[idx].toFixed(1)} mm</span></div>`;
   } else {
     const sc = P.cities[sState.city].snow, cv = sc.current[mk][idx];
     h += S_SERIES.filter(s => sState.visSeries.has(s.key)).map(s => {
       const v = sc[s.key][mk][idx];
       const df = s.key !== "current" && mk !== "daily_snowfall" ? `<span class="tt-diff">${fmtPct(cv, v)}</span>` : "";
-      return `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${getCssColor(s.color)}"></span>${s.label}</span><span class="tt-val">${v.toFixed(1)} cm${df}</span></div>`;
+      return `<div class="tt-row"><span class="tt-left"><span class="dot" style="background:${getCssColor(s.color)}"></span>${s.label}</span><span class="tt-val">${v.toFixed(1)} ${unit}${df}</span></div>`;
     }).join("");
     if (m.bLo && m.bHi && m.bLo[idx] != null && idx > P.today_idx) {
       const bandTitle = idx <= P.ecmwf_end_idx ? "ECMWF 51成员 P25–P75" : "GEFS 粗网格 P25–P75";

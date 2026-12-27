@@ -326,30 +326,8 @@ async function loadJrStatus(bustCache = false) {
 /* ==================== 7-Day City Weather Forecast (JMA Official + ECMWF Wind) ==================== */
 const FC7_CACHE_KEY = "hokkaido_fc7_v3";
 const FC7_CACHE_TTL_MS = 30 * 60 * 1000;
-const FC7_EXTRA_CITIES = [
-  {
-    id: "tokyo",
-    name: "东京",
-    lat: 35.6762,
-    lon: 139.6503,
-    jma_office: "130000",
-    jma_d0_area: "130010",
-    jma_temp_area: "44132",
-    tenki_url: "https://tenki.jp/forecast/3/16/4410/13101/10days.html"
-  },
-  {
-    id: "enoshima",
-    name: "江之岛",
-    lat: 35.3000,
-    lon: 139.4800,
-    jma_office: "140000",
-    jma_d0_area: "140010",
-    jma_temp_area: "46106",
-    tenki_url: "https://tenki.jp/forecast/3/17/4610/14205/10days.html"
-  }
-];
-const FC7_CITIES = [...FC7_EXTRA_CITIES, ...CITIES];
-const FC7_CITY_MAP = Object.fromEntries(FC7_CITIES.map(c => [c.id, c]));
+const FC7_CITIES = CITIES;
+const FC7_CITY_MAP = CITY_MAP;
 let FC7_DATA = null;
 let fc7City = (typeof getTripCityForDate === "function" && getTripCityForDate()) || "sapporo";
 
