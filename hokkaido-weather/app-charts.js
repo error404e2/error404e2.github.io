@@ -11,6 +11,10 @@ const CITIES = [
 const LIVE_CACHE_KEY = "hokkaido_weather_live_cache_v2";
 let BASE_LATEST = null;
 const ORDER = CITIES.map(c => c.id);
+const KANTO_IDS = new Set(["tokyo", "enoshima"]);
+const HOKKAIDO_ORDER = ORDER.filter(id => !KANTO_IDS.has(id));
+const KANTO_ORDER = ORDER.filter(id => KANTO_IDS.has(id));
+function isKantoCity(id) { return KANTO_IDS.has(id); }
 const CITY_MAP = Object.fromEntries(CITIES.map(c => [c.id, c]));
 const FALLBACK_COLORS = {
   tokyo: "#f43f5e",
@@ -560,27 +564,44 @@ function renderSnow() {
   const sLegend = document.getElementById("s-legend");
   const sSummary = document.getElementById("s-summary");
 
-  const cityTabs = [{ id: "all", name: "七城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
+  // Enforce region-appropriate metrics: Kanto = precipitation only, Hokkaido = snow only
+  if (sState.city !== "all") {
+    if (isKantoCity(sState.city) && !isPrecipMetric(sState.metric)) {
+      sState.metric = "daily_precip";
+    } else if (!isKantoCity(sState.city) && isPrecipMetric(sState.metric)) {
+      sState.metric = "snow_depth";
+    }
+  }
+
+  const cityTabs = [{ id: "all", name: "多城对比" }, ...CITIES.map(c => ({ id: c.id, name: c.name }))];
   sCityTabs.innerHTML = cityTabs.map(t => `<button class="tab-btn ${sState.city === t.id ? "active" : ""}" data-id="${t.id}">${t.name}</button>`).join("");
   sCityTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.city = b.dataset.id; sState.hover = null; renderSnow(); });
 
-  sModeTabs.innerHTML = S_METRICS.map(m => `<button class="tab-btn ${sState.metric === m.key ? "active" : ""}" data-m="${m.key}">${mob ? m.short : m.label}</button>`).join("");
+  const allowedMetrics = sState.city === "all"
+    ? S_METRICS
+    : (isKantoCity(sState.city) ? S_METRICS.filter(m => isPrecipMetric(m.key)) : S_METRICS.filter(m => !isPrecipMetric(m.key)));
+  sModeTabs.innerHTML = allowedMetrics.map(m => `<button class="tab-btn ${sState.metric === m.key ? "active" : ""}" data-m="${m.key}">${mob ? m.short : m.label}</button>`).join("");
   sModeTabs.querySelectorAll("button").forEach(b => b.onclick = () => { sState.metric = b.dataset.m; renderSnow(); });
 
   const isPrcp = isPrecipMetric(sState.metric);
+  const activeOrder = isPrcp ? KANTO_ORDER : HOKKAIDO_ORDER;
+  if (activeOrder.every(id => !sState.visCities.has(id))) {
+    activeOrder.forEach(id => sState.visCities.add(id));
+  }
   const unit = metricUnit(sState.metric);
   const showBand = sState.city !== "all" && !isPrcp && sState.metric !== "daily_snowfall";
   if (sState.city === "all") {
-    sLegend.innerHTML = ORDER.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${P.cities[id].name}</button>`).join("")
+    sLegend.innerHTML = activeOrder.map(id => `<button class="leg-btn ${sState.visCities.has(id) ? "" : "off"}" data-c="${id}"><span class="swatch" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${P.cities[id].name}</button>`).join("")
       + `<span class="leg-note">实线: JMA实测 · 虚线: ${isPrcp ? "ECMWF 9km预报" : "ECMWF Delta锚定"}</span>`;
     sLegend.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = b.dataset.c;
-      if (sState.visCities.has(id) && sState.visCities.size > 1) sState.visCities.delete(id); else sState.visCities.add(id);
+      const visInGroup = activeOrder.filter(x => sState.visCities.has(x));
+      if (sState.visCities.has(id) && visInGroup.length > 1) sState.visCities.delete(id); else sState.visCities.add(id);
       renderSnow();
     });
   } else if (isPrcp) {
     sLegend.innerHTML = `<span class="leg-btn"><span class="swatch" style="background:${getCssColor("var(--c1)")}"></span>JMA 实测 + ECMWF 15日预报 (mm)</span>`
-      + `<span class="leg-note">含降雨与降雪等效降水量</span>`;
+      + `<span class="leg-note">实线: JMA实测 · 虚线: ECMWF 9km预报</span>`;
   } else {
     sLegend.innerHTML = S_SERIES.map(s => {
       const sw = s.dash ? `<span class="swatch-dash" style="border-color:${getCssColor(s.color)}"></span>` : `<span class="swatch" style="background:${getCssColor(s.color)}"></span>`;
@@ -597,7 +618,7 @@ function renderSnow() {
 
   const m = sState.metric, ml = S_METRICS.find(x => x.key === m).short;
   if (sState.city === "all") {
-    const ranked = ORDER.map(id => ({ name: P.cities[id].name, v: P.cities[id].snow.current[m][E15] })).sort((a, b) => b.v - a.v);
+    const ranked = activeOrder.map(id => ({ name: P.cities[id].name, v: P.cities[id].snow.current[m][E15] })).sort((a, b) => b.v - a.v);
     sSummary.innerHTML = `<span>${P.labels[E15]}(+15日)${ml}最高: <strong>${ranked[0].name} ${ranked[0].v.toFixed(1)}${unit}</strong></span><span>最低: <strong>${ranked[ranked.length - 1].name} ${ranked[ranked.length - 1].v.toFixed(1)}${unit}</strong></span>`;
   } else {
     const c = P.cities[sState.city];
@@ -632,9 +653,10 @@ function drawSnow() {
   const m = sState.metric;
   const isPrcp = isPrecipMetric(m);
   const unit = metricUnit(m);
+  const activeOrder = isPrcp ? KANTO_ORDER : HOKKAIDO_ORDER;
   const activeSeries = isPrcp ? [S_SERIES[0]] : S_SERIES.filter(s => sState.visSeries.has(s.key));
   const lines = sState.city === "all"
-    ? ORDER.filter(id => sState.visCities.has(id)).map(id => ({ id, label: P.cities[id].name, color: getCssColor(FALLBACK_COLORS[id]), width: W < 480 ? 1.75 : 2, dash: "", split: true, vals: P.cities[id].snow.current[m] }))
+    ? activeOrder.filter(id => sState.visCities.has(id)).map(id => ({ id, label: P.cities[id].name, color: getCssColor(FALLBACK_COLORS[id]), width: W < 480 ? 1.75 : 2, dash: "", split: true, vals: P.cities[id].snow.current[m] }))
     : activeSeries.map(s => ({ label: isPrcp ? "降水量" : s.label, short: isPrcp ? "降水" : s.short, color: getCssColor(s.color), width: W < 480 ? Math.min(2.1, s.width) : s.width, dash: s.dash, split: s.key === "current", vals: P.cities[sState.city].snow[s.key][m] }));
 
   let maxV = 0;
@@ -792,8 +814,8 @@ function renderTables() {
     }).join("") + `</tbody>`;
 
   document.getElementById("snow-table").innerHTML =
-    `<thead><tr><th>城市</th><th>${P.labels[TODAY]} 实测</th><th>${P.labels[E15]} (+15日)</th><th>过去5年</th><th>过去10年</th><th>厄尔尼诺</th><th>45日降雪</th><th>厄尔尼诺降雪</th></tr></thead><tbody>`
-    + ORDER.map(id => {
+    `<thead><tr><th>城市 (北海道)</th><th>${P.labels[TODAY]} 实测</th><th>${P.labels[E15]} (+15日)</th><th>过去5年</th><th>过去10年</th><th>厄尔尼诺</th><th>45日降雪</th><th>厄尔尼诺降雪</th></tr></thead><tbody>`
+    + HOKKAIDO_ORDER.map(id => {
       const c = P.cities[id], s = c.snow;
       return `<tr><td>${c.name}${cityBadgeHtml(id)}</td><td>${s.current.snow_depth[TODAY].toFixed(1)}</td><td><strong>${s.current.snow_depth[E15].toFixed(1)}</strong></td><td>${s.past5.snow_depth[E15].toFixed(1)}</td><td>${s.past10.snow_depth[E15].toFixed(1)}</td><td>${s.elnino.snow_depth[E15].toFixed(1)}</td><td><strong>${s.current.cum_snowfall[E15].toFixed(1)}</strong></td><td>${s.elnino.cum_snowfall[E15].toFixed(1)}</td></tr>`;
     }).join("") + `</tbody>`;
@@ -802,11 +824,33 @@ function renderTables() {
     const c = P.cities[id], t = c.temp, s = c.snow;
     const futMean = avg(t.tmean.slice(TODAY + 1, E15 + 1)).toFixed(1);
     const futMin = Math.min(...t.tmin.slice(TODAY + 1, E15 + 1)).toFixed(1);
-    const sdNow = s.current.snow_depth[TODAY].toFixed(1);
-    const sd15 = s.current.snow_depth[E15];
-    const sdEn = s.elnino.snow_depth[E15];
-    const sf15 = s.current.cum_snowfall[E15];
-    const sfEn = s.elnino.cum_snowfall[E15];
+    let bottomHtml = "";
+    if (isKantoCity(id)) {
+      const p30 = s.current.cum_precip[TODAY];
+      const p15 = r1(s.current.cum_precip[E15] - p30);
+      bottomHtml = `<div>
+          <div class="m-stat-label">近30日累计降水</div>
+          <div class="m-stat-val">${p30.toFixed(1)} mm<span class="m-stat-sub">今日 ${s.current.daily_precip[TODAY].toFixed(1)}</span></div>
+        </div>
+        <div>
+          <div class="m-stat-label">未来15日预计降水</div>
+          <div class="m-stat-val">${p15.toFixed(1)} mm</div>
+        </div>`;
+    } else {
+      const sdNow = s.current.snow_depth[TODAY].toFixed(1);
+      const sd15 = s.current.snow_depth[E15];
+      const sdEn = s.elnino.snow_depth[E15];
+      const sf15 = s.current.cum_snowfall[E15];
+      const sfEn = s.elnino.cum_snowfall[E15];
+      bottomHtml = `<div>
+          <div class="m-stat-label">积雪 (${P.labels[TODAY]} → ${P.labels[E15]})</div>
+          <div class="m-stat-val">${sdNow} → ${sd15.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sd15, sdEn)}</span></div>
+        </div>
+        <div>
+          <div class="m-stat-label">45日降雪 (较厄尔尼诺)</div>
+          <div class="m-stat-val">${sf15.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sf15, sfEn)}</span></div>
+        </div>`;
+    }
     return `<div class="m-card">
       <div class="m-card-head">
         <span class="m-city-name"><span class="dot" style="background:${getCssColor(FALLBACK_COLORS[id])}"></span>${c.name}${cityBadgeHtml(id)}</span>
@@ -821,14 +865,7 @@ function renderTables() {
           <div class="m-stat-label">近30日均温</div>
           <div class="m-stat-val">${avg(t.tmean.slice(0, TODAY + 1)).toFixed(1)}°C</div>
         </div>
-        <div>
-          <div class="m-stat-label">积雪 (${P.labels[TODAY]} → ${P.labels[E15]})</div>
-          <div class="m-stat-val">${sdNow} → ${sd15.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sd15, sdEn)}</span></div>
-        </div>
-        <div>
-          <div class="m-stat-label">45日降雪 (较厄尔尼诺)</div>
-          <div class="m-stat-val">${sf15.toFixed(1)} cm<span class="m-stat-sub">${fmtPct(sf15, sfEn)}</span></div>
-        </div>
+        ${bottomHtml}
       </div>
     </div>`;
   }).join("");
