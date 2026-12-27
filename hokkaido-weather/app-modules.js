@@ -324,8 +324,32 @@ async function loadJrStatus(bustCache = false) {
 
 
 /* ==================== 7-Day City Weather Forecast (JMA Official + ECMWF Wind) ==================== */
-const FC7_CACHE_KEY = "hokkaido_fc7_v2";
+const FC7_CACHE_KEY = "hokkaido_fc7_v3";
 const FC7_CACHE_TTL_MS = 30 * 60 * 1000;
+const FC7_EXTRA_CITIES = [
+  {
+    id: "tokyo",
+    name: "东京",
+    lat: 35.6762,
+    lon: 139.6503,
+    jma_office: "130000",
+    jma_d0_area: "130010",
+    jma_temp_area: "44132",
+    tenki_url: "https://tenki.jp/forecast/3/16/4410/13101/10days.html"
+  },
+  {
+    id: "enoshima",
+    name: "江之岛",
+    lat: 35.3000,
+    lon: 139.4800,
+    jma_office: "140000",
+    jma_d0_area: "140010",
+    jma_temp_area: "46106",
+    tenki_url: "https://tenki.jp/forecast/3/17/4610/14205/10days.html"
+  }
+];
+const FC7_CITIES = [...FC7_EXTRA_CITIES, ...CITIES];
+const FC7_CITY_MAP = Object.fromEntries(FC7_CITIES.map(c => [c.id, c]));
 let FC7_DATA = null;
 let fc7City = (typeof getTripCityForDate === "function" && getTripCityForDate()) || "sapporo";
 
@@ -652,7 +676,7 @@ function parseJmaOfficeForecast(jmaData, city) {
 function buildFc7Payload(ecList, jmaOfficialByCity, jst) {
   const cities = {};
   let hasJmaOfficial = false;
-  CITIES.forEach((c, idx) => {
+  FC7_CITIES.forEach((c, idx) => {
     const ec = ecList[idx] && ecList[idx].daily ? ecList[idx].daily : null;
     const jmaMap = jmaOfficialByCity && jmaOfficialByCity[c.id] ? jmaOfficialByCity[c.id] : {};
     const days = [];
@@ -696,13 +720,13 @@ function render7dForecast() {
   const tenkiEl = document.getElementById("fc7-tenki-link");
   if (!tabsEl || !gridEl) return;
 
-  const curCity = CITY_MAP[fc7City] || CITIES[0];
+  const curCity = FC7_CITY_MAP[fc7City] || FC7_CITIES[0];
   if (tenkiEl && curCity && curCity.tenki_url) {
     tenkiEl.href = curCity.tenki_url;
     tenkiEl.textContent = `tenki.jp ${curCity.name} ↗`;
   }
 
-  tabsEl.innerHTML = CITIES.map(c =>
+  tabsEl.innerHTML = FC7_CITIES.map(c =>
     `<button class="tab-btn ${fc7City === c.id ? "active" : ""}" type="button" data-city="${c.id}">${c.name}</button>`
   ).join("");
   tabsEl.querySelectorAll("button").forEach(btn => {
@@ -804,19 +828,19 @@ async function load7dForecast(bustCache = false) {
   }
 
   const jst = getJstNow();
-  const lats = CITIES.map(c => c.lat.toFixed(4)).join(",");
-  const lons = CITIES.map(c => c.lon.toFixed(4)).join(",");
+  const lats = FC7_CITIES.map(c => c.lat.toFixed(4)).join(",");
+  const lons = FC7_CITIES.map(c => c.lon.toFixed(4)).join(",");
   const ecUrl = `https://api.open-meteo.com/v1/ecmwf?latitude=${lats}&longitude=${lons}&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_gusts_10m_max,snowfall_sum&forecast_days=7&timezone=Asia/Tokyo&wind_speed_unit=ms`;
 
   try {
     const [ecRes, ...jmaResults] = await Promise.allSettled([
       fetchJson(ecUrl, 12000),
-      ...CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/forecast/data/forecast/${c.jma_office}.json`, 10000))
+      ...FC7_CITIES.map(c => fetchJson(`https://www.jma.go.jp/bosai/forecast/data/forecast/${c.jma_office}.json`, 10000))
     ]);
     if (ecRes.status !== "fulfilled") throw new Error("ECMWF 7d fetch failed");
     const ecList = Array.isArray(ecRes.value) ? ecRes.value : [ecRes.value];
     const jmaOfficialByCity = {};
-    CITIES.forEach((c, idx) => {
+    FC7_CITIES.forEach((c, idx) => {
       const r = jmaResults[idx];
       if (r && r.status === "fulfilled" && Array.isArray(r.value)) {
         jmaOfficialByCity[c.id] = parseJmaOfficeForecast(r.value, c);

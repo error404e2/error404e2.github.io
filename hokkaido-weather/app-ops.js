@@ -4,6 +4,8 @@
   const FLIGHT_STATUS_URL = "./data/airport_flights.json";
 
   const CITIES = [
+    { id: "tokyo", name: "东京", lat: 35.6762, lon: 139.6503 },
+    { id: "enoshima", name: "江之岛", lat: 35.3000, lon: 139.4800 },
     { id: "sapporo", name: "札幌", lat: 43.0618, lon: 141.3545 },
     { id: "hakodate", name: "函馆", lat: 41.7687, lon: 140.7288 },
     { id: "noboribetsu", name: "登别", lat: 42.4936, lon: 141.1422 },
@@ -184,7 +186,7 @@
       }
       .ops-sun-grid {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         gap: 8px;
       }
       .ops-sun-item {
@@ -792,7 +794,7 @@
     } catch (_) {
       renderSunGrid(null);
       const meta = document.getElementById("ops-sun-meta");
-      if (meta) meta.textContent = "已计算今日五城日落与蓝调时刻（实时风速暂不可用）";
+      if (meta) meta.textContent = "已计算今日七城日落与蓝调时刻（实时风速暂不可用）";
     }
   }
 
