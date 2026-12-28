@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-28 09:01 JST",
-  "jrh_time": "2026年12月28日09点01分现在",
+  "fetched_at": "2026-12-28 15:46 JST",
+  "jrh_time": "2026年12月28日15点46分现在",
   "today": {
     "date_text": "12/28",
     "area_status": {
@@ -55,7 +55,7 @@
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
         "status": 1,
-        "is_weather": true
+        "is_weather": false
       },
       {
         "key": "airport",
@@ -63,8 +63,8 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 1,
-        "is_weather": true
+        "status": 0,
+        "is_weather": false
       },
       {
         "key": "furano",
@@ -78,28 +78,16 @@
     ],
     "notices": [
       {
-        "time": "2026年12月28日07点58分现在",
-        "title_sc": "原因：制动装置冻结",
-        "title_ja": "【雪による列車への影響について】",
-        "body_zh": "由于12月25日至26日发生暴风雪，部分列车将于12月28日停运。 <BR><BR>",
-        "body_ja": "１２／２５～２６に発生した暴風雪の影響により、１２／２８の一部の列車に運休が出ています。<BR><BR>",
+        "time": "2026年12月28日14点20分现在",
+        "title_sc": "原因：车辆故障",
+        "title_ja": "【車両不具合による列車への影響について】",
+        "body_zh": "由于从小樽至札幌的当地列车发生车辆故障，函馆线小樽筑港至钱箱站之间的部分列车已停运。",
+        "body_ja": "函館線 小樽築港～銭函駅間で、小樽発　札幌行き　普通列車に車両不具合が発生したため、一部列車に運休が出ています。",
         "affected_areas": [
           "spo",
           "doo"
         ],
-        "is_weather": true
-      },
-      {
-        "time": "2026年12月28日08点08分现在",
-        "title_sc": "原因：大雪",
-        "title_ja": "【ブレーキ装置凍結による列車への影響について】",
-        "body_zh": "由于列车制动设备冻结，一些列车被取消或延误。",
-        "body_ja": "車両のブレーキ装置が凍結した影響により、一部列車に運休・遅れが発生しています。",
-        "affected_areas": [
-          "spo",
-          "doo"
-        ],
-        "is_weather": true
+        "is_weather": false
       }
     ]
   },
