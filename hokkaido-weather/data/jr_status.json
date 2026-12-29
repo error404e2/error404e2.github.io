@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-29 17:24 JST",
-  "jrh_time": "2026年12月29日17点23分现在",
+  "fetched_at": "2026-12-30 01:45 JST",
+  "jrh_time": "2026年12月30日01点45分现在",
   "today": {
     "date_text": "12/29",
     "area_status": {
-      "spo": 1,
-      "doo": 1,
-      "donan": 0,
-      "dohoku": 1
+      "spo": 2,
+      "doo": 2,
+      "donan": 2,
+      "dohoku": 2
     },
     "lines": [
       {
@@ -18,7 +18,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 1,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -27,7 +27,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -36,7 +36,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -45,7 +45,7 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -54,7 +54,7 @@
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -63,7 +63,7 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -72,43 +72,19 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       }
     ],
-    "notices": [
-      {
-        "time": "2026年12月29日17点16分现在",
-        "title_sc": "原因：车辆点检",
-        "title_ja": "【車両点検による列車への影響について】",
-        "body_zh": "浦幌站～热内站之间的根室线，札幌～钏路方向的特急大空5号列车接受车辆检查，导致部分列车晚点。",
-        "body_ja": "根室線 浦幌～厚内駅間で、札幌発　釧路行き　特急おおぞら５号が車両点検を行ったため、一部列車に遅れが出ています。",
-        "affected_areas": [
-          "spo",
-          "doo"
-        ],
-        "is_weather": false
-      },
-      {
-        "time": "2026年12月29日11点52分现在",
-        "title_sc": "原因：人身事故",
-        "title_ja": "【人身事故による列車への影響について】",
-        "body_zh": "宗谷线 和寒站 名寄 开往旭川方向由于当地列车发生人员伤亡事故，部分列车已停运或晚点。 <BR>[恢复运行]<BR>・宗谷线 日府站与名寄站之间 9:42 左右~<BR>",
-        "body_ja": "宗谷線　和寒駅構内　名寄発　旭川行き　普通列車で人身事故が発生したため、一部列車に運休および遅れが発生しています。<BR>【運転再開】<BR>・宗谷線　比布～名寄駅間　９：４２頃～<BR>",
-        "affected_areas": [
-          "dohoku"
-        ],
-        "is_weather": false
-      }
-    ]
+    "notices": []
   },
   "tomorrow": {
     "date_text": "12/30",
     "area_status": {
-      "spo": 0,
-      "doo": 0,
-      "donan": 0,
-      "dohoku": 0
+      "spo": 2,
+      "doo": 2,
+      "donan": 2,
+      "dohoku": 2
     },
     "lines": [
       {
@@ -117,7 +93,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -126,7 +102,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -135,7 +111,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -144,7 +120,7 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -153,7 +129,7 @@
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -162,7 +138,7 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -171,7 +147,7 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       }
     ],
