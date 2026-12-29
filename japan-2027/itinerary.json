@@ -76,12 +76,12 @@
   "hotels": [
     {
       "dates": "1/10–1/11 (D1 · 1晚)",
-      "city": "东京 · 大森",
-      "name": "Tmark City Hotel Tokyo Omori",
-      "jpName": "ティーマークシティホテル東京大森",
-      "address": "〒143-0016 東京都大田区大森北1-28-8",
-      "note": "大件行李已存羽田机场，轻装入住",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tmark+City+Hotel+Tokyo+Omori"
+      "city": "东京 · 大田区中央",
+      "name": "东京大田区民宿（中央 1-3-15）",
+      "jpName": "東京都大田区中央1-3-15（民宿）",
+      "address": "〒143-0024 東京都大田区中央1-3-15",
+      "note": "大件行李已存羽田机场，轻装入住；距 JR 大森站西口步行约 15 分钟 / 东急巴士约 5 分钟",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E4%B8%AD%E5%A4%AE1-3-15"
     },
     {
       "dates": "1/11–1/13 (D2–D3 · 2晚)",
@@ -191,11 +191,11 @@
         {
           "isSunsetDivider": false,
           "time": "23:25–00:10",
-          "place": "前往东京大森住宿（Tmark City Hotel Tokyo Omori）办理入住",
-          "transport": "京急空港线经平和岛转京急本线至大森海岸，约 25 分钟（IC ¥278 / 纸票 ¥280）",
+          "place": "前往东京大田区民宿（中央 1-3-15）办理入住",
+          "transport": "羽田 T2 直接打车约 20–25 分钟，或乘京急至平和岛/大森海岸再打车约 5–10 分钟（步行约 20 分钟）",
           "cost": "深夜抵达",
           "note": "提前确认自助入住密码与末班车；夜宵可在周边便利店解决",
-          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=Tmark+City+Hotel+Tokyo+Omori&destination_place_id=ChIJA3iADsxhGGARFjhsSg7gltA",
+          "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E4%B8%AD%E5%A4%AE1-3-15",
           "sunsetText": ""
         }
       ]
@@ -213,7 +213,7 @@
           "isSunsetDivider": false,
           "time": "08:00–09:30",
           "place": "早餐后轻装前往江之岛",
-          "transport": "大森海岸乘京急→横滨→JR 东海道线→藤泽→小田急至片濑江之岛，约 80 分钟（IC ¥920–¥1,020）",
+          "transport": "东急巴士/步行至 JR 大森站→JR 东海道线/京滨东北线经横滨→藤泽→小田急至片濑江之岛，约 80–90 分钟（IC 约 ¥900–¥1,100）",
           "cost": "三连休最后一天，建议 09:30 前过桥",
           "note": "大箱留羽田，直接刷 Suica 出行",
           "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=%E6%B1%9F%E3%83%8E%E5%B3%B6+%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E8%97%A4%E6%B2%A2%E5%B8%82&destination_place_id=ChIJpQqJoOZOGGAR7FpKUYhZ_gQ",
@@ -1314,7 +1314,7 @@
       "amountText": "¥2,205 – ¥2,420",
       "minJpy": 2205,
       "maxJpy": 2420,
-      "note": "Google Maps 实查：羽田→大森海岸 ¥278–¥280 + 大森→江之岛 ¥920–¥1,020 + 江之岛→羽田 ¥1,007–¥1,120"
+      "note": "羽田→大森/平和岛（电车 ¥278–¥280，深夜打车另计）+ 大森→江之岛 ¥900–¥1,100 + 江之岛→羽田 ¥1,007–¥1,120"
     },
     {
       "name": "江之岛景点套票",
