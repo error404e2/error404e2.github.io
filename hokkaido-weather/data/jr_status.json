@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "source": "JR Hokkaido Official WebUnkou",
-  "fetched_at": "2026-12-30 19:25 JST",
-  "jrh_time": "2026年12月30日19点24分现在",
+  "fetched_at": "2026-12-31 02:58 JST",
+  "jrh_time": "2026年12月31日02点58分现在",
   "today": {
     "date_text": "12/30",
     "area_status": {
-      "spo": 1,
-      "doo": 1,
-      "donan": 0,
-      "dohoku": 0
+      "spo": 2,
+      "doo": 2,
+      "donan": 2,
+      "dohoku": 2
     },
     "lines": [
       {
@@ -18,7 +18,7 @@
         "trip": "1/13 北斗5号 · 1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 1,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -27,7 +27,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -36,7 +36,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -45,7 +45,7 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 1,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -54,7 +54,7 @@
         "trip": "1/14 南千岁→札幌 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -63,7 +63,7 @@
         "trip": "1/14 快速 Airport 63 · 1/15 小樽往返",
         "area_key": "spo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_spo_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -72,43 +72,19 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       }
     ],
-    "notices": [
-      {
-        "time": "2026年12月30日11点10分现在",
-        "title_sc": "原因：与鹿擦撞",
-        "title_ja": "【鹿との衝突による列車への影響について】",
-        "body_zh": "一些火车因与鹿相撞而延误。",
-        "body_ja": "列車が鹿と衝突した影響により、一部の列車に遅れが出ています。",
-        "affected_areas": [
-          "spo",
-          "doo"
-        ],
-        "is_weather": false
-      },
-      {
-        "time": "2026年12月30日18点05分现在",
-        "title_sc": "原因：车辆点检",
-        "title_ja": "【車両点検による列車への影響について】",
-        "body_zh": "部分从苫小牧开往长万部的普通列车正在室兰线苫小牧站进行车辆检查，导致部分列车晚点。",
-        "body_ja": "室蘭線　苫小牧駅構内で、苫小牧発　長万部行き　普通列車が車両点検を行っている影響で、一部の列車に遅れが出ています。",
-        "affected_areas": [
-          "doo"
-        ],
-        "is_weather": false
-      }
-    ]
+    "notices": []
   },
   "tomorrow": {
     "date_text": "12/31",
     "area_status": {
       "spo": 1,
       "doo": 1,
-      "donan": 0,
-      "dohoku": 0
+      "donan": 2,
+      "dohoku": 2
     },
     "lines": [
       {
@@ -126,7 +102,7 @@
         "trip": "1/17 宗谷号 · 1/18 佐吕别4号",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -135,7 +111,7 @@
         "trip": "1/13 函馆→登别 · 1/17 札幌→旭川段",
         "area_key": "donan",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_donan_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       },
       {
@@ -144,8 +120,8 @@
         "trip": "1/13 登别→竹浦 · 1/14 竹浦→苫小牧",
         "area_key": "doo",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_doo_sc.html",
-        "status": 0,
-        "is_weather": false
+        "status": 1,
+        "is_weather": true
       },
       {
         "key": "hakochise",
@@ -171,22 +147,33 @@
         "trip": "1/19 旭川↔美瑛青池往返",
         "area_key": "dohoku",
         "url": "https://www3.jrhokkaido.co.jp/webunkou/area_dohoku_sc.html",
-        "status": 0,
+        "status": 2,
         "is_weather": false
       }
     ],
     "notices": [
       {
-        "time": "2026年12月30日18点39分现在",
+        "time": "2026年12月30日22点00分现在",
         "title_sc": "原因：低气压接近",
         "title_ja": "【低気圧接近による列車への影響について】",
-        "body_zh": "由于低压系统逼近且天气预计恶劣，12月31日包括机场在内的札幌地区全天将减少运行，包括特快列车在内的部分列车将停运。具体取消的列车请确认各车站的运行信息。 <BR>[札幌地区减少班次]<BR>・机场（札幌～新千岁机场之间）：每小时约1～2趟班次暂停。 <BR>・千岁线（札幌 - 千岁/苫小牧）：每小时停运 1 至 3 趟列车。 <BR>・函馆线（札幌～小樽之间）：每小时停运1-2趟列车。 <BR>・学园都市线（札幌与北海道医科大学之间）：每小时一趟列车将停运。 <BR><BR>*由于疏散运行，可能会出现因拥堵而无法乘车的情况。请预留充裕的时间采取行动。",
-        "body_ja": "低気圧が接近し悪天候が予想されていることから、１２月３１日は終日、エアポートを含む札幌圏間引き運転実施並びに特急列車など一部の列車に運休が出ています。なお、具体的な運休列車は、各駅運行情報もご確認ください。<BR>【札幌圏間引き運転】<BR>・エアポート（札幌～新千歳空港間）：毎時１～２本程度運休が発生します。<BR>・千歳線（札幌～千歳・苫小牧間）：毎時１～３本運休が発生します。<BR>・函館線（札幌～小樽間）　　　　：毎時１～２本運休が発生します。<BR>　　　　（札幌～岩見沢間）　　　：毎時１～２本運休が発生します。<BR>・学園都市線（札幌～北海道医療大学間）：毎時１本運休が発生します。<BR><BR>※間引き運転のため、列車混雑により乗車できないケースが想定されます。時間に余裕をもった行動をお願いいたします。",
+        "body_zh": "由于低压系统逼近且天气预计恶劣，12月31日包括机场在内的札幌地区全天将减少运行，包括特快列车在内的部分列车将停运。具体取消的列车请确认各车站的运行信息。 <BR>[札幌地区减少班次]<BR>・机场（札幌～新千岁机场之间）：每小时约1～2趟班次暂停。 <BR>・千岁线（札幌 - 千岁/苫小牧）：每小时停运 1 至 3 趟列车。 <BR>・函馆线（札幌～小樽之间）：每小时停运1-2趟列车。 <BR>・学园都市线（札幌与北海道医科大学之间）：每小时一趟列车将停运。 <BR>*由于疏散运行，可能会出现因拥堵而无法乘车的情况。请预留充裕的时间采取行动。 <BR><BR>[钏网线（钏路～网走）]<BR>・上行：钏路→网走14:00左右停止运行<BR>・下行：网走→绿谷19:00左右停止运行<BR>*此外，钏路出发的普通列车17:39开往摩周、摩周：19:50发往钏路的普通列车钏路和玛修。",
+        "body_ja": "低気圧が接近し悪天候が予想されていることから、１２月３１日は終日、エアポートを含む札幌圏間引き運転実施並びに特急列車など一部の列車に運休が出ています。なお、具体的な運休列車は、各駅運行情報もご確認ください。<BR>【札幌圏間引き運転】<BR>・エアポート（札幌～新千歳空港間）：毎時１～２本程度運休が発生します。<BR>・千歳線（札幌～千歳・苫小牧間）：毎時１～３本運休が発生します。<BR>・函館線（札幌～小樽間）　　　　：毎時１～２本運休が発生します。<BR>　　　　（札幌～岩見沢間）　　　：毎時１～２本運休が発生します。<BR>・学園都市線（札幌～北海道医療大学間）：毎時１本運休が発生します。<BR>※間引き運転のため、列車混雑により乗車できないケースが想定されます。時間に余裕をもった行動をお願いいたします。<BR><BR>【釧網線（釧路～網走間）】<BR>・上り：14時頃より釧路→網走間 運転見合わせ<BR>・下り：19時頃より網走→緑間 運転見合わせ<BR>※なお、釧路　１７時３９分発　摩周行き　普通列車 及び 摩周　１９時５０分発　釧路行き　普通列車は釧路～摩周間を運転します。",
         "affected_areas": [
           "spo",
           "doo"
         ],
         "is_weather": true
+      },
+      {
+        "time": "2026年12月30日22点36分现在",
+        "title_sc": "原因：车辆故障",
+        "title_ja": "【車両不具合による列車への影響について】",
+        "body_zh": "由于昨天（12/30）岩见泽火车站从岩见泽开往苫小牧的普通列车发生车辆故障，部分列车将于今天（12/31）停运。",
+        "body_ja": "昨日（１２／３０）岩見沢運転所構内で、岩見沢発　苫小牧行き　普通列車に車両不具合が発生した影響により、本日（１２／３１）の一部列車に運休が発生します。",
+        "affected_areas": [
+          "doo"
+        ],
+        "is_weather": false
       }
     ]
   }
