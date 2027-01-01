@@ -1,0 +1,163 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+}
+
+const { title, description = SITE.description, wide = false } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: '文章', href: '/posts/' },
+  { label: '项目', href: '/projects/' },
+  { label: '相册', href: '/photos/' },
+  { label: '关于', href: '/about/' },
+];
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={new URL('rss.xml', Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-brand">{SITE.title}</a>
+        <div class="nav-wrap">
+          <nav class="nav-links" aria-label="主导航">
+            {navItems.map((item) => (
+              <a
+                href={item.href}
+                class={pathname.startsWith(item.href) ? 'active' : ''}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div class="nav-actions">
+            <a href="/search/" class="icon-btn" aria-label="搜索文章" title="搜索 (/)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </a>
+            <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换亮暗主题" title="切换亮暗主题">
+              <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+            <a href="/rss.xml" class="icon-btn" aria-label="RSS 订阅" title="RSS 订阅">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1"></circle>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class={`main-container${wide ? ' wide' : ''}`}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>© {new Date().getFullYear()} {SITE.author} · Built with Astro</span>
+        <div class="footer-links">
+          <a href="/posts/">文章</a>
+          <a href="/projects/">项目</a>
+          <a href="/rss.xml">RSS</a>
+          <a href="https://github.com/error404e2" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+
+    <script is:inline>
+      (function () {
+        const root = document.documentElement;
+        const btn = document.getElementById('theme-toggle');
+        const sun = btn?.querySelector('.icon-sun');
+        const moon = btn?.querySelector('.icon-moon');
+
+        function syncIcon() {
+          const isDark = root.getAttribute('data-theme') === 'dark';
+          if (sun) sun.style.display = isDark ? 'block' : 'none';
+          if (moon) moon.style.display = isDark ? 'none' : 'block';
+        }
+        syncIcon();
+
+        btn?.addEventListener('click', () => {
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          syncIcon();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) {
+            e.preventDefault();
+            window.location.href = '/search/';
+          }
+        });
+
+        const lb = document.getElementById('lightbox');
+        const lbImg = document.getElementById('lightbox-img');
+        document.addEventListener('click', (e) => {
+          const img = e.target.closest('.prose img, .photo-grid img');
+          if (img && lb && lbImg) {
+            lbImg.src = img.currentSrc || img.src;
+            lbImg.alt = img.alt || '';
+            lb.classList.add('open');
+          }
+        });
+        lb?.addEventListener('click', () => lb.classList.remove('open'));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') lb?.classList.remove('open');
+        });
+      })();
+    </script>
+  </body>
+</html>

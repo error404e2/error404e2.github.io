@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PHOTO_GROUPS } from '../data/site';
+---
+
+<BaseLayout title="相册" description="日常与校园照片归档。">
+  <header class="article-header">
+    <h1 class="article-title">相册</h1>
+    <div class="article-meta">点击任意图片可放大预览 · 2023 归档</div>
+  </header>
+
+  {PHOTO_GROUPS.map((group) => (
+    <section class="photo-group">
+      <div class="photo-group-head">
+        <h2>{group.title}</h2>
+        <span class="photo-group-meta">{group.date} · {group.location}</span>
+      </div>
+      <div class="photo-grid">
+        {group.images.map((src, i) => (
+          <img
+            src={src}
+            alt={`${group.title} - ${group.location} (${i + 1})`}
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

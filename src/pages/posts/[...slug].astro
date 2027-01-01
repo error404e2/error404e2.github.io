@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { calcReadingStats } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+  return posts.map((post, idx) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      prev: idx < posts.length - 1 ? { slug: posts[idx + 1].slug, title: posts[idx + 1].data.title } : undefined,
+      next: idx > 0 ? { slug: posts[idx - 1].slug, title: posts[idx - 1].data.title } : undefined,
+    },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await post.render();
+const stats = calcReadingStats(post.body);
+---
+
+<PostLayout
+  title={post.data.title}
+  description={post.data.description || post.data.title}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  category={post.data.category}
+  tags={post.data.tags}
+  words={stats.words}
+  minutes={stats.minutes}
+  headings={headings}
+  prev={prev}
+  next={next}
+>
+  <Content />
+</PostLayout>

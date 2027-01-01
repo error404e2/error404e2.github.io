@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, calcReadingStats } from '../../data/site';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = ['全部', ...Array.from(new Set(posts.map((p) => p.data.category)))];
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.pubDate.getFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year)!.push(post);
+}
+const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+---
+
+<BaseLayout title="文章" description="全部文章归档，支持按分类筛选。">
+  <header class="article-header" style="margin-bottom: 1.5rem;">
+    <h1 class="article-title">文章</h1>
+    <div class="article-meta">共 {posts.length} 篇长文与笔记</div>
+  </header>
+
+  <div class="filter-bar" role="group" aria-label="按分类筛选">
+    {categories.map((cat, idx) => (
+      <button
+        type="button"
+        class={`filter-pill${idx === 0 ? ' active' : ''}`}
+        data-category={cat}
+      >
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  {years.map((year) => (
+    <section class="section-block year-group" data-year={year} style="margin-bottom: 2rem;">
+      <div class="section-head" style="margin-bottom: 0.5rem;">
+        <h2 class="section-title">{year}</h2>
+      </div>
+      <ul class="post-list">
+        {byYear.get(year)!.map((post) => {
+          const stats = calcReadingStats(post.body);
+          return (
+            <li class="post-row" data-category={post.data.category}>
+              <a href={`/posts/${post.slug}/`} class="post-row-link">
+                <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <span class="post-row-title">{post.data.title}</span>
+                <span class="post-row-meta">{post.data.category} · {stats.minutes}m</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+
+  <script is:inline>
+    (function () {
+      const pills = document.querySelectorAll('.filter-pill');
+      const rows = document.querySelectorAll('.post-row');
+      const groups = document.querySelectorAll('.year-group');
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const cat = pill.getAttribute('data-category');
+          pills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+
+          rows.forEach((row) => {
+            const match = cat === '全部' || row.getAttribute('data-category') === cat;
+            row.style.display = match ? '' : 'none';
+          });
+
+          groups.forEach((group) => {
+            const visible = Array.from(group.querySelectorAll('.post-row')).some(
+              (r) => r.style.display !== 'none'
+            );
+            group.style.display = visible ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

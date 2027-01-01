@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, PROJECTS, formatDate } from '../data/site';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const recentPosts = posts.slice(0, 8);
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>{SITE.title}</h1>
+    <p class="hero-sub">
+      {SITE.subtitle}。以长文记录为主，附带整理自己做过的一些小工具与开源项目。
+    </p>
+    <p class="hero-quote">{SITE.quote}</p>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2 class="section-title">近期文章</h2>
+      <a href="/posts/" class="section-more">全部 {posts.length} 篇 →</a>
+    </div>
+    <ul class="post-list">
+      {recentPosts.map((post) => (
+        <li class="post-row">
+          <a href={`/posts/${post.slug}/`} class="post-row-link">
+            <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <span class="post-row-title">{post.data.title}</span>
+            <span class="post-row-meta">{post.data.category}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2 class="section-title">项目与工具</h2>
+      <a href="/projects/" class="section-more">全部项目 →</a>
+    </div>
+    <div class="project-grid">
+      {featuredProjects.map((project) => {
+        const isExternal = project.href.startsWith('http');
+        return (
+          <a
+            href={project.href}
+            class="project-card"
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            <div class="project-card-top">
+              <h3>{project.title}</h3>
+              <span class="project-badge">{project.kind}</span>
+            </div>
+            <p>{project.summary}</p>
+            <div class="tag-row">
+              {project.tags.map((t) => (
+                <span class="tag-chip">{t}</span>
+              ))}
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>
