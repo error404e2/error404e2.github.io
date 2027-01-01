@@ -1,4 +1,5 @@
 (function initTripCountdown() {
+  const PREP_START_MS = new Date('2026-09-13T00:00:00+08:00').getTime(); // 9月13日开始计时
   const TRIP_START_MS = new Date('2027-01-10T17:25:00+08:00').getTime(); // NH966 SZX -> HND
   const TRIP_END_MS = new Date('2027-01-21T15:30:00+08:00').getTime();   // NH965 HND -> SZX
   const TOTAL_DAYS = 12;
@@ -58,6 +59,43 @@
       opacity: 0.85;
       margin-left: auto;
     }
+    .cd-progress-wrap {
+      flex: 1 0 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .cd-progress-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .cd-progress-pct {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    .cd-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.34);
+      overflow: hidden;
+    }
+    .cd-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 65%, #e0f2fe 100%);
+      transition: width 0.4s ease;
+    }
     @media (max-width: 720px) {
       .countdown-bar {
         padding: 9px 11px;
@@ -77,6 +115,12 @@
       }
       .cd-num {
         font-size: 1rem;
+      }
+      .cd-progress-head {
+        font-size: 0.74rem;
+      }
+      .cd-progress-pct {
+        font-size: 0.86rem;
       }
     }
     @media print {
@@ -108,6 +152,9 @@
     const now = Date.now();
     if (now < TRIP_START_MS) {
       const { days, hours, mins, secs } = splitMs(TRIP_START_MS - now);
+      const rawPct = ((now - PREP_START_MS) / (TRIP_START_MS - PREP_START_MS)) * 100;
+      const pct = Math.min(100, Math.max(0, rawPct));
+      const pctText = `${pct.toFixed(2)}%`;
       bar.innerHTML =
         '<span class="countdown-label">⏳ 距离出发还有</span>' +
         '<span class="countdown-units">' +
@@ -116,7 +163,16 @@
           `<span class="cd-box"><span class="cd-num">${pad(mins)}</span>分</span>` +
           `<span class="cd-box"><span class="cd-num">${pad(secs)}</span>秒</span>` +
         '</span>' +
-        '<span class="countdown-sub">NH966 · 2027/01/10 17:25 深圳宝安起飞</span>';
+        '<span class="countdown-sub">NH966 · 2027/01/10 17:25 深圳宝安起飞</span>' +
+        '<div class="cd-progress-wrap">' +
+          '<div class="cd-progress-head">' +
+            '<span>📅 2026/09/13 至今等待进度</span>' +
+            `<span class="cd-progress-pct">${pctText}</span>` +
+          '</div>' +
+          `<div class="cd-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(2)}">` +
+            `<div class="cd-progress-fill" style="width:${pct.toFixed(4)}%"></div>` +
+          '</div>' +
+        '</div>';
     } else if (now <= TRIP_END_MS) {
       const elapsedDays = Math.floor((now - new Date('2027-01-10T00:00:00+09:00').getTime()) / 86400000) + 1;
       const dayNum = Math.min(TOTAL_DAYS, Math.max(1, elapsedDays));
