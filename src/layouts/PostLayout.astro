@@ -1,0 +1,187 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { formatDate } from '../data/site';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface NavPost {
+  slug: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  category: string;
+  tags: string[];
+  words: number;
+  minutes: number;
+  headings: Heading[];
+  prev?: NavPost;
+  next?: NavPost;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  category,
+  tags,
+  words,
+  minutes,
+  headings,
+  prev,
+  next,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasToc = tocHeadings.length >= 2;
+---
+
+<BaseLayout title={title} description={description} wide={hasToc}>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+  <div class={`article-layout${hasToc ? '' : ' no-toc'}`}>
+    <article>
+      <header class="article-header">
+        <h1 class="article-title">{title}</h1>
+        <div class="article-meta">
+          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
+          <span>·</span>
+          <span>{category}</span>
+          <span>·</span>
+          <span>约 {words.toLocaleString()} 字 / {minutes} 分钟阅读</span>
+        </div>
+        {tags.length > 0 && (
+          <div class="tag-row" style="margin-top: 0.75rem;">
+            {tags.map((tag) => (
+              <span class="tag-chip">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {hasToc && (
+        <details class="toc-mobile">
+          <summary>文章目录（{tocHeadings.length} 节）</summary>
+          <ul class="toc-list" style="margin-top: 0.65rem;">
+            {tocHeadings.map((h) => (
+              <li class={`toc-depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div class="prose">
+        <slot />
+      </div>
+
+      {(prev || next) && (
+        <nav class="post-nav" aria-label="相邻文章">
+          {prev ? (
+            <a href={`/posts/${prev.slug}/`}>
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">{prev.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+          {next ? (
+            <a href={`/posts/${next.slug}/`} class="post-nav-next">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">{next.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+        </nav>
+      )}
+    </article>
+
+    {hasToc && (
+      <aside class="toc-sidebar" aria-label="文章目录">
+        <p class="toc-title">目录</p>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class={`toc-depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+
+  <script is:inline>
+    (function () {
+      const bar = document.getElementById('reading-progress');
+      const updateBar = () => {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct + '%';
+      };
+      window.addEventListener('scroll', updateBar, { passive: true });
+      updateBar();
+
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrap';
+        pre.parentNode?.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-code-btn';
+        btn.textContent = '复制';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = '复制'), 1500);
+          } catch {
+            btn.textContent = '失败';
+            setTimeout(() => (btn.textContent = '复制'), 1500);
+          }
+        });
+        wrap.appendChild(btn);
+      });
+
+      document.querySelectorAll('.prose img').forEach((img) => {
+        if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+      });
+
+      const tocLinks = Array.from(document.querySelectorAll('.toc-sidebar a'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        const map = new Map();
+        tocLinks.forEach((a) => {
+          const id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
+          const el = document.getElementById(id);
+          if (el) map.set(el, a);
+        });
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                tocLinks.forEach((a) => a.classList.remove('active'));
+                map.get(entry.target)?.classList.add('active');
+              }
+            });
+          },
+          { rootMargin: '-80px 0px -70% 0px' }
+        );
+        map.forEach((_, el) => observer.observe(el));
+      }
+    })();
+  </script>
+</BaseLayout>

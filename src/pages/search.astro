@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="站内全文与标题即时搜索。">
+  <header class="article-header" style="margin-bottom: 1.5rem;">
+    <h1 class="article-title">搜索</h1>
+    <div class="article-meta">支持标题、分类、标签与正文关键词检索</div>
+  </header>
+
+  <input
+    id="search-input"
+    class="search-input"
+    type="search"
+    placeholder="输入关键词，例如：Linux、C语言、数据结构、日常..."
+    autocomplete="off"
+    autofocus
+  />
+
+  <div id="search-status" style="font-size: 0.85rem; color: var(--text-faint); margin-bottom: 1rem;"></div>
+  <ul id="search-results" class="post-list"></ul>
+
+  <script is:inline>
+    (function () {
+      const input = document.getElementById('search-input');
+      const status = document.getElementById('search-status');
+      const resultsEl = document.getElementById('search-results');
+      let index = [];
+
+      fetch('/search.json')
+        .then((r) => r.json())
+        .then((data) => {
+          index = data;
+          render(input?.value || '');
+        })
+        .catch(() => {
+          if (status) status.textContent = '搜索索引加载失败，请刷新重试。';
+        });
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        }[m]));
+      }
+
+      function render(rawQuery) {
+        const q = rawQuery.trim().toLowerCase();
+        if (!resultsEl || !status) return;
+        if (!q) {
+          status.textContent = `已索引 ${index.length} 篇文章`;
+          resultsEl.innerHTML = '';
+          return;
+        }
+        const terms = q.split(/\s+/).filter(Boolean);
+        const matches = index.filter((item) => {
+          const hay = `${item.title} ${item.category} ${item.tags.join(' ')} ${item.excerpt}`.toLowerCase();
+          return terms.every((t) => hay.includes(t));
+        });
+        status.textContent = `找到 ${matches.length} 篇相关文章`;
+        resultsEl.innerHTML = matches
+          .map(
+            (m) => `
+            <li class="post-row">
+              <a href="/posts/${encodeURIComponent(m.slug)}/" class="post-row-link">
+                <time class="post-date">${escapeHtml(m.date)}</time>
+                <span class="post-row-title">${escapeHtml(m.title)}</span>
+                <span class="post-row-meta">${escapeHtml(m.category)}</span>
+              </a>
+            </li>`
+          )
+          .join('');
+      }
+
+      input?.addEventListener('input', (e) => render(e.target.value));
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title="关于" description="关于安予和这个博客。">
+  <header class="article-header">
+    <h1 class="article-title">关于</h1>
+    <div class="article-meta">{SITE.quote}</div>
+  </header>
+
+  <div class="prose">
+    <p>
+      你好，这里是 <strong>{SITE.author}</strong>。
+    </p>
+    <p>
+      这个站点最初建于 2023 年秋，用来存放课堂笔记与生活碎片；现在重构为以长文阅读为主、项目工具为辅的个人站点，主要记录系统折腾、全栈与自动化实践、技术笔记以及日常随笔。
+    </p>
+
+    <h2>平时折腾什么</h2>
+    <ul>
+      <li>Linux / Ubuntu 服务器运维、Docker 与网络工具链</li>
+      <li>Python、Lua、TypeScript / Web 工具与 Cloudflare Workers 无服务器实践</li>
+      <li>偶尔写一点 Android（Kotlin / Jetpack Compose）与量化回测脚本</li>
+    </ul>
+
+    <h2>联系方式</h2>
+    <ul>
+      {SITE.socials.map((s) => (
+        <li>
+          <strong>{s.name}</strong>：
+          <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            {s.href.replace(/^mailto:/, '').replace(/^https?:\/\//, '')}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

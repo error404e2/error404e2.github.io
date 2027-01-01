@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/site';
+---
+
+<BaseLayout title="项目" description="公开的 Web 工具与开源项目合集。">
+  <header class="article-header">
+    <h1 class="article-title">项目与工具</h1>
+    <div class="article-meta">日常折腾的静态 Web 工具与公开开源仓库</div>
+  </header>
+
+  <div class="project-grid">
+    {PROJECTS.map((project) => {
+      const isExternal = project.href.startsWith('http');
+      return (
+        <a
+          href={project.href}
+          class="project-card"
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+        >
+          <div class="project-card-top">
+            <h3>{project.title}</h3>
+            <span class="project-badge">{project.kind}</span>
+          </div>
+          <p>{project.summary}</p>
+          <div class="tag-row">
+            {project.tags.map((t) => (
+              <span class="tag-chip">{t}</span>
+            ))}
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</BaseLayout>
